@@ -9204,7 +9204,7 @@ Stylesheet(
                     type: "Dimension",
                     value: Number(
                       type: "Number",
-                      value: -0.00001,
+                      value: -1e-5,
                       raw: "-0.00001",
                       span: Span(
                         start: 2623,
@@ -9309,7 +9309,7 @@ Stylesheet(
                     type: "Dimension",
                     value: Number(
                       type: "Number",
-                      value: -0.00001,
+                      value: -1e-5,
                       raw: "-0.00001",
                       span: Span(
                         start: 2655,
@@ -9406,7 +9406,7 @@ Stylesheet(
                         type: "Dimension",
                         value: Number(
                           type: "Number",
-                          value: -0.00001,
+                          value: -1e-5,
                           raw: "-0.00001",
                           span: Span(
                             start: 2690,
@@ -13509,7 +13509,7 @@ Stylesheet(
                     type: "Dimension",
                     value: Number(
                       type: "Number",
-                      value: -0.00001,
+                      value: -1e-5,
                       raw: "-0.00001",
                       span: Span(
                         start: 3741,
@@ -13614,7 +13614,7 @@ Stylesheet(
                     type: "Dimension",
                     value: Number(
                       type: "Number",
-                      value: -0.00001,
+                      value: -1e-5,
                       raw: "-0.00001",
                       span: Span(
                         start: 3772,
@@ -13711,7 +13711,7 @@ Stylesheet(
                         type: "Dimension",
                         value: Number(
                           type: "Number",
-                          value: -0.00001,
+                          value: -1e-5,
                           raw: "-0.00001",
                           span: Span(
                             start: 3806,
@@ -17636,7 +17636,7 @@ Stylesheet(
                     type: "Dimension",
                     value: Number(
                       type: "Number",
-                      value: -0.00001,
+                      value: -1e-5,
                       raw: "-0.00001",
                       span: Span(
                         start: 4792,
@@ -17741,7 +17741,7 @@ Stylesheet(
                     type: "Dimension",
                     value: Number(
                       type: "Number",
-                      value: -0.00001,
+                      value: -1e-5,
                       raw: "-0.00001",
                       span: Span(
                         start: 4824,
@@ -17838,7 +17838,7 @@ Stylesheet(
                         type: "Dimension",
                         value: Number(
                           type: "Number",
-                          value: -0.00001,
+                          value: -1e-5,
                           raw: "-0.00001",
                           span: Span(
                             start: 4859,
