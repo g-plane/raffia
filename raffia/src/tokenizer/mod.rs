@@ -441,25 +441,13 @@ impl<'cmt, 's: 'cmt> Tokenizer<'cmt, 's> {
     }
 
     fn scan_number(&mut self) -> PResult<(Number<'s>, Span)> {
-        let start;
         let mut end;
-
-        let is_start_with_dot;
-        match self.state.chars.next() {
-            Some((i, c)) if c.is_ascii_digit() => {
-                start = i;
-                is_start_with_dot = false;
-            }
-            Some((i, '+' | '-')) => {
-                start = i;
-                is_start_with_dot = matches!(self.state.chars.next(), Some((_, '.')));
-            }
-            Some((i, '.')) => {
-                start = i;
-                is_start_with_dot = true;
-            }
+        let (start, is_start_with_dot) = match self.state.chars.next() {
+            Some((i, c)) if c.is_ascii_digit() => (i, false),
+            Some((i, '+' | '-')) => (i, matches!(self.state.chars.next(), Some((_, '.')))),
+            Some((i, '.')) => (i, true),
             _ => unreachable!(),
-        }
+        };
 
         loop {
             match self.state.chars.peek() {
