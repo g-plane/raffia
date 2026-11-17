@@ -72,6 +72,7 @@ Stylesheet(
                 end: 4,
               ),
             ),
+            namePrefix: None,
             nameSuffix: None,
             colonSpan: Span(
               start: 4,

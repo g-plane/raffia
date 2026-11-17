@@ -431,6 +431,7 @@ Stylesheet(
                 end: 168,
               ),
             ),
+            namePrefix: None,
             nameSuffix: None,
             colonSpan: Span(
               start: 168,
@@ -472,6 +473,7 @@ Stylesheet(
                 end: 182,
               ),
             ),
+            namePrefix: None,
             nameSuffix: None,
             colonSpan: Span(
               start: 182,

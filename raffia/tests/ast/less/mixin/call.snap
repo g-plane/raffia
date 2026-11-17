@@ -1492,6 +1492,7 @@ Stylesheet(
                 end: 391,
               ),
             ),
+            namePrefix: None,
             nameSuffix: None,
             colonSpan: Span(
               start: 391,

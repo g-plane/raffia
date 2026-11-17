@@ -72,6 +72,7 @@ Stylesheet(
                 end: 9,
               ),
             ),
+            namePrefix: None,
             nameSuffix: None,
             colonSpan: Span(
               start: 9,
@@ -106,6 +107,7 @@ Stylesheet(
                 end: 19,
               ),
             ),
+            namePrefix: None,
             nameSuffix: None,
             colonSpan: Span(
               start: 19,
@@ -198,6 +200,7 @@ Stylesheet(
                 end: 38,
               ),
             ),
+            namePrefix: None,
             nameSuffix: None,
             colonSpan: Span(
               start: 38,
@@ -232,6 +235,7 @@ Stylesheet(
                 end: 48,
               ),
             ),
+            namePrefix: None,
             nameSuffix: None,
             colonSpan: Span(
               start: 48,
@@ -324,6 +328,7 @@ Stylesheet(
                 end: 68,
               ),
             ),
+            namePrefix: None,
             nameSuffix: None,
             colonSpan: Span(
               start: 68,
@@ -380,6 +385,7 @@ Stylesheet(
                 end: 78,
               ),
             ),
+            namePrefix: None,
             nameSuffix: None,
             colonSpan: Span(
               start: 78,
@@ -436,6 +442,7 @@ Stylesheet(
                 end: 88,
               ),
             ),
+            namePrefix: None,
             nameSuffix: None,
             colonSpan: Span(
               start: 88,
@@ -470,6 +477,7 @@ Stylesheet(
                 end: 101,
               ),
             ),
+            namePrefix: None,
             nameSuffix: None,
             colonSpan: Span(
               start: 101,
@@ -519,6 +527,7 @@ Stylesheet(
                 end: 114,
               ),
             ),
+            namePrefix: None,
             nameSuffix: None,
             colonSpan: Span(
               start: 114,
@@ -568,6 +577,7 @@ Stylesheet(
                 end: 128,
               ),
             ),
+            namePrefix: None,
             nameSuffix: None,
             colonSpan: Span(
               start: 128,
@@ -703,6 +713,7 @@ Stylesheet(
                 end: 164,
               ),
             ),
+            namePrefix: None,
             nameSuffix: None,
             colonSpan: Span(
               start: 164,
@@ -752,6 +763,7 @@ Stylesheet(
                 end: 178,
               ),
             ),
+            namePrefix: None,
             nameSuffix: None,
             colonSpan: Span(
               start: 178,
@@ -823,6 +835,7 @@ Stylesheet(
                 end: 194,
               ),
             ),
+            namePrefix: None,
             nameSuffix: None,
             colonSpan: Span(
               start: 194,

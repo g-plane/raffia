@@ -30,6 +30,7 @@ Stylesheet(
                 end: 19,
               ),
             ),
+            namePrefix: None,
             nameSuffix: Some('*'),
             colonSpan: Span(
               start: 20,

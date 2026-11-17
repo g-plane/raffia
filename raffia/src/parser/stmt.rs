@@ -10,17 +10,26 @@ use crate::{
     expect, peek,
     pos::{Span, Spanned},
     tokenizer::{Token, TokenWithSpan},
-    util::PairedToken,
+    util::{self, PairedToken},
 };
 
 impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Declaration<'s> {
     fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+        let prefix_token = eat!(input, Asterisk);
+
         let name = input
             .with_state(ParserState {
                 qualified_rule_ctx: Some(QualifiedRuleContext::DeclarationName),
                 ..input.state
             })
             .parse::<InterpolableIdent>()?;
+
+        let name_prefix = if let Some((_, span)) = prefix_token {
+            util::assert_no_ws_or_comment(&span, name.span())?;
+            Some('*')
+        } else {
+            None
+        };
 
         // https://tailwindcss.com/docs/theme#overriding-the-default-theme
         let name_suffix = if let TokenWithSpan {
@@ -127,6 +136,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Declaration<'s> {
         };
         Ok(Declaration {
             name,
+            name_prefix,
             name_suffix,
             colon_span,
             value,
@@ -396,7 +406,6 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
                 | Token::LBracket(..)
                 | Token::Colon(..)
                 | Token::ColonColon(..)
-                | Token::Asterisk(..)
                 | Token::Bar(..)
                 | Token::NumberSign(..)
                     if !self.state.in_keyframes_at_rule =>
@@ -408,6 +417,17 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
                             statements.push(self.parse_less_qualified_rule()?);
                             is_block_element = true;
                         }
+                    } else {
+                        statements.push(Statement::QualifiedRule(self.parse()?));
+                        is_block_element = true;
+                    }
+                }
+                Token::Asterisk(..) if !self.state.in_keyframes_at_rule => {
+                    if let Ok(decl) = self.try_parse(Declaration::parse) {
+                        statements.push(Statement::Declaration(decl));
+                    } else if self.syntax == Syntax::Less {
+                        statements.push(self.parse_less_qualified_rule()?);
+                        is_block_element = true;
                     } else {
                         statements.push(Statement::QualifiedRule(self.parse()?));
                         is_block_element = true;
