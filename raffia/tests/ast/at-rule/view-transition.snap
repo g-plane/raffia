@@ -1,0 +1,73 @@
+---
+source: raffia/tests/ast.rs
+---
+Stylesheet(
+  type: "Stylesheet",
+  statements: [
+    AtRule(
+      type: "AtRule",
+      name: Ident(
+        type: "Ident",
+        name: "view-transition",
+        raw: "view-transition",
+        span: Span(
+          start: 1,
+          end: 16,
+        ),
+      ),
+      prelude: None,
+      block: Some(SimpleBlock(
+        type: "SimpleBlock",
+        statements: [
+          Declaration(
+            type: "Declaration",
+            name: Ident(
+              type: "Ident",
+              name: "navigation",
+              raw: "navigation",
+              span: Span(
+                start: 21,
+                end: 31,
+              ),
+            ),
+            namePrefix: None,
+            nameSuffix: None,
+            colonSpan: Span(
+              start: 31,
+              end: 32,
+            ),
+            value: [
+              Ident(
+                type: "Ident",
+                name: "auto",
+                raw: "auto",
+                span: Span(
+                  start: 33,
+                  end: 37,
+                ),
+              ),
+            ],
+            important: None,
+            lessPropertyMerge: None,
+            span: Span(
+              start: 21,
+              end: 37,
+            ),
+          ),
+        ],
+        span: Span(
+          start: 17,
+          end: 40,
+        ),
+      )),
+      span: Span(
+        start: 0,
+        end: 40,
+      ),
+    ),
+  ],
+  span: Span(
+    start: 0,
+    end: 41,
+  ),
+)
