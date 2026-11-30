@@ -1,0 +1,8 @@
+---
+source: raffia/tests/error.rs
+---
+error: unexpected whitespace
+  ┌─ space-before-close-angle.css:2:20
+  │
+2 │   prop: type(<color >);
+  │                    ^

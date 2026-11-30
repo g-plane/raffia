@@ -1,0 +1,8 @@
+---
+source: raffia/tests/error.rs
+---
+error: expect token `)`, but found `*`
+  ┌─ invalid-multiplier.css:2:21
+  │
+2 │   prop: type(<color>*);
+  │                     ^

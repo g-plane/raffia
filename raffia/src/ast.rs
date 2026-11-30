@@ -283,6 +283,7 @@ pub enum ComponentValue<'s> {
     SassParentSelector(NestingSelector<'s>),
     SassUnaryExpression(SassUnaryExpression<'s>),
     SassVariable(SassVariable<'s>),
+    Syntax(Syntax<'s>),
     TokenWithSpan(TokenWithSpan<'s>),
     UnicodeRange(UnicodeRange<'s>),
     Url(Url<'s>),
@@ -2729,6 +2730,76 @@ pub struct SupportsNot<'s> {
 pub struct SupportsOr<'s> {
     pub keyword: Ident<'s>,
     pub condition: SupportsInParens<'s>,
+    pub span: Span,
+}
+
+#[derive(Clone, Debug, Spanned, PartialEq)]
+#[cfg_attr(feature = "serialize", derive(Serialize))]
+#[cfg_attr(feature = "serialize", serde(untagged))]
+#[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
+#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
+pub enum Syntax<'s> {
+    Wildcard(TokenWithSpan<'s>),
+    Components(SyntaxComponents<'s>),
+    String(InterpolableStr<'s>),
+}
+
+#[derive(Clone, Debug, Spanned, PartialEq)]
+#[cfg_attr(feature = "serialize", derive(Serialize))]
+#[cfg_attr(feature = "serialize", serde(untagged))]
+#[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
+#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
+pub enum SyntaxComponent<'s> {
+    Single(SyntaxMultiComponent<'s>),
+    TransformList(SyntaxType<'s>),
+}
+
+#[derive(Clone, Debug, Spanned, PartialEq)]
+#[cfg_attr(feature = "serialize", derive(Serialize))]
+#[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
+#[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
+pub struct SyntaxComponents<'s> {
+    pub components: Vec<SyntaxComponent<'s>>,
+    pub combinator_spans: Vec<Span>,
+    pub span: Span,
+}
+
+#[derive(Clone, Debug, Spanned, PartialEq)]
+#[cfg_attr(feature = "serialize", derive(Serialize))]
+#[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
+#[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
+pub struct SyntaxMultiComponent<'s> {
+    pub component: SyntaxSingleComponent<'s>,
+    pub multiplier: Option<SyntaxMultiplierKind>,
+    pub span: Span,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "serialize", derive(Serialize))]
+#[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
+pub enum SyntaxMultiplierKind {
+    /// `#`
+    CommaSeperated,
+    /// `+`
+    SpaceSeperated,
+}
+
+#[derive(Clone, Debug, Spanned, PartialEq)]
+#[cfg_attr(feature = "serialize", derive(Serialize))]
+#[cfg_attr(feature = "serialize", serde(untagged))]
+#[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
+#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
+pub enum SyntaxSingleComponent<'s> {
+    Type(SyntaxType<'s>),
+    Ident(Ident<'s>),
+}
+
+#[derive(Clone, Debug, Spanned, PartialEq)]
+#[cfg_attr(feature = "serialize", derive(Serialize))]
+#[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
+#[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
+pub struct SyntaxType<'s> {
+    pub name: Ident<'s>,
     pub span: Span,
 }
 

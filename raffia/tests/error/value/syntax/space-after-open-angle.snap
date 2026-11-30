@@ -1,0 +1,8 @@
+---
+source: raffia/tests/error.rs
+---
+error: unexpected whitespace
+  ┌─ space-after-open-angle.css:2:15
+  │
+2 │   prop: type(< color>);
+  │               ^

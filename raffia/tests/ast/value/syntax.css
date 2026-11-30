@@ -1,0 +1,4 @@
+main {
+  prop: type(<color>) type(auto) type(<length> | <percentage>) type(<color>+) type(<length>#) type(red | blue | green)
+    type(<percentage>+|auto#) type(<transform-list>) type(*) type("");
+}

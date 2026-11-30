@@ -375,6 +375,8 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
                 values
             } else if ident.name.eq_ignore_ascii_case("element") {
                 vec![self.parse().map(ComponentValue::IdSelector)?]
+            } else if ident.name.eq_ignore_ascii_case("type") {
+                vec![self.parse().map(ComponentValue::Syntax)?]
             } else if self.syntax == Syntax::Less && matches!(ident.raw, "boolean" | "if") {
                 let condition =
                     ComponentValue::LessCondition(Box::new(self.parse_less_condition(false)?));

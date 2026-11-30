@@ -1,0 +1,8 @@
+---
+source: raffia/tests/error.rs
+---
+error: expect token `)`, but found `+`
+  ┌─ transform-list.css:2:30
+  │
+2 │   prop: type(<transform-list>+);
+  │                              ^

@@ -16,6 +16,7 @@ mod custom_media;
 mod custom_selector;
 mod document;
 mod font_feature_values;
+mod function;
 mod import;
 mod keyframes;
 mod layer;

@@ -1,0 +1,3 @@
+main {
+  prop: type(<color> & <length>);
+}

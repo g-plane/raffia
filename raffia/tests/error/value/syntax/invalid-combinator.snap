@@ -1,0 +1,8 @@
+---
+source: raffia/tests/error.rs
+---
+error: expect token `)`, but found `&`
+  ┌─ invalid-combinator.css:2:22
+  │
+2 │   prop: type(<color> & <length>);
+  │                      ^
