@@ -308,89 +308,84 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
         expect!(self, LParen);
         let args = if let Token::RParen(..) = &peek!(self).token {
             vec![]
-        } else {
-            match &name {
-                InterpolableIdent::Literal(ident)
-                    if ident.name.eq_ignore_ascii_case("calc")
-                        || ident.name.eq_ignore_ascii_case("-webkit-calc")
-                        || ident.name.eq_ignore_ascii_case("-moz-calc")
-                        || ident.name.eq_ignore_ascii_case("min")
-                        || ident.name.eq_ignore_ascii_case("max")
-                        || ident.name.eq_ignore_ascii_case("clamp")
-                        || ident.name.eq_ignore_ascii_case("sin")
-                        || ident.name.eq_ignore_ascii_case("cos")
-                        || ident.name.eq_ignore_ascii_case("tan")
-                        || ident.name.eq_ignore_ascii_case("asin")
-                        || ident.name.eq_ignore_ascii_case("acos")
-                        || ident.name.eq_ignore_ascii_case("atan")
-                        || ident.name.eq_ignore_ascii_case("sqrt")
-                        || ident.name.eq_ignore_ascii_case("exp")
-                        || ident.name.eq_ignore_ascii_case("abs")
-                        || ident.name.eq_ignore_ascii_case("sign")
-                        || ident.name.eq_ignore_ascii_case("hypot")
-                        || ident.name.eq_ignore_ascii_case("round")
-                        || ident.name.eq_ignore_ascii_case("mod")
-                        || ident.name.eq_ignore_ascii_case("rem")
-                        || ident.name.eq_ignore_ascii_case("atan2")
-                        || ident.name.eq_ignore_ascii_case("pow")
-                        || ident.name.eq_ignore_ascii_case("log") =>
-                {
-                    let mut values = Vec::with_capacity(1);
-                    loop {
-                        match peek!(self) {
-                            TokenWithSpan {
-                                token: Token::RParen(..),
-                                ..
-                            } => break,
-                            TokenWithSpan {
-                                token: Token::Comma(..),
-                                ..
-                            } => {
-                                values.push(ComponentValue::Delimiter(self.parse()?));
-                            }
-                            TokenWithSpan {
-                                token: Token::DotDotDot(..),
-                                ..
-                            } if matches!(self.syntax, Syntax::Scss | Syntax::Sass)
-                                && values.len() == 1 =>
-                            {
-                                let TokenWithSpan {
-                                    span: Span { end, .. },
-                                    ..
-                                } = bump!(self);
-                                let value = values.remove(0);
-                                let span = Span {
-                                    start: value.span().start,
-                                    end,
-                                };
-                                values.push(ComponentValue::SassArbitraryArgument(
-                                    SassArbitraryArgument {
-                                        value: Box::new(value),
-                                        span,
-                                    },
-                                ));
-                                break;
-                            }
-                            _ => values.push(self.parse_calc_expr()?),
+        } else if let InterpolableIdent::Literal(ident) = &name {
+            if ident.name.eq_ignore_ascii_case("calc")
+                || ident.name.eq_ignore_ascii_case("-webkit-calc")
+                || ident.name.eq_ignore_ascii_case("-moz-calc")
+                || ident.name.eq_ignore_ascii_case("min")
+                || ident.name.eq_ignore_ascii_case("max")
+                || ident.name.eq_ignore_ascii_case("clamp")
+                || ident.name.eq_ignore_ascii_case("sin")
+                || ident.name.eq_ignore_ascii_case("cos")
+                || ident.name.eq_ignore_ascii_case("tan")
+                || ident.name.eq_ignore_ascii_case("asin")
+                || ident.name.eq_ignore_ascii_case("acos")
+                || ident.name.eq_ignore_ascii_case("atan")
+                || ident.name.eq_ignore_ascii_case("sqrt")
+                || ident.name.eq_ignore_ascii_case("exp")
+                || ident.name.eq_ignore_ascii_case("abs")
+                || ident.name.eq_ignore_ascii_case("sign")
+                || ident.name.eq_ignore_ascii_case("hypot")
+                || ident.name.eq_ignore_ascii_case("round")
+                || ident.name.eq_ignore_ascii_case("mod")
+                || ident.name.eq_ignore_ascii_case("rem")
+                || ident.name.eq_ignore_ascii_case("atan2")
+                || ident.name.eq_ignore_ascii_case("pow")
+                || ident.name.eq_ignore_ascii_case("log")
+            {
+                let mut values = Vec::with_capacity(1);
+                loop {
+                    match peek!(self) {
+                        TokenWithSpan {
+                            token: Token::RParen(..),
+                            ..
+                        } => break,
+                        TokenWithSpan {
+                            token: Token::Comma(..),
+                            ..
+                        } => {
+                            values.push(ComponentValue::Delimiter(self.parse()?));
                         }
+                        TokenWithSpan {
+                            token: Token::DotDotDot(..),
+                            ..
+                        } if matches!(self.syntax, Syntax::Scss | Syntax::Sass)
+                            && values.len() == 1 =>
+                        {
+                            let TokenWithSpan {
+                                span: Span { end, .. },
+                                ..
+                            } = bump!(self);
+                            let value = values.remove(0);
+                            let span = Span {
+                                start: value.span().start,
+                                end,
+                            };
+                            values.push(ComponentValue::SassArbitraryArgument(
+                                SassArbitraryArgument {
+                                    value: Box::new(value),
+                                    span,
+                                },
+                            ));
+                            break;
+                        }
+                        _ => values.push(self.parse_calc_expr()?),
                     }
-                    values
                 }
-                InterpolableIdent::Literal(ident) if ident.name.eq_ignore_ascii_case("element") => {
-                    vec![self.parse().map(ComponentValue::IdSelector)?]
-                }
-                InterpolableIdent::Literal(Ident {
-                    raw: "boolean" | "if",
-                    ..
-                }) if self.syntax == Syntax::Less => {
-                    let condition =
-                        ComponentValue::LessCondition(Box::new(self.parse_less_condition(false)?));
-                    let mut args = self.parse_function_args()?;
-                    args.insert(0, condition);
-                    args
-                }
-                _ => self.parse_function_args()?,
+                values
+            } else if ident.name.eq_ignore_ascii_case("element") {
+                vec![self.parse().map(ComponentValue::IdSelector)?]
+            } else if self.syntax == Syntax::Less && matches!(ident.raw, "boolean" | "if") {
+                let condition =
+                    ComponentValue::LessCondition(Box::new(self.parse_less_condition(false)?));
+                let mut args = self.parse_function_args()?;
+                args.insert(0, condition);
+                args
+            } else {
+                self.parse_function_args()?
             }
+        } else {
+            self.parse_function_args()?
         };
         let end = expect!(self, RParen).1.end;
         let span = Span {
