@@ -25,7 +25,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Declaration<'s> {
             .parse::<InterpolableIdent>()?;
 
         let name_prefix = if let Some((_, span)) = prefix_token {
-            util::assert_no_ws_or_comment(&span, name.span())?;
+            util::assert_no_trivias(&span, name.span())?;
             Some('*')
         } else {
             None

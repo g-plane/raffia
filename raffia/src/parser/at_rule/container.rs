@@ -4,7 +4,7 @@ use crate::{
     ast::*,
     eat,
     error::{Error, ErrorKind, PResult},
-    expect, expect_without_ws_or_comments, peek,
+    expect, expect_without_trivias, peek,
     pos::{Span, Spanned},
     tokenizer::{Token, TokenWithSpan},
 };
@@ -141,7 +141,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for QueryInParens<'s> {
             let (style_keyword, ident_span) = expect!(input, Ident);
             let keyword = style_keyword.name();
             if keyword.eq_ignore_ascii_case("style") {
-                expect_without_ws_or_comments!(input, LParen);
+                expect_without_trivias!(input, LParen);
                 let kind = input.parse().map(QueryInParensKind::StyleQuery)?;
                 let (_, Span { end, .. }) = expect!(input, RParen);
                 Ok(QueryInParens {
@@ -153,7 +153,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for QueryInParens<'s> {
                 })
             } else if keyword.eq_ignore_ascii_case("scroll-state") {
                 // https://drafts.csswg.org/css-conditional-5/#scroll-state-container
-                expect_without_ws_or_comments!(input, LParen);
+                expect_without_trivias!(input, LParen);
                 let kind = input
                     .parse()
                     .map(|media| QueryInParensKind::ScrollState(Box::new(media)))?;
@@ -168,7 +168,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for QueryInParens<'s> {
             } else if keyword.eq_ignore_ascii_case("anchored") {
                 // https://drafts.csswg.org/css-anchor-position-2/#container-rule-anchored
                 // https://github.com/web-platform-tests/wpt/blob/master/css/css-anchor-position/container-queries/at-container-anchored-parsing.html
-                expect_without_ws_or_comments!(input, LParen);
+                expect_without_trivias!(input, LParen);
                 let kind = input.parse().map(QueryInParensKind::Anchored)?;
                 let (_, Span { end, .. }) = expect!(input, RParen);
                 Ok(QueryInParens {

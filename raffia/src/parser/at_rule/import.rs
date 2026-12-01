@@ -4,7 +4,7 @@ use crate::{
     ast::*,
     bump,
     error::{Error, ErrorKind, PResult},
-    expect, expect_without_ws_or_comments, peek,
+    expect, expect_without_trivias, peek,
     pos::{Span, Spanned},
     tokenizer::{Token, TokenWithSpan},
 };
@@ -56,7 +56,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ImportPrelude<'s> {
                 });
             }
 
-            expect_without_ws_or_comments!(parser, LParen);
+            expect_without_trivias!(parser, LParen);
 
             let kind = if let Ok(supports_condition) = parser.try_parse(SupportsCondition::parse) {
                 ImportPreludeSupportsKind::SupportsCondition(supports_condition)

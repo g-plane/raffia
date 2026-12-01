@@ -4,7 +4,7 @@ use crate::{
     ast::*,
     bump, eat,
     error::{Error, ErrorKind, PResult},
-    expect, expect_without_ws_or_comments, peek,
+    expect, expect_without_trivias, peek,
     pos::{Span, Spanned},
     tokenizer::{Token, TokenWithSpan, token},
     util,
@@ -143,7 +143,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for AnPlusB {
                 ..
             } => {
                 let plus_span = bump!(input).span;
-                let (ident, ident_span) = expect_without_ws_or_comments!(input, Ident);
+                let (ident, ident_span) = expect_without_trivias!(input, Ident);
                 let ident_name = ident.name();
                 if ident_name.eq_ignore_ascii_case("n") {
                     match &peek!(input).token {
@@ -666,13 +666,13 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ClassSelector<'s> {
         let start = dot_span.start;
         let end;
         let name = if input.syntax == Syntax::Css {
-            let (ident, ident_span) = expect_without_ws_or_comments!(input, Ident);
+            let (ident, ident_span) = expect_without_trivias!(input, Ident);
             end = ident_span.end;
             InterpolableIdent::Literal((ident, ident_span).into())
         } else {
             let ident = input.parse::<InterpolableIdent>()?;
             let ident_span = ident.span();
-            util::assert_no_ws_or_comment(&dot_span, ident_span)?;
+            util::assert_no_trivias(&dot_span, ident_span)?;
             end = ident_span.end;
             ident
         };

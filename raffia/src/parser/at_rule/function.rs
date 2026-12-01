@@ -4,7 +4,7 @@ use crate::{
     ast::*,
     bump, eat,
     error::PResult,
-    expect, expect_without_ws_or_comments, peek,
+    expect, expect_without_trivias, peek,
     pos::{Span, Spanned},
     tokenizer::{Token, TokenWithSpan},
     util,
@@ -61,10 +61,10 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SyntaxComponent<'s> {
         let component_span = component.span().clone();
 
         let (multiplier, end) = if let Some((_, span)) = eat!(input, NumberSign) {
-            util::assert_no_ws_or_comment(&component_span, &span)?;
+            util::assert_no_trivias(&component_span, &span)?;
             (Some(SyntaxMultiplierKind::CommaSeperated), Some(span.end))
         } else if let Some((_, span)) = eat!(input, Plus) {
-            util::assert_no_ws_or_comment(&component_span, &span)?;
+            util::assert_no_trivias(&component_span, &span)?;
             (Some(SyntaxMultiplierKind::SpaceSeperated), Some(span.end))
         } else {
             (None, None)
@@ -84,8 +84,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SyntaxComponent<'s> {
 impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SyntaxType<'s> {
     fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
         let (_, Span { start, .. }) = expect!(input, LessThan);
-        let name = expect_without_ws_or_comments!(input, Ident).into();
-        let (_, Span { end, .. }) = expect_without_ws_or_comments!(input, GreaterThan);
+        let name = expect_without_trivias!(input, Ident).into();
+        let (_, Span { end, .. }) = expect_without_trivias!(input, GreaterThan);
         Ok(SyntaxType {
             name,
             span: Span { start, end },

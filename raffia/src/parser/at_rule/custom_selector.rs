@@ -11,10 +11,10 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for CustomSelector<'s> {
 
         let (_, colon_span) = expect!(input, Colon);
         if let Some(prefix_arg) = &prefix_arg {
-            util::assert_no_ws_or_comment(&prefix_arg.span, &colon_span)?;
+            util::assert_no_trivias(&prefix_arg.span, &colon_span)?;
         }
         let name = input.parse::<Ident>()?;
-        util::assert_no_ws_or_comment(&colon_span, &name.span)?;
+        util::assert_no_trivias(&colon_span, &name.span)?;
 
         let args = if matches!(peek!(input).token, Token::LParen(..)) {
             Some(input.parse::<CustomSelectorArgs>()?)

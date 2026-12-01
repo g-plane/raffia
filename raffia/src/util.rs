@@ -63,7 +63,7 @@ pub fn handle_escape(s: &str) -> Cow<'_, str> {
     Cow::from(escaped)
 }
 
-pub(crate) fn assert_no_ws_or_comment(left: &Span, right: &Span) -> PResult<()> {
+pub(crate) fn assert_no_trivias(left: &Span, right: &Span) -> PResult<()> {
     debug_assert!(left.end <= right.start);
     if left.end == right.start {
         Ok(())

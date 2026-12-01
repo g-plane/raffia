@@ -9,7 +9,7 @@ use crate::{
     config::Syntax,
     eat,
     error::{Error, ErrorKind, PResult},
-    expect, expect_without_ws_or_comments, peek,
+    expect, expect_without_trivias, peek,
     pos::{Span, Spanned},
     tokenizer::{Token, TokenWithSpan},
     util,
@@ -435,7 +435,7 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
                 } if precedence == PRECEDENCE_MULTIPLY => {
                     // `./` is also division
                     let Span { start, .. } = bump!(self).span;
-                    let (_, Span { end, .. }) = expect_without_ws_or_comments!(self, Solidus);
+                    let (_, Span { end, .. }) = expect_without_trivias!(self, Solidus);
                     LessOperationOperator {
                         kind: LessOperationOperatorKind::Division,
                         span: Span { start, end },
@@ -937,7 +937,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for LessExtendRule<'s> {
         }
 
         let pseudo_class_selector = input.parse::<PseudoClassSelector>()?;
-        util::assert_no_ws_or_comment(&nesting_selector.span, &pseudo_class_selector.span)?;
+        util::assert_no_trivias(&nesting_selector.span, &pseudo_class_selector.span)?;
         let span = Span {
             start: nesting_selector.span.start,
             end: pseudo_class_selector.span.end,
@@ -1060,7 +1060,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for LessInterpolatedStr<'s> {
             } else {
                 // '@' or '$' is consumed, so '{' left only
                 let start = expect!(input, LBrace).1.start - 1;
-                let (name, name_span) = expect_without_ws_or_comments!(input, Ident);
+                let (name, name_span) = expect_without_trivias!(input, Ident);
 
                 let end = expect!(input, RBrace).1.end;
                 elements.push(match input.source.as_bytes().get(start) {
@@ -1600,7 +1600,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for LessMixinName<'s> {
                 token: Token::Dot(..),
                 span: dot_span,
             } => {
-                let ident: Ident = expect_without_ws_or_comments!(input, Ident).into();
+                let ident: Ident = expect_without_trivias!(input, Ident).into();
                 let span = Span {
                     start: dot_span.start,
                     end: ident.span.end,
@@ -1674,7 +1674,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for LessNamespaceValue<'s> {
         let callee_span = callee.span();
 
         let lookups = input.parse::<LessLookups>()?;
-        util::assert_no_ws_or_comment(callee_span, &lookups.span)?;
+        util::assert_no_trivias(callee_span, &lookups.span)?;
 
         let span = Span {
             start: callee_span.start,
@@ -1851,7 +1851,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for LessVariable<'s> {
 impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for LessVariableCall<'s> {
     fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
         let variable = input.parse::<LessVariable>()?;
-        expect_without_ws_or_comments!(input, LParen);
+        expect_without_trivias!(input, LParen);
         let (_, Span { end, .. }) = expect!(input, RParen);
 
         let span = Span {
@@ -1913,7 +1913,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for LessVariableVariable<'s> {
     fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
         let (_, at_span) = expect!(input, At);
         let variable = input.parse::<LessVariable>()?;
-        util::assert_no_ws_or_comment(&at_span, &variable.span)?;
+        util::assert_no_trivias(&at_span, &variable.span)?;
 
         let span = Span {
             start: at_span.start,

@@ -55,7 +55,7 @@ impl<'cmt, 's: 'cmt> Tokenizer<'cmt, 's> {
 
     #[inline]
     pub fn bump(&mut self) -> PResult<TokenWithSpan<'s>> {
-        if let Some(indent) = self.skip_ws_or_comment() {
+        if let Some(indent) = self.skip_trivia() {
             Ok(indent)
         } else {
             self.next()
@@ -63,7 +63,7 @@ impl<'cmt, 's: 'cmt> Tokenizer<'cmt, 's> {
     }
 
     #[inline]
-    pub fn bump_without_ws_or_comments(&mut self) -> PResult<TokenWithSpan<'s>> {
+    pub fn bump_without_trivias(&mut self) -> PResult<TokenWithSpan<'s>> {
         self.next()
     }
 
@@ -174,7 +174,7 @@ impl<'cmt, 's: 'cmt> Tokenizer<'cmt, 's> {
         }
     }
 
-    fn skip_ws_or_comment(&mut self) -> Option<TokenWithSpan<'s>> {
+    fn skip_trivia(&mut self) -> Option<TokenWithSpan<'s>> {
         // Sass can dedent more than one level at a time,
         // so we need to produce a dedent token for each level.
         if self.syntax == Syntax::Sass

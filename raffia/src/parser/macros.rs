@@ -41,7 +41,7 @@ macro_rules! expect {
 
 #[doc(hidden)]
 #[macro_export]
-macro_rules! expect_without_ws_or_comments {
+macro_rules! expect_without_trivias {
     ($parser:ident, Ident) => {{
         use $crate::{
             error::{Error, ErrorKind},
@@ -52,7 +52,7 @@ macro_rules! expect_without_ws_or_comments {
         if tokenizer.is_start_of_ident() {
             tokenizer.scan_ident_sequence()?
         } else {
-            let token_with_span = tokenizer.bump_without_ws_or_comments()?;
+            let token_with_span = tokenizer.bump_without_trivias()?;
             return Err(Error {
                 kind: ErrorKind::Unexpected(
                     $crate::tokenizer::token::Ident::symbol(),
@@ -69,7 +69,7 @@ macro_rules! expect_without_ws_or_comments {
         };
         debug_assert!($parser.cached_token.is_none());
         let tokenizer = &mut $parser.tokenizer;
-        let token_with_span = tokenizer.bump_without_ws_or_comments()?;
+        let token_with_span = tokenizer.bump_without_trivias()?;
         match token_with_span {
             TokenWithSpan {
                 token: Token::$variant(token),

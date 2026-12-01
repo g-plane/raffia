@@ -82,7 +82,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for PseudoPage<'s> {
         let name = input.parse::<InterpolableIdent>()?;
 
         let name_span = name.span();
-        util::assert_no_ws_or_comment(&colon_span, name_span)?;
+        util::assert_no_trivias(&colon_span, name_span)?;
 
         let span = Span {
             start: colon_span.start,

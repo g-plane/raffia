@@ -128,7 +128,7 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
                             } = name
                             {
                                 let (_, lparen_span) = expect!(self, LParen);
-                                util::assert_no_ws_or_comment(&name.span, &lparen_span)?;
+                                util::assert_no_trivias(&name.span, &lparen_span)?;
                                 let args = self.parse_function_args()?;
                                 let (_, Span { end, .. }) = expect!(self, RParen);
                                 let span = Span {
@@ -537,7 +537,7 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
                 span: plus_token_span,
             } => {
                 let start = plus_token_span.start;
-                let mut end = match self.tokenizer.bump_without_ws_or_comments()? {
+                let mut end = match self.tokenizer.bump_without_trivias()? {
                     TokenWithSpan {
                         token: Token::Ident(..) | Token::Question(..),
                         span,
@@ -806,7 +806,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Function<'s> {
                 token: Token::LParen(..),
                 span,
             } => {
-                util::assert_no_ws_or_comment(name.span(), span)?;
+                util::assert_no_trivias(name.span(), span)?;
                 match name {
                     FunctionName::Ident(name) => input.parse_function(name),
                     name => {
