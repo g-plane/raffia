@@ -254,6 +254,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for AtRule<'s> {
             || at_rule_name.eq_ignore_ascii_case("try")
             || at_rule_name.eq_ignore_ascii_case("starting-style")
             || at_rule_name.eq_ignore_ascii_case("view-transition")
+            || at_rule_name.eq_ignore_ascii_case("private")
         {
             let block = input.parse::<SimpleBlock>()?;
             let end = block.span.end;
