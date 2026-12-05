@@ -3,12 +3,152 @@ use crate::{
     Parse,
     ast::*,
     bump, eat,
-    error::PResult,
+    error::{Error, ErrorKind, PResult},
     expect, expect_without_trivias, peek,
     pos::{Span, Spanned},
     tokenizer::{Token, TokenWithSpan},
     util,
 };
+
+impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for CssType<'s> {
+    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+        if let Token::Ident(ident) = &peek!(input).token
+            && ident.name().eq_ignore_ascii_case("type")
+        {
+            input
+                .try_parse(Function::parse)
+                .map(CssType::Type)
+                .or_else(|_| input.parse().map(CssType::SyntaxComponent))
+        } else {
+            input.parse().map(CssType::SyntaxComponent)
+        }
+    }
+}
+
+impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for FunctionParam<'s> {
+    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+        let name = input.parse::<Ident>()?;
+        if !name.name.starts_with("--") {
+            input.recoverable_errors.push(Error {
+                kind: ErrorKind::ExpectDashedIdent,
+                span: name.span.clone(),
+            });
+        }
+
+        let ty = if matches!(&peek!(input).token, Token::LessThan(..) | Token::Ident(..)) {
+            Some(input.parse::<CssType>()?)
+        } else {
+            None
+        };
+
+        let default_value = if let Some((_, colon_span)) = eat!(input, Colon) {
+            let mut span = colon_span.clone();
+            let value = if matches!(&peek!(input).token, Token::RParen(..) | Token::Comma(..)) {
+                None
+            } else {
+                let value = input.parse::<ComponentValue>()?;
+                span.end = value.span().end;
+                Some(value)
+            };
+            Some(FunctionParamDefaultValue {
+                colon_span,
+                value,
+                span,
+            })
+        } else {
+            None
+        };
+
+        let span = Span {
+            start: name.span.start,
+            end: default_value
+                .as_ref()
+                .map(|default_value| default_value.span.end)
+                .or_else(|| ty.as_ref().map(|ty| ty.span().end))
+                .unwrap_or(name.span.end),
+        };
+        Ok(FunctionParam {
+            name,
+            ty,
+            default_value,
+            span,
+        })
+    }
+}
+
+impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for FunctionReturnType<'s> {
+    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+        let token_with_span = peek!(input);
+        if let Token::Ident(ident) = &token_with_span.token
+            && ident.raw.eq_ignore_ascii_case("returns")
+        {
+            let TokenWithSpan {
+                span: Span { start, .. },
+                ..
+            } = bump!(input);
+            let ty = input.parse::<CssType>()?;
+            let span = Span {
+                start,
+                end: ty.span().end,
+            };
+            Ok(FunctionReturnType { ty, span })
+        } else {
+            Err(Error {
+                kind: ErrorKind::ExpectReturns,
+                span: token_with_span.span.clone(),
+            })
+        }
+    }
+}
+
+// https://drafts.csswg.org/css-mixins-1/#function-rule
+impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for FunctionSignature<'s> {
+    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+        let name = input.parse::<Ident>()?;
+        if !name.name.starts_with("--") {
+            input.recoverable_errors.push(Error {
+                kind: ErrorKind::ExpectDashedIdent,
+                span: name.span.clone(),
+            });
+        }
+        let mut span = name.span.clone();
+        expect_without_trivias!(input, LParen);
+
+        let mut params = Vec::new();
+        let mut param_comma_spans = Vec::new();
+        loop {
+            if let Some((_, Span { end, .. })) = eat!(input, RParen) {
+                span.end = end;
+                break;
+            }
+            params.push(input.parse()?);
+            if let Some((_, Span { end, .. })) = eat!(input, RParen) {
+                span.end = end;
+                break;
+            } else {
+                param_comma_spans.push(expect!(input, Comma).1);
+            }
+        }
+
+        let returns = if let Token::Ident(ident) = &peek!(input).token
+            && ident.raw.eq_ignore_ascii_case("returns")
+        {
+            let returns = input.parse::<FunctionReturnType>()?;
+            span.end = returns.span.end;
+            Some(returns)
+        } else {
+            None
+        };
+
+        Ok(FunctionSignature {
+            name,
+            params,
+            param_comma_spans,
+            returns,
+            span,
+        })
+    }
+}
 
 // https://drafts.csswg.org/css-values-5/#typedef-syntax
 impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Syntax<'s> {

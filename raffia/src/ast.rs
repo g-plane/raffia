@@ -47,6 +47,7 @@ pub enum AtRulePrelude<'s> {
     Document(DocumentPrelude<'s>),
     FontFeatureValues(FontFamilyName<'s>),
     FontPaletteValues(InterpolableIdent<'s>),
+    Function(Box<FunctionSignature<'s>>),
     Import(Box<ImportPrelude<'s>>),
     Keyframes(KeyframesName<'s>),
     Layer(LayerNames<'s>),
@@ -380,6 +381,16 @@ pub struct ContainerPrelude<'s> {
 
 #[derive(Clone, Debug, Spanned, PartialEq)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
+#[cfg_attr(feature = "serialize", serde(untagged))]
+#[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
+#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
+pub enum CssType<'s> {
+    SyntaxComponent(SyntaxComponent<'s>),
+    Type(Function<'s>),
+}
+
+#[derive(Clone, Debug, Spanned, PartialEq)]
+#[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct CustomMedia<'s> {
@@ -546,6 +557,48 @@ pub enum FunctionName<'s> {
     SassQualifiedName(Box<SassQualifiedName<'s>>),
     LessListFunction(LessListFunction),
     LessFormatFunction(LessFormatFunction),
+}
+
+#[derive(Clone, Debug, Spanned, PartialEq)]
+#[cfg_attr(feature = "serialize", derive(Serialize))]
+#[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
+#[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
+pub struct FunctionParam<'s> {
+    pub name: Ident<'s>,
+    pub ty: Option<CssType<'s>>,
+    pub default_value: Option<FunctionParamDefaultValue<'s>>,
+    pub span: Span,
+}
+
+#[derive(Clone, Debug, Spanned, PartialEq)]
+#[cfg_attr(feature = "serialize", derive(Serialize))]
+#[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
+#[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
+pub struct FunctionParamDefaultValue<'s> {
+    pub colon_span: Span,
+    pub value: Option<ComponentValue<'s>>,
+    pub span: Span,
+}
+
+#[derive(Clone, Debug, Spanned, PartialEq)]
+#[cfg_attr(feature = "serialize", derive(Serialize))]
+#[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
+#[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
+pub struct FunctionReturnType<'s> {
+    pub ty: CssType<'s>,
+    pub span: Span,
+}
+
+#[derive(Clone, Debug, Spanned, PartialEq)]
+#[cfg_attr(feature = "serialize", derive(Serialize))]
+#[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
+#[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
+pub struct FunctionSignature<'s> {
+    pub name: Ident<'s>,
+    pub params: Vec<FunctionParam<'s>>,
+    pub param_comma_spans: Vec<Span>,
+    pub returns: Option<FunctionReturnType<'s>>,
+    pub span: Span,
 }
 
 #[derive(Clone, Debug, Spanned, PartialEq)]

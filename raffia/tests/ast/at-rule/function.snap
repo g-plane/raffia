@@ -1,0 +1,1305 @@
+---
+source: raffia/tests/ast.rs
+---
+Stylesheet(
+  type: "Stylesheet",
+  statements: [
+    AtRule(
+      type: "AtRule",
+      name: Ident(
+        type: "Ident",
+        name: "function",
+        raw: "function",
+        span: Span(
+          start: 1,
+          end: 9,
+        ),
+      ),
+      prelude: Some(FunctionSignature(
+        type: "FunctionSignature",
+        name: Ident(
+          type: "Ident",
+          name: "--transparent",
+          raw: "--transparent",
+          span: Span(
+            start: 10,
+            end: 23,
+          ),
+        ),
+        params: [
+          FunctionParam(
+            type: "FunctionParam",
+            name: Ident(
+              type: "Ident",
+              name: "--color",
+              raw: "--color",
+              span: Span(
+                start: 24,
+                end: 31,
+              ),
+            ),
+            ty: None,
+            defaultValue: None,
+            span: Span(
+              start: 24,
+              end: 31,
+            ),
+          ),
+          FunctionParam(
+            type: "FunctionParam",
+            name: Ident(
+              type: "Ident",
+              name: "--alpha",
+              raw: "--alpha",
+              span: Span(
+                start: 33,
+                end: 40,
+              ),
+            ),
+            ty: None,
+            defaultValue: None,
+            span: Span(
+              start: 33,
+              end: 40,
+            ),
+          ),
+        ],
+        paramCommaSpans: [
+          Span(
+            start: 31,
+            end: 32,
+          ),
+        ],
+        returns: None,
+        span: Span(
+          start: 10,
+          end: 41,
+        ),
+      )),
+      block: Some(SimpleBlock(
+        type: "SimpleBlock",
+        statements: [],
+        span: Span(
+          start: 42,
+          end: 44,
+        ),
+      )),
+      span: Span(
+        start: 0,
+        end: 44,
+      ),
+    ),
+    AtRule(
+      type: "AtRule",
+      name: Ident(
+        type: "Ident",
+        name: "function",
+        raw: "function",
+        span: Span(
+          start: 46,
+          end: 54,
+        ),
+      ),
+      prelude: Some(FunctionSignature(
+        type: "FunctionSignature",
+        name: Ident(
+          type: "Ident",
+          name: "--transparent",
+          raw: "--transparent",
+          span: Span(
+            start: 55,
+            end: 68,
+          ),
+        ),
+        params: [
+          FunctionParam(
+            type: "FunctionParam",
+            name: Ident(
+              type: "Ident",
+              name: "--color",
+              raw: "--color",
+              span: Span(
+                start: 69,
+                end: 76,
+              ),
+            ),
+            ty: Some(SyntaxMultiComponent(
+              type: "SyntaxMultiComponent",
+              component: SyntaxType(
+                type: "SyntaxType",
+                name: Ident(
+                  type: "Ident",
+                  name: "color",
+                  raw: "color",
+                  span: Span(
+                    start: 78,
+                    end: 83,
+                  ),
+                ),
+                span: Span(
+                  start: 77,
+                  end: 84,
+                ),
+              ),
+              multiplier: None,
+              span: Span(
+                start: 77,
+                end: 84,
+              ),
+            )),
+            defaultValue: None,
+            span: Span(
+              start: 69,
+              end: 84,
+            ),
+          ),
+          FunctionParam(
+            type: "FunctionParam",
+            name: Ident(
+              type: "Ident",
+              name: "--alpha",
+              raw: "--alpha",
+              span: Span(
+                start: 86,
+                end: 93,
+              ),
+            ),
+            ty: Some(SyntaxMultiComponent(
+              type: "SyntaxMultiComponent",
+              component: SyntaxType(
+                type: "SyntaxType",
+                name: Ident(
+                  type: "Ident",
+                  name: "number",
+                  raw: "number",
+                  span: Span(
+                    start: 95,
+                    end: 101,
+                  ),
+                ),
+                span: Span(
+                  start: 94,
+                  end: 102,
+                ),
+              ),
+              multiplier: None,
+              span: Span(
+                start: 94,
+                end: 102,
+              ),
+            )),
+            defaultValue: None,
+            span: Span(
+              start: 86,
+              end: 102,
+            ),
+          ),
+        ],
+        paramCommaSpans: [
+          Span(
+            start: 84,
+            end: 85,
+          ),
+        ],
+        returns: None,
+        span: Span(
+          start: 55,
+          end: 103,
+        ),
+      )),
+      block: Some(SimpleBlock(
+        type: "SimpleBlock",
+        statements: [],
+        span: Span(
+          start: 104,
+          end: 106,
+        ),
+      )),
+      span: Span(
+        start: 45,
+        end: 106,
+      ),
+    ),
+    AtRule(
+      type: "AtRule",
+      name: Ident(
+        type: "Ident",
+        name: "function",
+        raw: "function",
+        span: Span(
+          start: 108,
+          end: 116,
+        ),
+      ),
+      prelude: Some(FunctionSignature(
+        type: "FunctionSignature",
+        name: Ident(
+          type: "Ident",
+          name: "--transparent",
+          raw: "--transparent",
+          span: Span(
+            start: 117,
+            end: 130,
+          ),
+        ),
+        params: [
+          FunctionParam(
+            type: "FunctionParam",
+            name: Ident(
+              type: "Ident",
+              name: "--color",
+              raw: "--color",
+              span: Span(
+                start: 131,
+                end: 138,
+              ),
+            ),
+            ty: Some(SyntaxMultiComponent(
+              type: "SyntaxMultiComponent",
+              component: SyntaxType(
+                type: "SyntaxType",
+                name: Ident(
+                  type: "Ident",
+                  name: "color",
+                  raw: "color",
+                  span: Span(
+                    start: 140,
+                    end: 145,
+                  ),
+                ),
+                span: Span(
+                  start: 139,
+                  end: 146,
+                ),
+              ),
+              multiplier: None,
+              span: Span(
+                start: 139,
+                end: 146,
+              ),
+            )),
+            defaultValue: None,
+            span: Span(
+              start: 131,
+              end: 146,
+            ),
+          ),
+          FunctionParam(
+            type: "FunctionParam",
+            name: Ident(
+              type: "Ident",
+              name: "--alpha",
+              raw: "--alpha",
+              span: Span(
+                start: 148,
+                end: 155,
+              ),
+            ),
+            ty: Some(SyntaxMultiComponent(
+              type: "SyntaxMultiComponent",
+              component: SyntaxType(
+                type: "SyntaxType",
+                name: Ident(
+                  type: "Ident",
+                  name: "number",
+                  raw: "number",
+                  span: Span(
+                    start: 157,
+                    end: 163,
+                  ),
+                ),
+                span: Span(
+                  start: 156,
+                  end: 164,
+                ),
+              ),
+              multiplier: None,
+              span: Span(
+                start: 156,
+                end: 164,
+              ),
+            )),
+            defaultValue: None,
+            span: Span(
+              start: 148,
+              end: 164,
+            ),
+          ),
+        ],
+        paramCommaSpans: [
+          Span(
+            start: 146,
+            end: 147,
+          ),
+        ],
+        returns: Some(FunctionReturnType(
+          type: "FunctionReturnType",
+          ty: SyntaxMultiComponent(
+            type: "SyntaxMultiComponent",
+            component: SyntaxType(
+              type: "SyntaxType",
+              name: Ident(
+                type: "Ident",
+                name: "color",
+                raw: "color",
+                span: Span(
+                  start: 175,
+                  end: 180,
+                ),
+              ),
+              span: Span(
+                start: 174,
+                end: 181,
+              ),
+            ),
+            multiplier: None,
+            span: Span(
+              start: 174,
+              end: 181,
+            ),
+          ),
+          span: Span(
+            start: 166,
+            end: 181,
+          ),
+        )),
+        span: Span(
+          start: 117,
+          end: 181,
+        ),
+      )),
+      block: Some(SimpleBlock(
+        type: "SimpleBlock",
+        statements: [],
+        span: Span(
+          start: 182,
+          end: 184,
+        ),
+      )),
+      span: Span(
+        start: 107,
+        end: 184,
+      ),
+    ),
+    AtRule(
+      type: "AtRule",
+      name: Ident(
+        type: "Ident",
+        name: "function",
+        raw: "function",
+        span: Span(
+          start: 186,
+          end: 194,
+        ),
+      ),
+      prelude: Some(FunctionSignature(
+        type: "FunctionSignature",
+        name: Ident(
+          type: "Ident",
+          name: "--transparent",
+          raw: "--transparent",
+          span: Span(
+            start: 195,
+            end: 208,
+          ),
+        ),
+        params: [
+          FunctionParam(
+            type: "FunctionParam",
+            name: Ident(
+              type: "Ident",
+              name: "--color",
+              raw: "--color",
+              span: Span(
+                start: 209,
+                end: 216,
+              ),
+            ),
+            ty: Some(SyntaxMultiComponent(
+              type: "SyntaxMultiComponent",
+              component: SyntaxType(
+                type: "SyntaxType",
+                name: Ident(
+                  type: "Ident",
+                  name: "color",
+                  raw: "color",
+                  span: Span(
+                    start: 218,
+                    end: 223,
+                  ),
+                ),
+                span: Span(
+                  start: 217,
+                  end: 224,
+                ),
+              ),
+              multiplier: None,
+              span: Span(
+                start: 217,
+                end: 224,
+              ),
+            )),
+            defaultValue: None,
+            span: Span(
+              start: 209,
+              end: 224,
+            ),
+          ),
+          FunctionParam(
+            type: "FunctionParam",
+            name: Ident(
+              type: "Ident",
+              name: "--alpha",
+              raw: "--alpha",
+              span: Span(
+                start: 226,
+                end: 233,
+              ),
+            ),
+            ty: Some(Function(
+              type: "Function",
+              name: Ident(
+                type: "Ident",
+                name: "type",
+                raw: "type",
+                span: Span(
+                  start: 234,
+                  end: 238,
+                ),
+              ),
+              args: [
+                SyntaxComponents(
+                  type: "SyntaxComponents",
+                  components: [
+                    SyntaxMultiComponent(
+                      type: "SyntaxMultiComponent",
+                      component: SyntaxType(
+                        type: "SyntaxType",
+                        name: Ident(
+                          type: "Ident",
+                          name: "number",
+                          raw: "number",
+                          span: Span(
+                            start: 240,
+                            end: 246,
+                          ),
+                        ),
+                        span: Span(
+                          start: 239,
+                          end: 247,
+                        ),
+                      ),
+                      multiplier: None,
+                      span: Span(
+                        start: 239,
+                        end: 247,
+                      ),
+                    ),
+                    SyntaxMultiComponent(
+                      type: "SyntaxMultiComponent",
+                      component: SyntaxType(
+                        type: "SyntaxType",
+                        name: Ident(
+                          type: "Ident",
+                          name: "percentage",
+                          raw: "percentage",
+                          span: Span(
+                            start: 251,
+                            end: 261,
+                          ),
+                        ),
+                        span: Span(
+                          start: 250,
+                          end: 262,
+                        ),
+                      ),
+                      multiplier: None,
+                      span: Span(
+                        start: 250,
+                        end: 262,
+                      ),
+                    ),
+                  ],
+                  combinatorSpans: [
+                    Span(
+                      start: 248,
+                      end: 249,
+                    ),
+                  ],
+                  span: Span(
+                    start: 239,
+                    end: 262,
+                  ),
+                ),
+              ],
+              span: Span(
+                start: 234,
+                end: 263,
+              ),
+            )),
+            defaultValue: None,
+            span: Span(
+              start: 226,
+              end: 263,
+            ),
+          ),
+        ],
+        paramCommaSpans: [
+          Span(
+            start: 224,
+            end: 225,
+          ),
+        ],
+        returns: Some(FunctionReturnType(
+          type: "FunctionReturnType",
+          ty: SyntaxMultiComponent(
+            type: "SyntaxMultiComponent",
+            component: SyntaxType(
+              type: "SyntaxType",
+              name: Ident(
+                type: "Ident",
+                name: "color",
+                raw: "color",
+                span: Span(
+                  start: 274,
+                  end: 279,
+                ),
+              ),
+              span: Span(
+                start: 273,
+                end: 280,
+              ),
+            ),
+            multiplier: None,
+            span: Span(
+              start: 273,
+              end: 280,
+            ),
+          ),
+          span: Span(
+            start: 265,
+            end: 280,
+          ),
+        )),
+        span: Span(
+          start: 195,
+          end: 280,
+        ),
+      )),
+      block: Some(SimpleBlock(
+        type: "SimpleBlock",
+        statements: [],
+        span: Span(
+          start: 281,
+          end: 283,
+        ),
+      )),
+      span: Span(
+        start: 185,
+        end: 283,
+      ),
+    ),
+    AtRule(
+      type: "AtRule",
+      name: Ident(
+        type: "Ident",
+        name: "function",
+        raw: "function",
+        span: Span(
+          start: 285,
+          end: 293,
+        ),
+      ),
+      prelude: Some(FunctionSignature(
+        type: "FunctionSignature",
+        name: Ident(
+          type: "Ident",
+          name: "--transparent",
+          raw: "--transparent",
+          span: Span(
+            start: 294,
+            end: 307,
+          ),
+        ),
+        params: [
+          FunctionParam(
+            type: "FunctionParam",
+            name: Ident(
+              type: "Ident",
+              name: "--color",
+              raw: "--color",
+              span: Span(
+                start: 308,
+                end: 315,
+              ),
+            ),
+            ty: Some(SyntaxMultiComponent(
+              type: "SyntaxMultiComponent",
+              component: SyntaxType(
+                type: "SyntaxType",
+                name: Ident(
+                  type: "Ident",
+                  name: "color",
+                  raw: "color",
+                  span: Span(
+                    start: 317,
+                    end: 322,
+                  ),
+                ),
+                span: Span(
+                  start: 316,
+                  end: 323,
+                ),
+              ),
+              multiplier: None,
+              span: Span(
+                start: 316,
+                end: 323,
+              ),
+            )),
+            defaultValue: None,
+            span: Span(
+              start: 308,
+              end: 323,
+            ),
+          ),
+          FunctionParam(
+            type: "FunctionParam",
+            name: Ident(
+              type: "Ident",
+              name: "--alpha",
+              raw: "--alpha",
+              span: Span(
+                start: 325,
+                end: 332,
+              ),
+            ),
+            ty: Some(SyntaxMultiComponent(
+              type: "SyntaxMultiComponent",
+              component: SyntaxType(
+                type: "SyntaxType",
+                name: Ident(
+                  type: "Ident",
+                  name: "number",
+                  raw: "number",
+                  span: Span(
+                    start: 334,
+                    end: 340,
+                  ),
+                ),
+                span: Span(
+                  start: 333,
+                  end: 341,
+                ),
+              ),
+              multiplier: None,
+              span: Span(
+                start: 333,
+                end: 341,
+              ),
+            )),
+            defaultValue: Some(FunctionParamDefaultValue(
+              type: "FunctionParamDefaultValue",
+              colonSpan: Span(
+                start: 341,
+                end: 342,
+              ),
+              value: Some(Number(
+                type: "Number",
+                value: 0.8,
+                raw: "0.8",
+                span: Span(
+                  start: 343,
+                  end: 346,
+                ),
+              )),
+              span: Span(
+                start: 341,
+                end: 346,
+              ),
+            )),
+            span: Span(
+              start: 325,
+              end: 346,
+            ),
+          ),
+        ],
+        paramCommaSpans: [
+          Span(
+            start: 323,
+            end: 324,
+          ),
+        ],
+        returns: Some(FunctionReturnType(
+          type: "FunctionReturnType",
+          ty: SyntaxMultiComponent(
+            type: "SyntaxMultiComponent",
+            component: SyntaxType(
+              type: "SyntaxType",
+              name: Ident(
+                type: "Ident",
+                name: "color",
+                raw: "color",
+                span: Span(
+                  start: 357,
+                  end: 362,
+                ),
+              ),
+              span: Span(
+                start: 356,
+                end: 363,
+              ),
+            ),
+            multiplier: None,
+            span: Span(
+              start: 356,
+              end: 363,
+            ),
+          ),
+          span: Span(
+            start: 348,
+            end: 363,
+          ),
+        )),
+        span: Span(
+          start: 294,
+          end: 363,
+        ),
+      )),
+      block: Some(SimpleBlock(
+        type: "SimpleBlock",
+        statements: [],
+        span: Span(
+          start: 364,
+          end: 366,
+        ),
+      )),
+      span: Span(
+        start: 284,
+        end: 366,
+      ),
+    ),
+    AtRule(
+      type: "AtRule",
+      name: Ident(
+        type: "Ident",
+        name: "function",
+        raw: "function",
+        span: Span(
+          start: 368,
+          end: 376,
+        ),
+      ),
+      prelude: Some(FunctionSignature(
+        type: "FunctionSignature",
+        name: Ident(
+          type: "Ident",
+          name: "--max-plus-x",
+          raw: "--max-plus-x",
+          span: Span(
+            start: 377,
+            end: 389,
+          ),
+        ),
+        params: [
+          FunctionParam(
+            type: "FunctionParam",
+            name: Ident(
+              type: "Ident",
+              name: "--list",
+              raw: "--list",
+              span: Span(
+                start: 390,
+                end: 396,
+              ),
+            ),
+            ty: Some(SyntaxMultiComponent(
+              type: "SyntaxMultiComponent",
+              component: SyntaxType(
+                type: "SyntaxType",
+                name: Ident(
+                  type: "Ident",
+                  name: "length",
+                  raw: "length",
+                  span: Span(
+                    start: 398,
+                    end: 404,
+                  ),
+                ),
+                span: Span(
+                  start: 397,
+                  end: 405,
+                ),
+              ),
+              multiplier: Some(CommaSeperated),
+              span: Span(
+                start: 397,
+                end: 406,
+              ),
+            )),
+            defaultValue: None,
+            span: Span(
+              start: 390,
+              end: 406,
+            ),
+          ),
+          FunctionParam(
+            type: "FunctionParam",
+            name: Ident(
+              type: "Ident",
+              name: "--x",
+              raw: "--x",
+              span: Span(
+                start: 408,
+                end: 411,
+              ),
+            ),
+            ty: Some(SyntaxMultiComponent(
+              type: "SyntaxMultiComponent",
+              component: SyntaxType(
+                type: "SyntaxType",
+                name: Ident(
+                  type: "Ident",
+                  name: "length",
+                  raw: "length",
+                  span: Span(
+                    start: 413,
+                    end: 419,
+                  ),
+                ),
+                span: Span(
+                  start: 412,
+                  end: 420,
+                ),
+              ),
+              multiplier: None,
+              span: Span(
+                start: 412,
+                end: 420,
+              ),
+            )),
+            defaultValue: None,
+            span: Span(
+              start: 408,
+              end: 420,
+            ),
+          ),
+        ],
+        paramCommaSpans: [
+          Span(
+            start: 406,
+            end: 407,
+          ),
+          Span(
+            start: 420,
+            end: 421,
+          ),
+        ],
+        returns: None,
+        span: Span(
+          start: 377,
+          end: 423,
+        ),
+      )),
+      block: Some(SimpleBlock(
+        type: "SimpleBlock",
+        statements: [],
+        span: Span(
+          start: 424,
+          end: 426,
+        ),
+      )),
+      span: Span(
+        start: 367,
+        end: 426,
+      ),
+    ),
+    AtRule(
+      type: "AtRule",
+      name: Ident(
+        type: "Ident",
+        name: "function",
+        raw: "function",
+        span: Span(
+          start: 428,
+          end: 436,
+        ),
+      ),
+      prelude: Some(FunctionSignature(
+        type: "FunctionSignature",
+        name: Ident(
+          type: "Ident",
+          name: "--inner",
+          raw: "--inner",
+          span: Span(
+            start: 437,
+            end: 444,
+          ),
+        ),
+        params: [],
+        paramCommaSpans: [],
+        returns: Some(FunctionReturnType(
+          type: "FunctionReturnType",
+          ty: SyntaxMultiComponent(
+            type: "SyntaxMultiComponent",
+            component: SyntaxType(
+              type: "SyntaxType",
+              name: Ident(
+                type: "Ident",
+                name: "number",
+                raw: "number",
+                span: Span(
+                  start: 456,
+                  end: 462,
+                ),
+              ),
+              span: Span(
+                start: 455,
+                end: 463,
+              ),
+            ),
+            multiplier: None,
+            span: Span(
+              start: 455,
+              end: 463,
+            ),
+          ),
+          span: Span(
+            start: 447,
+            end: 463,
+          ),
+        )),
+        span: Span(
+          start: 437,
+          end: 463,
+        ),
+      )),
+      block: Some(SimpleBlock(
+        type: "SimpleBlock",
+        statements: [],
+        span: Span(
+          start: 464,
+          end: 466,
+        ),
+      )),
+      span: Span(
+        start: 427,
+        end: 466,
+      ),
+    ),
+    AtRule(
+      type: "AtRule",
+      name: Ident(
+        type: "Ident",
+        name: "function",
+        raw: "function",
+        span: Span(
+          start: 468,
+          end: 476,
+        ),
+      ),
+      prelude: Some(FunctionSignature(
+        type: "FunctionSignature",
+        name: Ident(
+          type: "Ident",
+          name: "--x",
+          raw: "--x",
+          span: Span(
+            start: 477,
+            end: 480,
+          ),
+        ),
+        params: [
+          FunctionParam(
+            type: "FunctionParam",
+            name: Ident(
+              type: "Ident",
+              name: "--arg",
+              raw: "--arg",
+              span: Span(
+                start: 481,
+                end: 486,
+              ),
+            ),
+            ty: None,
+            defaultValue: Some(FunctionParamDefaultValue(
+              type: "FunctionParamDefaultValue",
+              colonSpan: Span(
+                start: 486,
+                end: 487,
+              ),
+              value: None,
+              span: Span(
+                start: 486,
+                end: 487,
+              ),
+            )),
+            span: Span(
+              start: 481,
+              end: 487,
+            ),
+          ),
+        ],
+        paramCommaSpans: [],
+        returns: None,
+        span: Span(
+          start: 477,
+          end: 488,
+        ),
+      )),
+      block: Some(SimpleBlock(
+        type: "SimpleBlock",
+        statements: [],
+        span: Span(
+          start: 488,
+          end: 490,
+        ),
+      )),
+      span: Span(
+        start: 467,
+        end: 490,
+      ),
+    ),
+    AtRule(
+      type: "AtRule",
+      name: Ident(
+        type: "Ident",
+        name: "function",
+        raw: "function",
+        span: Span(
+          start: 492,
+          end: 500,
+        ),
+      ),
+      prelude: Some(FunctionSignature(
+        type: "FunctionSignature",
+        name: Ident(
+          type: "Ident",
+          name: "--x",
+          raw: "--x",
+          span: Span(
+            start: 501,
+            end: 504,
+          ),
+        ),
+        params: [
+          FunctionParam(
+            type: "FunctionParam",
+            name: Ident(
+              type: "Ident",
+              name: "--arg",
+              raw: "--arg",
+              span: Span(
+                start: 505,
+                end: 510,
+              ),
+            ),
+            ty: None,
+            defaultValue: Some(FunctionParamDefaultValue(
+              type: "FunctionParamDefaultValue",
+              colonSpan: Span(
+                start: 510,
+                end: 511,
+              ),
+              value: Some(Ident(
+                type: "Ident",
+                name: "a",
+                raw: "a",
+                span: Span(
+                  start: 512,
+                  end: 513,
+                ),
+              )),
+              span: Span(
+                start: 510,
+                end: 513,
+              ),
+            )),
+            span: Span(
+              start: 505,
+              end: 513,
+            ),
+          ),
+        ],
+        paramCommaSpans: [],
+        returns: None,
+        span: Span(
+          start: 501,
+          end: 514,
+        ),
+      )),
+      block: Some(SimpleBlock(
+        type: "SimpleBlock",
+        statements: [],
+        span: Span(
+          start: 514,
+          end: 516,
+        ),
+      )),
+      span: Span(
+        start: 491,
+        end: 516,
+      ),
+    ),
+    AtRule(
+      type: "AtRule",
+      name: Ident(
+        type: "Ident",
+        name: "function",
+        raw: "function",
+        span: Span(
+          start: 518,
+          end: 526,
+        ),
+      ),
+      prelude: Some(FunctionSignature(
+        type: "FunctionSignature",
+        name: Ident(
+          type: "Ident",
+          name: "--x",
+          raw: "--x",
+          span: Span(
+            start: 527,
+            end: 530,
+          ),
+        ),
+        params: [
+          FunctionParam(
+            type: "FunctionParam",
+            name: Ident(
+              type: "Ident",
+              name: "--arg",
+              raw: "--arg",
+              span: Span(
+                start: 531,
+                end: 536,
+              ),
+            ),
+            ty: Some(SyntaxMultiComponent(
+              type: "SyntaxMultiComponent",
+              component: Ident(
+                type: "Ident",
+                name: "a",
+                raw: "a",
+                span: Span(
+                  start: 537,
+                  end: 538,
+                ),
+              ),
+              multiplier: None,
+              span: Span(
+                start: 537,
+                end: 538,
+              ),
+            )),
+            defaultValue: None,
+            span: Span(
+              start: 531,
+              end: 538,
+            ),
+          ),
+        ],
+        paramCommaSpans: [],
+        returns: None,
+        span: Span(
+          start: 527,
+          end: 539,
+        ),
+      )),
+      block: Some(SimpleBlock(
+        type: "SimpleBlock",
+        statements: [],
+        span: Span(
+          start: 539,
+          end: 541,
+        ),
+      )),
+      span: Span(
+        start: 517,
+        end: 541,
+      ),
+    ),
+    AtRule(
+      type: "AtRule",
+      name: Ident(
+        type: "Ident",
+        name: "function",
+        raw: "function",
+        span: Span(
+          start: 543,
+          end: 551,
+        ),
+      ),
+      prelude: Some(FunctionSignature(
+        type: "FunctionSignature",
+        name: Ident(
+          type: "Ident",
+          name: "--x",
+          raw: "--x",
+          span: Span(
+            start: 552,
+            end: 555,
+          ),
+        ),
+        params: [
+          FunctionParam(
+            type: "FunctionParam",
+            name: Ident(
+              type: "Ident",
+              name: "--arg",
+              raw: "--arg",
+              span: Span(
+                start: 556,
+                end: 561,
+              ),
+            ),
+            ty: Some(SyntaxMultiComponent(
+              type: "SyntaxMultiComponent",
+              component: Ident(
+                type: "Ident",
+                name: "type",
+                raw: "type",
+                span: Span(
+                  start: 562,
+                  end: 566,
+                ),
+              ),
+              multiplier: None,
+              span: Span(
+                start: 562,
+                end: 566,
+              ),
+            )),
+            defaultValue: None,
+            span: Span(
+              start: 556,
+              end: 566,
+            ),
+          ),
+        ],
+        paramCommaSpans: [],
+        returns: None,
+        span: Span(
+          start: 552,
+          end: 567,
+        ),
+      )),
+      block: Some(SimpleBlock(
+        type: "SimpleBlock",
+        statements: [],
+        span: Span(
+          start: 567,
+          end: 569,
+        ),
+      )),
+      span: Span(
+        start: 542,
+        end: 569,
+      ),
+    ),
+  ],
+  span: Span(
+    start: 0,
+    end: 570,
+  ),
+)

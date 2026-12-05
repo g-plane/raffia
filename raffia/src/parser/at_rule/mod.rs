@@ -220,6 +220,13 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for AtRule<'s> {
             let block = input.parse::<SimpleBlock>()?;
             let end = block.span.end;
             (prelude, Some(block), end)
+        } else if at_rule_name.eq_ignore_ascii_case("function")
+            && !matches!(input.syntax, Syntax::Scss | Syntax::Sass)
+        {
+            let prelude = Some(AtRulePrelude::Function(Box::new(input.parse()?)));
+            let block = input.parse::<SimpleBlock>()?;
+            let end = block.span.end;
+            (prelude, Some(block), end)
         } else if at_rule_name.eq_ignore_ascii_case("stylistic")
             || at_rule_name.eq_ignore_ascii_case("historical-forms")
             || at_rule_name.eq_ignore_ascii_case("styleset")

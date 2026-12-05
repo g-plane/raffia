@@ -1,0 +1,8 @@
+---
+source: raffia/tests/error.rs
+---
+error: expect token `<ident>`, but found `,`
+  ┌─ extra-comma.css:1:19
+  │
+1 │ @function --f(--x,,) {}
+  │                   ^

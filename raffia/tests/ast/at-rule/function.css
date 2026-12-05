@@ -1,0 +1,11 @@
+@function --transparent(--color, --alpha) {}
+@function --transparent(--color <color>, --alpha <number>) {}
+@function --transparent(--color <color>, --alpha <number>) returns <color> {}
+@function --transparent(--color <color>, --alpha type(<number> | <percentage>)) returns <color> {}
+@function --transparent(--color <color>, --alpha <number>: 0.8) returns <color> {}
+@function --max-plus-x(--list <length>#, --x <length>, ) {}
+@function --inner() returns <number> {}
+@function --x(--arg:){}
+@function --x(--arg: a){}
+@function --x(--arg a){}
+@function --x(--arg type){}

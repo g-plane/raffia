@@ -75,6 +75,7 @@ pub enum ErrorKind {
     ExpectLessKeyword(&'static str),
     ExpectLessExtendRule,
     ExpectScopeTo,
+    ExpectReturns,
 
     TryParseError,
     CSSWideKeywordDisallowed,
@@ -179,6 +180,7 @@ impl Display for ErrorKind {
             Self::ExpectLessKeyword(keyword) => write!(f, "Less keyword `{keyword}` is expected"),
             Self::ExpectLessExtendRule => write!(f, "Less extend rule is expected"),
             Self::ExpectScopeTo => write!(f, "keyword `to` of `@scope` at-rule is expected"),
+            Self::ExpectReturns => write!(f, "keyword `returns` is expected"),
 
             Self::TryParseError => unreachable!(),
             Self::CSSWideKeywordDisallowed => {

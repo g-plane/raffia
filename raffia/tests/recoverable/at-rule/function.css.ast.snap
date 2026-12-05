@@ -1,0 +1,74 @@
+---
+source: raffia/tests/recoverable.rs
+---
+Stylesheet(
+  type: "Stylesheet",
+  statements: [
+    AtRule(
+      type: "AtRule",
+      name: Ident(
+        type: "Ident",
+        name: "function",
+        raw: "function",
+        span: Span(
+          start: 1,
+          end: 9,
+        ),
+      ),
+      prelude: Some(FunctionSignature(
+        type: "FunctionSignature",
+        name: Ident(
+          type: "Ident",
+          name: "f",
+          raw: "f",
+          span: Span(
+            start: 10,
+            end: 11,
+          ),
+        ),
+        params: [
+          FunctionParam(
+            type: "FunctionParam",
+            name: Ident(
+              type: "Ident",
+              name: "a",
+              raw: "a",
+              span: Span(
+                start: 12,
+                end: 13,
+              ),
+            ),
+            ty: None,
+            defaultValue: None,
+            span: Span(
+              start: 12,
+              end: 13,
+            ),
+          ),
+        ],
+        paramCommaSpans: [],
+        returns: None,
+        span: Span(
+          start: 10,
+          end: 14,
+        ),
+      )),
+      block: Some(SimpleBlock(
+        type: "SimpleBlock",
+        statements: [],
+        span: Span(
+          start: 15,
+          end: 17,
+        ),
+      )),
+      span: Span(
+        start: 0,
+        end: 17,
+      ),
+    ),
+  ],
+  span: Span(
+    start: 0,
+    end: 18,
+  ),
+)

@@ -1,0 +1,8 @@
+---
+source: raffia/tests/error.rs
+---
+error: unexpected whitespace
+  ┌─ space-before-paren.css:1:14
+  │
+1 │ @function --f () {}
+  │              ^

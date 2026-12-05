@@ -1,0 +1,8 @@
+---
+source: raffia/tests/error.rs
+---
+error: expect token `,`, but found `<ident>`
+  ┌─ missing-colon-after-type.css:1:27
+  │
+1 │ @function --f(--a <color> a) {}
+  │                           ^

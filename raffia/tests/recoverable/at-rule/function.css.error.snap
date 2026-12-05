@@ -1,0 +1,14 @@
+---
+source: raffia/tests/recoverable.rs
+---
+error: dashed identifier is expected
+  ┌─ function.css:1:11
+  │
+1 │ @function f(a) {}
+  │           ^
+
+error: dashed identifier is expected
+  ┌─ function.css:1:13
+  │
+1 │ @function f(a) {}
+  │             ^
