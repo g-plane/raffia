@@ -23,6 +23,16 @@ pub struct AnPlusB {
 
 #[derive(Clone, Debug, Spanned, PartialEq)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
+#[cfg_attr(feature = "serialize", serde(untagged))]
+#[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
+#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
+pub enum Apply<'s> {
+    Ident(Ident<'s>),
+    Function(Function<'s>),
+}
+
+#[derive(Clone, Debug, Spanned, PartialEq)]
+#[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct AtRule<'s> {
@@ -38,6 +48,7 @@ pub struct AtRule<'s> {
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 #[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum AtRulePrelude<'s> {
+    Apply(Apply<'s>),
     Charset(Str<'s>),
     ColorProfile(ColorProfilePrelude<'s>),
     Container(ContainerPrelude<'s>),

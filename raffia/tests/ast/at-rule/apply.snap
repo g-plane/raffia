@@ -1,0 +1,156 @@
+---
+source: raffia/tests/ast.rs
+---
+Stylesheet(
+  type: "Stylesheet",
+  statements: [
+    AtRule(
+      type: "AtRule",
+      name: Ident(
+        type: "Ident",
+        name: "apply",
+        raw: "apply",
+        span: Span(
+          start: 1,
+          end: 6,
+        ),
+      ),
+      prelude: Some(Ident(
+        type: "Ident",
+        name: "--a",
+        raw: "--a",
+        span: Span(
+          start: 7,
+          end: 10,
+        ),
+      )),
+      block: None,
+      span: Span(
+        start: 0,
+        end: 10,
+      ),
+    ),
+    AtRule(
+      type: "AtRule",
+      name: Ident(
+        type: "Ident",
+        name: "apply",
+        raw: "apply",
+        span: Span(
+          start: 13,
+          end: 18,
+        ),
+      ),
+      prelude: Some(Ident(
+        type: "Ident",
+        name: "--a",
+        raw: "--a",
+        span: Span(
+          start: 19,
+          end: 22,
+        ),
+      )),
+      block: Some(SimpleBlock(
+        type: "SimpleBlock",
+        statements: [],
+        span: Span(
+          start: 23,
+          end: 25,
+        ),
+      )),
+      span: Span(
+        start: 12,
+        end: 25,
+      ),
+    ),
+    AtRule(
+      type: "AtRule",
+      name: Ident(
+        type: "Ident",
+        name: "apply",
+        raw: "apply",
+        span: Span(
+          start: 27,
+          end: 32,
+        ),
+      ),
+      prelude: Some(Function(
+        type: "Function",
+        name: Ident(
+          type: "Ident",
+          name: "--a",
+          raw: "--a",
+          span: Span(
+            start: 33,
+            end: 36,
+          ),
+        ),
+        args: [],
+        span: Span(
+          start: 33,
+          end: 38,
+        ),
+      )),
+      block: None,
+      span: Span(
+        start: 26,
+        end: 38,
+      ),
+    ),
+    AtRule(
+      type: "AtRule",
+      name: Ident(
+        type: "Ident",
+        name: "apply",
+        raw: "apply",
+        span: Span(
+          start: 41,
+          end: 46,
+        ),
+      ),
+      prelude: Some(Function(
+        type: "Function",
+        name: Ident(
+          type: "Ident",
+          name: "--a",
+          raw: "--a",
+          span: Span(
+            start: 47,
+            end: 50,
+          ),
+        ),
+        args: [
+          Number(
+            type: "Number",
+            value: 0.1,
+            raw: "0.1",
+            span: Span(
+              start: 51,
+              end: 54,
+            ),
+          ),
+        ],
+        span: Span(
+          start: 47,
+          end: 55,
+        ),
+      )),
+      block: Some(SimpleBlock(
+        type: "SimpleBlock",
+        statements: [],
+        span: Span(
+          start: 56,
+          end: 58,
+        ),
+      )),
+      span: Span(
+        start: 40,
+        end: 58,
+      ),
+    ),
+  ],
+  span: Span(
+    start: 0,
+    end: 59,
+  ),
+)

@@ -234,6 +234,21 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for AtRule<'s> {
             let block = input.parse::<SimpleBlock>()?;
             let end = block.span.end;
             (prelude, Some(block), end)
+        } else if at_rule_name.eq_ignore_ascii_case("apply")
+            && !matches!(input.syntax, Syntax::Scss | Syntax::Sass)
+        {
+            let prelude = Some(AtRulePrelude::Apply(input.parse()?));
+            let block = if matches!(peek!(input).token, Token::LBrace(..)) {
+                Some(input.parse::<SimpleBlock>()?)
+            } else {
+                None
+            };
+            let end = block
+                .as_ref()
+                .map(|block| block.span.end)
+                .or_else(|| prelude.as_ref().map(|prelude| prelude.span().end))
+                .unwrap_or(at_keyword_span.end);
+            (prelude, block, end)
         } else if at_rule_name.eq_ignore_ascii_case("stylistic")
             || at_rule_name.eq_ignore_ascii_case("historical-forms")
             || at_rule_name.eq_ignore_ascii_case("styleset")

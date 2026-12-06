@@ -10,6 +10,32 @@ use crate::{
     util,
 };
 
+// https://drafts.csswg.org/css-mixins-1/#apply-rule
+impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Apply<'s> {
+    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+        let ident = input.parse::<Ident>()?;
+        if !ident.name.starts_with("--") {
+            input.recoverable_errors.push(Error {
+                kind: ErrorKind::ExpectDashedIdent,
+                span: ident.span.clone(),
+            });
+        }
+
+        if let TokenWithSpan {
+            token: Token::LParen(..),
+            span,
+        } = peek!(input)
+        {
+            util::assert_no_trivias(&ident.span, span)?;
+            input
+                .parse_function(InterpolableIdent::Literal(ident))
+                .map(Apply::Function)
+        } else {
+            Ok(Apply::Ident(ident))
+        }
+    }
+}
+
 impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for CssType<'s> {
     fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
         if let Token::Ident(ident) = &peek!(input).token
