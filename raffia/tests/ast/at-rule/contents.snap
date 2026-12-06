@@ -1,0 +1,55 @@
+---
+source: raffia/tests/ast.rs
+---
+Stylesheet(
+  type: "Stylesheet",
+  statements: [
+    AtRule(
+      type: "AtRule",
+      name: Ident(
+        type: "Ident",
+        name: "contents",
+        raw: "contents",
+        span: Span(
+          start: 1,
+          end: 9,
+        ),
+      ),
+      prelude: None,
+      block: None,
+      span: Span(
+        start: 0,
+        end: 9,
+      ),
+    ),
+    AtRule(
+      type: "AtRule",
+      name: Ident(
+        type: "Ident",
+        name: "contents",
+        raw: "contents",
+        span: Span(
+          start: 12,
+          end: 20,
+        ),
+      ),
+      prelude: None,
+      block: Some(SimpleBlock(
+        type: "SimpleBlock",
+        statements: [],
+        span: Span(
+          start: 21,
+          end: 23,
+        ),
+      )),
+      span: Span(
+        start: 11,
+        end: 23,
+      ),
+    ),
+  ],
+  span: Span(
+    start: 0,
+    end: 24,
+  ),
+)

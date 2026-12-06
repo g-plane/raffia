@@ -253,6 +253,17 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for AtRule<'s> {
                 .or_else(|| prelude.as_ref().map(|prelude| prelude.span().end))
                 .unwrap_or(at_keyword_span.end);
             (prelude, block, end)
+        } else if at_rule_name.eq_ignore_ascii_case("contents")
+            && !matches!(input.syntax, Syntax::Scss | Syntax::Sass)
+        {
+            // https://drafts.csswg.org/css-mixins-1/#contents-rule
+            let (end, block) = if matches!(peek!(input).token, Token::LBrace(..)) {
+                let block = input.parse::<SimpleBlock>()?;
+                (block.span.end, Some(block))
+            } else {
+                (at_keyword_span.end, None)
+            };
+            (None, block, end)
         } else if at_rule_name.eq_ignore_ascii_case("stylistic")
             || at_rule_name.eq_ignore_ascii_case("historical-forms")
             || at_rule_name.eq_ignore_ascii_case("styleset")
