@@ -114,21 +114,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for FunctionSignature<'s> {
         let mut span = name.span.clone();
         expect_without_trivias!(input, LParen);
 
-        let mut params = Vec::new();
-        let mut param_comma_spans = Vec::new();
-        loop {
-            if let Some((_, Span { end, .. })) = eat!(input, RParen) {
-                span.end = end;
-                break;
-            }
-            params.push(input.parse()?);
-            if let Some((_, Span { end, .. })) = eat!(input, RParen) {
-                span.end = end;
-                break;
-            } else {
-                param_comma_spans.push(expect!(input, Comma).1);
-            }
-        }
+        let (params, param_comma_spans) = input.parse_params(&mut span)?;
 
         let returns = if let Token::Ident(ident) = &peek!(input).token
             && ident.raw.eq_ignore_ascii_case("returns")
@@ -147,6 +133,35 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for FunctionSignature<'s> {
             returns,
             span,
         })
+    }
+}
+
+// https://drafts.csswg.org/css-mixins-1/#mixin-rule
+impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Mixin<'s> {
+    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+        let name = input.parse::<Ident>()?;
+        if !name.name.starts_with("--") {
+            input.recoverable_errors.push(Error {
+                kind: ErrorKind::ExpectDashedIdent,
+                span: name.span.clone(),
+            });
+        }
+        if let Some((_, span)) = eat!(input, LParen) {
+            util::assert_no_trivias(&name.span, &span)?;
+        } else {
+            return Ok(Mixin::Ident(name));
+        }
+        let mut span = name.span.clone();
+
+        let (params, param_comma_spans) = input.parse_params(&mut span)?;
+
+        Ok(Mixin::FunctionSignature(FunctionSignature {
+            name,
+            params,
+            param_comma_spans,
+            returns: None,
+            span,
+        }))
     }
 }
 
@@ -230,5 +245,29 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SyntaxType<'s> {
             name,
             span: Span { start, end },
         })
+    }
+}
+
+impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
+    fn parse_params(
+        &mut self,
+        outer_span: &mut Span,
+    ) -> PResult<(Vec<FunctionParam<'s>>, Vec<Span>)> {
+        let mut params = Vec::new();
+        let mut comma_spans = Vec::new();
+        loop {
+            if let Some((_, Span { end, .. })) = eat!(self, RParen) {
+                outer_span.end = end;
+                break;
+            }
+            params.push(self.parse()?);
+            if let Some((_, Span { end, .. })) = eat!(self, RParen) {
+                outer_span.end = end;
+                break;
+            } else {
+                comma_spans.push(expect!(self, Comma).1);
+            }
+        }
+        Ok((params, comma_spans))
     }
 }

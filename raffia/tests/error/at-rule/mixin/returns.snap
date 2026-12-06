@@ -1,0 +1,8 @@
+---
+source: raffia/tests/error.rs
+---
+error: expect token `{`, but found `<ident>`
+  ┌─ returns.css:1:14
+  │
+1 │ @mixin --m() returns <color> {}
+  │              ^^^^^^^

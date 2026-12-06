@@ -54,6 +54,7 @@ pub enum AtRulePrelude<'s> {
     LessImport(Box<LessImportPrelude<'s>>),
     LessPlugin(Box<LessPlugin<'s>>),
     Media(MediaQueryList<'s>),
+    Mixin(Box<Mixin<'s>>),
     Namespace(Box<NamespacePrelude<'s>>),
     Nest(SelectorList<'s>),
     Page(PageSelectorList<'s>),
@@ -1618,6 +1619,16 @@ pub struct MediaQueryWithType<'s> {
     pub media_type: InterpolableIdent<'s>,
     pub condition: Option<MediaConditionAfterMediaType<'s>>,
     pub span: Span,
+}
+
+#[derive(Clone, Debug, Spanned, PartialEq)]
+#[cfg_attr(feature = "serialize", derive(Serialize))]
+#[cfg_attr(feature = "serialize", serde(untagged))]
+#[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
+#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
+pub enum Mixin<'s> {
+    FunctionSignature(FunctionSignature<'s>),
+    Ident(Ident<'s>),
 }
 
 #[derive(Clone, Debug, Spanned, PartialEq)]
