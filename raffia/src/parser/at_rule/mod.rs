@@ -128,7 +128,11 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for AtRule<'s> {
                 .try_parse(PageSelectorList::parse)
                 .map(AtRulePrelude::Page)
                 .ok();
-            let block = input.try_parse(SimpleBlock::parse).ok();
+            let block = if matches!(peek!(input).token, Token::LBrace(..) | Token::Indent(..)) {
+                Some(input.parse::<SimpleBlock>()?)
+            } else {
+                None
+            };
             let end = block
                 .as_ref()
                 .map(|block| block.span.end)
