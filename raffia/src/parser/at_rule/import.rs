@@ -12,39 +12,42 @@ use crate::{
 // https://www.w3.org/TR/css-cascade-5/#at-import
 impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ImportPrelude<'s> {
     fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
-        let href = match &peek!(input).token {
-            Token::Str(..) | Token::StrTemplate(..) => input.parse().map(ImportPreludeHref::Str)?,
-            _ => input.parse().map(ImportPreludeHref::Url)?,
+        let href = if matches!(peek!(input).token, Token::Str(..) | Token::StrTemplate(..)) {
+            input.parse().map(ImportPreludeHref::Str)?
+        } else {
+            input.parse().map(ImportPreludeHref::Url)?
         };
         let mut span = href.span().clone();
 
-        let layer = match &peek!(input).token {
-            Token::Ident(ident) if ident.name().eq_ignore_ascii_case("layer") => {
-                let ident = input.parse::<Ident>()?;
-                let layer = match peek!(input) {
-                    TokenWithSpan {
-                        token: Token::LParen(..),
-                        span,
-                    } if span.start == ident.span.end => {
-                        bump!(input);
-                        let args = vec![input.parse().map(ComponentValue::LayerName)?];
-                        let end = expect!(input, RParen).1.end;
-                        let span = Span {
-                            start: ident.span.start,
-                            end,
-                        };
-                        ImportPreludeLayer::WithName(Function {
-                            name: FunctionName::Ident(InterpolableIdent::Literal(ident)),
-                            args,
-                            span,
-                        })
-                    }
-                    _ => ImportPreludeLayer::Empty(ident),
+        let layer = if let Token::Ident(ident) = &peek!(input).token
+            && ident.name().eq_ignore_ascii_case("layer")
+        {
+            let ident = input.parse::<Ident>()?;
+            let layer = if let TokenWithSpan {
+                token: Token::LParen(..),
+                span,
+            } = peek!(input)
+                && span.start == ident.span.end
+            {
+                bump!(input);
+                let args = vec![input.parse().map(ComponentValue::LayerName)?];
+                let end = expect!(input, RParen).1.end;
+                let span = Span {
+                    start: ident.span.start,
+                    end,
                 };
-                span.end = layer.span().end;
-                Some(layer)
-            }
-            _ => None,
+                ImportPreludeLayer::WithName(Function {
+                    name: FunctionName::Ident(InterpolableIdent::Literal(ident)),
+                    args,
+                    span,
+                })
+            } else {
+                ImportPreludeLayer::Empty(ident)
+            };
+            span.end = layer.span().end;
+            Some(layer)
+        } else {
+            None
         };
 
         let supports = input.try_parse(|parser| {

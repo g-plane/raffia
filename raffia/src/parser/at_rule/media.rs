@@ -298,11 +298,12 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for MediaQueryWithType<'s> {
                 span: span.clone(),
             });
         }
-        let condition = match &peek!(input).token {
-            Token::Ident(ident) if ident.name().eq_ignore_ascii_case("and") => {
-                input.parse::<MediaConditionAfterMediaType>().map(Some)?
-            }
-            _ => None,
+        let condition = if let Token::Ident(ident) = &peek!(input).token
+            && ident.name().eq_ignore_ascii_case("and")
+        {
+            input.parse::<MediaConditionAfterMediaType>().map(Some)?
+        } else {
+            None
         };
 
         let mut span = media_type.span().clone();
@@ -323,46 +324,48 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for MediaQueryWithType<'s> {
 
 impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
     fn parse_media_condition(&mut self, allow_or: bool) -> PResult<MediaCondition<'s>> {
-        match &peek!(self).token {
-            Token::Ident(ident) if ident.name().eq_ignore_ascii_case("not") => {
-                let media_not = self.parse::<MediaNot>()?;
-                let span = media_not.span.clone();
-                Ok(MediaCondition {
-                    conditions: vec![MediaConditionKind::Not(media_not)],
-                    span,
-                })
-            }
-            _ => {
-                let first = self.parse::<MediaInParens>()?;
-                let mut span = first.span.clone();
-                let mut conditions = vec![MediaConditionKind::MediaInParens(first)];
-                if let Token::Ident(ident) = &peek!(self).token {
-                    let name = ident.name();
-                    if name.eq_ignore_ascii_case("and") {
-                        loop {
-                            conditions.push(MediaConditionKind::And(self.parse()?));
-                            match &peek!(self).token {
-                                Token::Ident(ident) if ident.name().eq_ignore_ascii_case("and") => {
-                                }
-                                _ => break,
-                            }
+        if let Token::Ident(ident) = &peek!(self).token
+            && ident.name().eq_ignore_ascii_case("not")
+        {
+            let media_not = self.parse::<MediaNot>()?;
+            let span = media_not.span.clone();
+            Ok(MediaCondition {
+                conditions: vec![MediaConditionKind::Not(media_not)],
+                span,
+            })
+        } else {
+            let first = self.parse::<MediaInParens>()?;
+            let mut span = first.span.clone();
+            let mut conditions = vec![MediaConditionKind::MediaInParens(first)];
+            if let Token::Ident(ident) = &peek!(self).token {
+                let name = ident.name();
+                if name.eq_ignore_ascii_case("and") {
+                    loop {
+                        conditions.push(MediaConditionKind::And(self.parse()?));
+                        if let Token::Ident(ident) = &peek!(self).token
+                            && ident.name().eq_ignore_ascii_case("and")
+                        {
+                        } else {
+                            break;
                         }
-                    } else if allow_or && name.eq_ignore_ascii_case("or") {
-                        loop {
-                            conditions.push(MediaConditionKind::Or(self.parse()?));
-                            match &peek!(self).token {
-                                Token::Ident(ident) if ident.name().eq_ignore_ascii_case("or") => {}
-                                _ => break,
-                            }
+                    }
+                } else if allow_or && name.eq_ignore_ascii_case("or") {
+                    loop {
+                        conditions.push(MediaConditionKind::Or(self.parse()?));
+                        if let Token::Ident(ident) = &peek!(self).token
+                            && ident.name().eq_ignore_ascii_case("or")
+                        {
+                        } else {
+                            break;
                         }
                     }
                 }
-
-                if let Some(last) = conditions.last() {
-                    span.end = last.span().end;
-                }
-                Ok(MediaCondition { conditions, span })
             }
+
+            if let Some(last) = conditions.last() {
+                span.end = last.span().end;
+            }
+            Ok(MediaCondition { conditions, span })
         }
     }
 
@@ -391,39 +394,39 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
         let comparison = self.parse()?;
         let name_or_right = self.parse_media_feature_value()?;
         if let ComponentValue::InterpolableIdent(ident) = name_or_right {
-            match &peek!(self).token {
+            if matches!(
+                peek!(self).token,
                 Token::LessThan(..)
-                | Token::LessThanEqual(..)
-                | Token::GreaterThan(..)
-                | Token::GreaterThanEqual(..)
-                | Token::Equal(..) => {
-                    let right_comparison = self.parse()?;
-                    let right = self.parse_media_feature_value()?;
-                    let span = Span {
-                        start: left.span().start,
-                        end: right.span().end,
-                    };
-                    Ok(MediaFeature::RangeInterval(MediaFeatureRangeInterval {
-                        left,
-                        left_comparison: comparison,
-                        name: MediaFeatureName::Ident(ident),
-                        right_comparison,
-                        right,
-                        span,
-                    }))
-                }
-                _ => {
-                    let span = Span {
-                        start: left.span().start,
-                        end: ident.span().end,
-                    };
-                    Ok(MediaFeature::Range(MediaFeatureRange {
-                        left,
-                        comparison,
-                        right: ComponentValue::InterpolableIdent(ident),
-                        span,
-                    }))
-                }
+                    | Token::LessThanEqual(..)
+                    | Token::GreaterThan(..)
+                    | Token::GreaterThanEqual(..)
+                    | Token::Equal(..)
+            ) {
+                let right_comparison = self.parse()?;
+                let right = self.parse_media_feature_value()?;
+                let span = Span {
+                    start: left.span().start,
+                    end: right.span().end,
+                };
+                Ok(MediaFeature::RangeInterval(MediaFeatureRangeInterval {
+                    left,
+                    left_comparison: comparison,
+                    name: MediaFeatureName::Ident(ident),
+                    right_comparison,
+                    right,
+                    span,
+                }))
+            } else {
+                let span = Span {
+                    start: left.span().start,
+                    end: ident.span().end,
+                };
+                Ok(MediaFeature::Range(MediaFeatureRange {
+                    left,
+                    comparison,
+                    right: ComponentValue::InterpolableIdent(ident),
+                    span,
+                }))
             }
         } else {
             if !matches!(left, ComponentValue::InterpolableIdent(..))

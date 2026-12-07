@@ -49,11 +49,12 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ScopePrelude<'s> {
         } else {
             None
         };
-        let end = match &peek!(input).token {
-            Token::Ident(ident) if ident.name().eq_ignore_ascii_case("to") => {
-                Some(input.parse::<ScopeEnd>()?)
-            }
-            _ => None,
+        let end = if let Token::Ident(ident) = &peek!(input).token
+            && ident.name().eq_ignore_ascii_case("to")
+        {
+            Some(input.parse::<ScopeEnd>()?)
+        } else {
+            None
         };
 
         match (start, end) {

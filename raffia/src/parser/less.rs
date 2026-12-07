@@ -106,36 +106,34 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
     ) -> PResult<LessCondition<'s>> {
         self.try_parse(|parser| {
             let condition = parser.parse_less_condition(needs_parens);
-            match &condition {
-                Ok(LessCondition::Parenthesized(LessParenthesizedCondition {
-                    condition: inner_condition,
-                    span,
-                })) => match &**inner_condition {
-                    LessCondition::Value(ComponentValue::LessBinaryOperation(..))
-                        if matches!(
-                            peek!(parser).token,
-                            Token::GreaterThan(..)
-                                | Token::GreaterThanEqual(..)
-                                | Token::LessThan(..)
-                                | Token::LessThanEqual(..)
-                                | Token::Equal(..)
-                                | Token::Plus(..)
-                                | Token::Minus(..)
-                                | Token::Asterisk(..)
-                                | Token::Solidus(..)
-                        ) =>
-                    {
-                        // special case:
-                        // `when ((8 + 6) > 13)`
-                        // the `(8 + 6)` above is operation, not condition
-                        Err(Error {
-                            kind: ErrorKind::TryParseError,
-                            span: span.clone(),
-                        })
-                    }
-                    _ => condition,
-                },
-                _ => condition,
+            if let Ok(LessCondition::Parenthesized(LessParenthesizedCondition {
+                condition: inner_condition,
+                span,
+            })) = &condition
+                && let LessCondition::Value(ComponentValue::LessBinaryOperation(..)) =
+                    &**inner_condition
+                && matches!(
+                    peek!(parser).token,
+                    Token::GreaterThan(..)
+                        | Token::GreaterThanEqual(..)
+                        | Token::LessThan(..)
+                        | Token::LessThanEqual(..)
+                        | Token::Equal(..)
+                        | Token::Plus(..)
+                        | Token::Minus(..)
+                        | Token::Asterisk(..)
+                        | Token::Solidus(..)
+                )
+            {
+                // special case:
+                // `when ((8 + 6) > 13)`
+                // the `(8 + 6)` above is operation, not condition
+                Err(Error {
+                    kind: ErrorKind::TryParseError,
+                    span: span.clone(),
+                })
+            } else {
+                condition
             }
         })
         .or_else(|_| self.parse_less_condition_atom())
@@ -349,25 +347,26 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
         &mut self,
     ) -> PResult<ComponentValue<'s>> {
         let variable = self.parse::<LessVariable>()?;
-        match peek!(self) {
-            TokenWithSpan {
-                token: Token::LBracket(..),
-                span,
-            } if variable.span.end == span.start => {
-                let lookups = self.parse::<LessLookups>()?;
-                let span = Span {
-                    start: variable.span.start,
-                    end: lookups.span.end,
-                };
-                Ok(ComponentValue::LessNamespaceValue(Box::new(
-                    LessNamespaceValue {
-                        callee: LessNamespaceValueCallee::LessVariable(variable),
-                        lookups,
-                        span,
-                    },
-                )))
-            }
-            _ => Ok(ComponentValue::LessVariable(variable)),
+        if let TokenWithSpan {
+            token: Token::LBracket(..),
+            span,
+        } = peek!(self)
+            && variable.span.end == span.start
+        {
+            let lookups = self.parse::<LessLookups>()?;
+            let span = Span {
+                start: variable.span.start,
+                end: lookups.span.end,
+            };
+            Ok(ComponentValue::LessNamespaceValue(Box::new(
+                LessNamespaceValue {
+                    callee: LessNamespaceValueCallee::LessVariable(variable),
+                    lookups,
+                    span,
+                },
+            )))
+        } else {
+            Ok(ComponentValue::LessVariable(variable))
         }
     }
 
@@ -634,30 +633,29 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
             })
             .parse::<SelectorList>()?;
 
-        match &peek!(self).token {
-            Token::Ident(ident) if ident.raw == "when" => {
-                let guard = self.parse::<LessConditions>()?;
-                let block = self.parse::<SimpleBlock>()?;
-                let span = Span {
-                    start: selector_list.span.start,
-                    end: block.span.end,
-                };
-                if selector_list.selectors.len() > 1 {
-                    self.recoverable_errors.push(Error {
-                        kind: ErrorKind::LessGuardOnMultipleComplexSelectors,
-                        span: guard.span.clone(),
-                    });
-                }
-                return Ok(Statement::LessConditionalQualifiedRule(
-                    LessConditionalQualifiedRule {
-                        selector: selector_list,
-                        guard,
-                        block,
-                        span,
-                    },
-                ));
+        if let Token::Ident(ident) = &peek!(self).token
+            && ident.raw == "when"
+        {
+            let guard = self.parse::<LessConditions>()?;
+            let block = self.parse::<SimpleBlock>()?;
+            let span = Span {
+                start: selector_list.span.start,
+                end: block.span.end,
+            };
+            if selector_list.selectors.len() > 1 {
+                self.recoverable_errors.push(Error {
+                    kind: ErrorKind::LessGuardOnMultipleComplexSelectors,
+                    span: guard.span.clone(),
+                });
             }
-            _ => {}
+            return Ok(Statement::LessConditionalQualifiedRule(
+                LessConditionalQualifiedRule {
+                    selector: selector_list,
+                    guard,
+                    block,
+                    span,
+                },
+            ));
         }
 
         let block = self.parse::<SimpleBlock>()?;
@@ -1011,9 +1009,10 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for LessImportPrelude<'s> {
         let options = input.parse::<LessImportOptions>()?;
         let start = options.span.start;
 
-        let href = match &peek!(input).token {
-            Token::Str(..) | Token::StrTemplate(..) => input.parse().map(ImportPreludeHref::Str)?,
-            _ => input.parse().map(ImportPreludeHref::Url)?,
+        let href = if matches!(peek!(input).token, Token::Str(..) | Token::StrTemplate(..)) {
+            input.parse().map(ImportPreludeHref::Str)?
+        } else {
+            input.parse().map(ImportPreludeHref::Url)?
         };
         let mut end = href.span().end;
 
@@ -1566,9 +1565,12 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for LessMixinDefinition<'s> {
             },
         };
 
-        let guard = match &peek!(input).token {
-            Token::Ident(ident) if ident.raw == "when" => Some(input.parse()?),
-            _ => None,
+        let guard = if let Token::Ident(ident) = &peek!(input).token
+            && ident.raw == "when"
+        {
+            Some(input.parse()?)
+        } else {
+            None
         };
 
         let block = input
@@ -1616,7 +1618,10 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for LessMixinName<'s> {
             } => {
                 let raw = hash.raw;
                 if raw.starts_with(|c: char| c.is_ascii_digit())
-                    || matches!(raw.as_bytes(), [b'-', c, ..] if *c != b'-')
+                    || match raw.as_bytes() {
+                        [b'-', c, ..] => *c != b'-',
+                        _ => false,
+                    }
                 {
                     input.recoverable_errors.push(Error {
                         kind: ErrorKind::InvalidIdSelectorName,

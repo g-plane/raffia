@@ -11,46 +11,48 @@ use crate::{
 
 impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ContainerCondition<'s> {
     fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
-        match &peek!(input).token {
-            Token::Ident(ident) if ident.name().eq_ignore_ascii_case("not") => {
-                let container_condition_not = input.parse::<ContainerConditionNot>()?;
-                let span = container_condition_not.span.clone();
-                Ok(ContainerCondition {
-                    conditions: vec![ContainerConditionKind::Not(container_condition_not)],
-                    span,
-                })
-            }
-            _ => {
-                let first = input.parse::<QueryInParens>()?;
-                let mut span = first.span.clone();
-                let mut conditions = vec![ContainerConditionKind::QueryInParens(first)];
-                if let Token::Ident(ident) = &peek!(input).token {
-                    let name = ident.name();
-                    if name.eq_ignore_ascii_case("and") {
-                        loop {
-                            conditions.push(ContainerConditionKind::And(input.parse()?));
-                            match &peek!(input).token {
-                                Token::Ident(ident) if ident.name().eq_ignore_ascii_case("and") => {
-                                }
-                                _ => break,
-                            }
+        if let Token::Ident(ident) = &peek!(input).token
+            && ident.name().eq_ignore_ascii_case("not")
+        {
+            let container_condition_not = input.parse::<ContainerConditionNot>()?;
+            let span = container_condition_not.span.clone();
+            Ok(ContainerCondition {
+                conditions: vec![ContainerConditionKind::Not(container_condition_not)],
+                span,
+            })
+        } else {
+            let first = input.parse::<QueryInParens>()?;
+            let mut span = first.span.clone();
+            let mut conditions = vec![ContainerConditionKind::QueryInParens(first)];
+            if let Token::Ident(ident) = &peek!(input).token {
+                let name = ident.name();
+                if name.eq_ignore_ascii_case("and") {
+                    loop {
+                        conditions.push(ContainerConditionKind::And(input.parse()?));
+                        if let Token::Ident(ident) = &peek!(input).token
+                            && ident.name().eq_ignore_ascii_case("and")
+                        {
+                        } else {
+                            break;
                         }
-                    } else if name.eq_ignore_ascii_case("or") {
-                        loop {
-                            conditions.push(ContainerConditionKind::Or(input.parse()?));
-                            match &peek!(input).token {
-                                Token::Ident(ident) if ident.name().eq_ignore_ascii_case("or") => {}
-                                _ => break,
-                            }
+                    }
+                } else if name.eq_ignore_ascii_case("or") {
+                    loop {
+                        conditions.push(ContainerConditionKind::Or(input.parse()?));
+                        if let Token::Ident(ident) = &peek!(input).token
+                            && ident.name().eq_ignore_ascii_case("or")
+                        {
+                        } else {
+                            break;
                         }
                     }
                 }
-
-                if let Some(last) = conditions.last() {
-                    span.end = last.span().end;
-                }
-                Ok(ContainerCondition { conditions, span })
             }
+
+            if let Some(last) = conditions.last() {
+                span.end = last.span().end;
+            }
+            Ok(ContainerCondition { conditions, span })
         }
     }
 }
@@ -190,46 +192,48 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for QueryInParens<'s> {
 
 impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for StyleCondition<'s> {
     fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
-        match &peek!(input).token {
-            Token::Ident(ident) if ident.name().eq_ignore_ascii_case("not") => {
-                let style_condition_not = input.parse::<StyleConditionNot>()?;
-                let span = style_condition_not.span.clone();
-                Ok(StyleCondition {
-                    conditions: vec![StyleConditionKind::Not(style_condition_not)],
-                    span,
-                })
-            }
-            _ => {
-                let first = input.parse::<StyleInParens>()?;
-                let mut span = first.span.clone();
-                let mut conditions = vec![StyleConditionKind::StyleInParens(first)];
-                if let Token::Ident(ident) = &peek!(input).token {
-                    let name = ident.name();
-                    if name.eq_ignore_ascii_case("and") {
-                        loop {
-                            conditions.push(StyleConditionKind::And(input.parse()?));
-                            match &peek!(input).token {
-                                Token::Ident(ident) if ident.name().eq_ignore_ascii_case("and") => {
-                                }
-                                _ => break,
-                            }
+        if let Token::Ident(ident) = &peek!(input).token
+            && ident.name().eq_ignore_ascii_case("not")
+        {
+            let style_condition_not = input.parse::<StyleConditionNot>()?;
+            let span = style_condition_not.span.clone();
+            Ok(StyleCondition {
+                conditions: vec![StyleConditionKind::Not(style_condition_not)],
+                span,
+            })
+        } else {
+            let first = input.parse::<StyleInParens>()?;
+            let mut span = first.span.clone();
+            let mut conditions = vec![StyleConditionKind::StyleInParens(first)];
+            if let Token::Ident(ident) = &peek!(input).token {
+                let name = ident.name();
+                if name.eq_ignore_ascii_case("and") {
+                    loop {
+                        conditions.push(StyleConditionKind::And(input.parse()?));
+                        if let Token::Ident(ident) = &peek!(input).token
+                            && ident.name().eq_ignore_ascii_case("and")
+                        {
+                        } else {
+                            break;
                         }
-                    } else if name.eq_ignore_ascii_case("or") {
-                        loop {
-                            conditions.push(StyleConditionKind::Or(input.parse()?));
-                            match &peek!(input).token {
-                                Token::Ident(ident) if ident.name().eq_ignore_ascii_case("or") => {}
-                                _ => break,
-                            }
+                    }
+                } else if name.eq_ignore_ascii_case("or") {
+                    loop {
+                        conditions.push(StyleConditionKind::Or(input.parse()?));
+                        if let Token::Ident(ident) = &peek!(input).token
+                            && ident.name().eq_ignore_ascii_case("or")
+                        {
+                        } else {
+                            break;
                         }
                     }
                 }
-
-                if let Some(last) = conditions.last() {
-                    span.end = last.span().end;
-                }
-                Ok(StyleCondition { conditions, span })
             }
+
+            if let Some(last) = conditions.last() {
+                span.end = last.span().end;
+            }
+            Ok(StyleCondition { conditions, span })
         }
     }
 }
@@ -352,15 +356,18 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ContainerPrelude<'s> {
                 })
             }
             InterpolableIdent::Literal(ident) if ident.name.eq_ignore_ascii_case("style") => {
-                match peek!(parser) {
-                    TokenWithSpan {
-                        token: Token::LParen(..),
-                        span,
-                    } if span.start == ident.span.end => Err(Error {
+                if let TokenWithSpan {
+                    token: Token::LParen(..),
+                    span,
+                } = peek!(parser)
+                    && span.start == ident.span.end
+                {
+                    Err(Error {
                         kind: ErrorKind::TryParseError,
                         span: ident.span,
-                    }),
-                    _ => Ok(InterpolableIdent::Literal(ident)),
+                    })
+                } else {
+                    Ok(InterpolableIdent::Literal(ident))
                 }
             }
             ident => Ok(ident),

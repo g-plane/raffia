@@ -56,23 +56,22 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Declaration<'s> {
                 qualified_rule_ctx: Some(QualifiedRuleContext::DeclarationValue),
                 ..input.state
             });
-            match &name {
-                InterpolableIdent::Literal(ident)
-                    if ident.name.starts_with("--")
-                        || ident.name.eq_ignore_ascii_case("filter")
-                            && matches!(
-                                &peek!(parser).token,
-                                // for IE-compatibility:
-                                // filter: progid:DXImageTransform.Microsoft...
-                                Token::Ident(ident) if ident.name().eq_ignore_ascii_case("progid")
-                            ) =>
-                'value: {
-                    if parser.options.try_parsing_value_in_custom_property
-                        && let Ok(values) = parser.try_parse(Parser::parse_declaration_value)
-                    {
-                        break 'value values;
-                    }
-
+            if let InterpolableIdent::Literal(ident) = &name
+                && (ident.name.starts_with("--")
+                    || ident.name.eq_ignore_ascii_case("filter")
+                        && if let Token::Ident(ident) = &peek!(parser).token {
+                            // for IE-compatibility:
+                            // filter: progid:DXImageTransform.Microsoft...
+                            ident.name().eq_ignore_ascii_case("progid")
+                        } else {
+                            false
+                        })
+            {
+                if parser.options.try_parsing_value_in_custom_property
+                    && let Ok(values) = parser.try_parse(Parser::parse_declaration_value)
+                {
+                    values
+                } else {
                     let mut values = Vec::with_capacity(3);
                     let mut pairs = Vec::with_capacity(1);
                     loop {
@@ -114,7 +113,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Declaration<'s> {
                     }
                     values
                 }
-                _ => parser.parse_declaration_value()?,
+            } else {
+                parser.parse_declaration_value()?
             }
         };
 
@@ -254,25 +254,26 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
     fn parse_declaration_value(&mut self) -> PResult<Vec<ComponentValue<'s>>> {
         let mut values = Vec::with_capacity(3);
         loop {
-            match &peek!(self).token {
+            if matches!(
+                peek!(self).token,
                 Token::RBrace(..)
-                | Token::RParen(..)
-                | Token::Semicolon(..)
-                | Token::Dedent(..)
-                | Token::Linebreak(..)
-                | Token::Exclamation(..)
-                | Token::Eof(..) => break,
-                _ => {
-                    let value = self.parse::<ComponentValue>()?;
-                    match &value {
-                        ComponentValue::SassNestingDeclaration(..)
-                            if matches!(self.syntax, Syntax::Scss | Syntax::Sass) =>
-                        {
-                            values.push(value);
-                            break;
-                        }
-                        _ => values.push(value),
-                    }
+                    | Token::RParen(..)
+                    | Token::Semicolon(..)
+                    | Token::Dedent(..)
+                    | Token::Linebreak(..)
+                    | Token::Exclamation(..)
+                    | Token::Eof(..)
+            ) {
+                break;
+            } else {
+                let value = self.parse::<ComponentValue>()?;
+                if let ComponentValue::SassNestingDeclaration(..) = &value
+                    && matches!(self.syntax, Syntax::Scss | Syntax::Sass)
+                {
+                    values.push(value);
+                    break;
+                } else {
+                    values.push(value);
                 }
             }
         }
@@ -532,28 +533,28 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
                     });
                 }
             };
-            match &peek!(self).token {
-                Token::RBrace(..) | Token::Eof(..) | Token::Dedent(..) => break,
-                _ => {
-                    if self.syntax == Syntax::Sass {
-                        if is_block_element {
-                            eat!(self, Linebreak);
-                        } else if self.options.tolerate_semicolon_in_sass {
-                            if let Some((_, span)) = eat!(self, Semicolon) {
-                                self.recoverable_errors.push(Error {
-                                    kind: ErrorKind::UnexpectedSemicolonInSass,
-                                    span,
-                                });
-                            }
-                        } else {
-                            expect!(self, Linebreak);
-                        }
-                    } else if is_block_element {
-                        eat!(self, Semicolon);
-                    } else {
-                        expect!(self, Semicolon);
+            if matches!(
+                peek!(self).token,
+                Token::RBrace(..) | Token::Eof(..) | Token::Dedent(..)
+            ) {
+                break;
+            } else if self.syntax == Syntax::Sass {
+                if is_block_element {
+                    eat!(self, Linebreak);
+                } else if self.options.tolerate_semicolon_in_sass {
+                    if let Some((_, span)) = eat!(self, Semicolon) {
+                        self.recoverable_errors.push(Error {
+                            kind: ErrorKind::UnexpectedSemicolonInSass,
+                            span,
+                        });
                     }
+                } else {
+                    expect!(self, Linebreak);
                 }
+            } else if is_block_element {
+                eat!(self, Semicolon);
+            } else {
+                expect!(self, Semicolon);
             }
         }
         Ok(statements)

@@ -204,14 +204,15 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
             }
             Token::HashLBrace(..) if matches!(self.syntax, Syntax::Scss | Syntax::Sass) => {
                 let ident = self.parse_sass_interpolated_ident()?;
-                match peek!(self) {
-                    TokenWithSpan {
-                        token: Token::LParen(..),
-                        span,
-                    } if span.start == ident.span().end => {
-                        self.parse_function(ident).map(ComponentValue::Function)
-                    }
-                    _ => Ok(ComponentValue::InterpolableIdent(ident)),
+                if let TokenWithSpan {
+                    token: Token::LParen(..),
+                    span,
+                } = peek!(self)
+                    && span.start == ident.span().end
+                {
+                    self.parse_function(ident).map(ComponentValue::Function)
+                } else {
+                    Ok(ComponentValue::InterpolableIdent(ident))
                 }
             }
             Token::StrTemplate(..) if matches!(self.syntax, Syntax::Scss | Syntax::Sass) => self
@@ -292,14 +293,13 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
 
     pub(super) fn parse_dashed_ident(&mut self) -> PResult<InterpolableIdent<'s>> {
         let ident = self.parse()?;
-        match &ident {
-            InterpolableIdent::Literal(ident) if !ident.name.starts_with("--") => {
-                self.recoverable_errors.push(Error {
-                    kind: ErrorKind::ExpectDashedIdent,
-                    span: ident.span.clone(),
-                });
-            }
-            _ => {}
+        if let InterpolableIdent::Literal(ident) = &ident
+            && !ident.name.starts_with("--")
+        {
+            self.recoverable_errors.push(Error {
+                kind: ErrorKind::ExpectDashedIdent,
+                span: ident.span.clone(),
+            });
         }
         Ok(ident)
     }
@@ -497,24 +497,25 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
     fn parse_src_url(&mut self, name: Ident<'s>) -> PResult<Url<'s>> {
         // caller of `parse_src_url` should make sure there're no whitespaces before paren
         expect!(self, LParen);
-        let value = match &peek!(self).token {
-            Token::Str(..) | Token::StrTemplate(..) => {
-                Some(UrlValue::Str(self.parse::<InterpolableStr>()?))
-            }
-            _ => None,
+        let value = if matches!(peek!(self).token, Token::Str(..) | Token::StrTemplate(..)) {
+            Some(UrlValue::Str(self.parse::<InterpolableStr>()?))
+        } else {
+            None
         };
-        let modifiers = match &peek!(self).token {
-            Token::Ident(..) | Token::HashLBrace(..) | Token::AtLBraceVar(..) => {
-                let mut modifiers = Vec::with_capacity(1);
-                loop {
-                    modifiers.push(self.parse()?);
-                    if let Token::RParen(..) = &peek!(self).token {
-                        break;
-                    }
+        let modifiers = if matches!(
+            peek!(self).token,
+            Token::Ident(..) | Token::HashLBrace(..) | Token::AtLBraceVar(..)
+        ) {
+            let mut modifiers = Vec::with_capacity(1);
+            loop {
+                modifiers.push(self.parse()?);
+                if let Token::RParen(..) = &peek!(self).token {
+                    break;
                 }
-                modifiers
             }
-            _ => vec![],
+            modifiers
+        } else {
+            Vec::new()
         };
         let end = expect!(self, RParen).1.end;
         let span = Span {
@@ -550,14 +551,15 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
                     }
                 };
                 loop {
-                    match peek!(self) {
-                        TokenWithSpan {
-                            token: Token::Question(..),
-                            span,
-                        } if span.start == end => {
-                            end = bump!(self).span.end;
-                        }
-                        _ => break,
+                    if let TokenWithSpan {
+                        token: Token::Question(..),
+                        span,
+                    } = peek!(self)
+                        && span.start == end
+                    {
+                        end = bump!(self).span.end;
+                    } else {
+                        break;
                     }
                 }
                 (start, end)
@@ -569,14 +571,15 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
                 let start = dimension_token_span.start;
                 let mut end = dimension_token_span.end;
                 loop {
-                    match peek!(self) {
-                        TokenWithSpan {
-                            token: Token::Question(..),
-                            span,
-                        } if span.start == end => {
-                            end = bump!(self).span.end;
-                        }
-                        _ => break,
+                    if let TokenWithSpan {
+                        token: Token::Question(..),
+                        span,
+                    } = peek!(self)
+                        && span.start == end
+                    {
+                        end = bump!(self).span.end;
+                    } else {
+                        break;
                     }
                 }
                 (start, end)
@@ -591,14 +594,15 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
                     Token::Question(..) => {
                         end = bump!(self).span.end;
                         loop {
-                            match peek!(self) {
-                                TokenWithSpan {
-                                    token: Token::Question(..),
-                                    span,
-                                } if span.start == end => {
-                                    end = bump!(self).span.end;
-                                }
-                                _ => break,
+                            if let TokenWithSpan {
+                                token: Token::Question(..),
+                                span,
+                            } = peek!(self)
+                                && span.start == end
+                            {
+                                end = bump!(self).span.end;
+                            } else {
+                                break;
                             }
                         }
                     }
@@ -711,11 +715,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for BracketBlock<'s> {
     fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
         let start = expect!(input, LBracket).1.start;
         let mut value = Vec::with_capacity(3);
-        loop {
-            match &peek!(input).token {
-                Token::RBracket(..) => break,
-                _ => value.push(input.parse()?),
-            }
+        while !matches!(peek!(input).token, Token::RBracket(..)) {
+            value.push(input.parse()?);
         }
         let end = expect!(input, RBracket).1.end;
         Ok(BracketBlock {
@@ -837,23 +838,24 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for FunctionName<'s> {
         match peek!(input).token {
             Token::Ident(..) => {
                 let ident = input.parse::<Ident>()?;
-                match (&peek!(input).token, input.syntax) {
-                    (Token::Dot(..), Syntax::Scss | Syntax::Sass) => {
-                        bump!(input);
-                        let member = input.parse::<Ident>()?;
-                        let span = Span {
-                            start: ident.span.start,
-                            end: member.span.end,
-                        };
-                        Ok(FunctionName::SassQualifiedName(Box::new(
-                            SassQualifiedName {
-                                module: ident,
-                                member: SassModuleMemberName::Ident(member),
-                                span,
-                            },
-                        )))
-                    }
-                    _ => Ok(FunctionName::Ident(InterpolableIdent::Literal(ident))),
+                if matches!(input.syntax, Syntax::Scss | Syntax::Sass)
+                    && matches!(peek!(input).token, Token::Dot(..))
+                {
+                    bump!(input);
+                    let member = input.parse::<Ident>()?;
+                    let span = Span {
+                        start: ident.span.start,
+                        end: member.span.end,
+                    };
+                    Ok(FunctionName::SassQualifiedName(Box::new(
+                        SassQualifiedName {
+                            module: ident,
+                            member: SassModuleMemberName::Ident(member),
+                            span,
+                        },
+                    )))
+                } else {
+                    Ok(FunctionName::Ident(InterpolableIdent::Literal(ident)))
                 }
             }
             Token::Percent(..) if input.syntax == Syntax::Less => {
@@ -1007,18 +1009,20 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Url<'s> {
 
         if input.tokenizer.is_start_of_url_string() {
             let value = input.parse()?;
-            let modifiers = match &peek!(input).token {
-                Token::Ident(..) | Token::HashLBrace(..) | Token::AtLBraceVar(..) => {
-                    let mut modifiers = Vec::with_capacity(1);
-                    loop {
-                        modifiers.push(input.parse()?);
-                        if let Token::RParen(..) = &peek!(input).token {
-                            break;
-                        }
+            let modifiers = if matches!(
+                peek!(input).token,
+                Token::Ident(..) | Token::HashLBrace(..) | Token::AtLBraceVar(..)
+            ) {
+                let mut modifiers = Vec::with_capacity(1);
+                loop {
+                    modifiers.push(input.parse()?);
+                    if let Token::RParen(..) = &peek!(input).token {
+                        break;
                     }
-                    modifiers
                 }
-                _ => vec![],
+                modifiers
+            } else {
+                Vec::new()
             };
             let end = expect!(input, RParen).1.end;
             let span = Span {
@@ -1083,14 +1087,15 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Url<'s> {
 impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for UrlModifier<'s> {
     fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
         let ident = input.parse::<InterpolableIdent>()?;
-        match peek!(input) {
-            TokenWithSpan {
-                token: Token::LParen(..),
-                span,
-            } if ident.span().end == span.start => {
-                input.parse_function(ident).map(UrlModifier::Function)
-            }
-            _ => Ok(UrlModifier::Ident(ident)),
+        if let TokenWithSpan {
+            token: Token::LParen(..),
+            span,
+        } = peek!(input)
+            && ident.span().end == span.start
+        {
+            input.parse_function(ident).map(UrlModifier::Function)
+        } else {
+            Ok(UrlModifier::Ident(ident))
         }
     }
 }

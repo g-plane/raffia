@@ -48,24 +48,20 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for KeyframeBlock<'s> {
 
 impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for KeyframeSelector<'s> {
     fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
-        match &peek!(input).token {
-            Token::Percentage(..) => Ok(KeyframeSelector::Percentage(input.parse()?)),
-            _ => {
-                let ident = input.parse()?;
-                match &ident {
-                    InterpolableIdent::Literal(ident)
-                        if !ident.name.eq_ignore_ascii_case("from")
-                            && !ident.name.eq_ignore_ascii_case("to") =>
-                    {
-                        input.recoverable_errors.push(Error {
-                            kind: ErrorKind::UnknownKeyframeSelectorIdent,
-                            span: ident.span.clone(),
-                        });
-                    }
-                    _ => {}
-                }
-                Ok(KeyframeSelector::Ident(ident))
+        if matches!(peek!(input).token, Token::Percentage(..)) {
+            Ok(KeyframeSelector::Percentage(input.parse()?))
+        } else {
+            let ident = input.parse()?;
+            if let InterpolableIdent::Literal(ident) = &ident
+                && !ident.name.eq_ignore_ascii_case("from")
+                && !ident.name.eq_ignore_ascii_case("to")
+            {
+                input.recoverable_errors.push(Error {
+                    kind: ErrorKind::UnknownKeyframeSelectorIdent,
+                    span: ident.span.clone(),
+                });
             }
+            Ok(KeyframeSelector::Ident(ident))
         }
     }
 }
@@ -76,17 +72,14 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for KeyframesName<'s> {
         match &peek!(input).token {
             Token::Ident(..) | Token::HashLBrace(..) | Token::AtLBraceVar(..) => {
                 let ident = input.parse()?;
-                match &ident {
-                    InterpolableIdent::Literal(ident)
-                        if util::is_css_wide_keyword(&ident.name)
-                            || ident.name.eq_ignore_ascii_case("default") =>
-                    {
-                        input.recoverable_errors.push(Error {
-                            kind: ErrorKind::CSSWideKeywordDisallowed,
-                            span: ident.span.clone(),
-                        });
-                    }
-                    _ => {}
+                if let InterpolableIdent::Literal(ident) = &ident
+                    && (util::is_css_wide_keyword(&ident.name)
+                        || ident.name.eq_ignore_ascii_case("default"))
+                {
+                    input.recoverable_errors.push(Error {
+                        kind: ErrorKind::CSSWideKeywordDisallowed,
+                        span: ident.span.clone(),
+                    });
                 }
                 Ok(KeyframesName::Ident(ident))
             }

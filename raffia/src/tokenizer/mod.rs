@@ -141,7 +141,8 @@ impl<'cmt, 's: 'cmt> Tokenizer<'cmt, 's> {
                 let (number, span) = self.scan_number()?;
                 self.scan_dimension_or_percentage(number, span)
             }
-            (Some((_, '-' | '+')), Some((_, '.'))) if matches!(chars.peek(), Some((_, c)) if c.is_ascii_digit()) =>
+            (Some((_, '-' | '+')), Some((_, '.')))
+                if chars.peek().is_some_and(|(_, c)| c.is_ascii_digit()) =>
             {
                 let (number, span) = self.scan_number()?;
                 self.scan_dimension_or_percentage(number, span)
@@ -155,7 +156,7 @@ impl<'cmt, 's: 'cmt> Tokenizer<'cmt, 's> {
             }
             (Some((_, '@' | '$')), Some((_, '{')))
                 if self.syntax == Syntax::Less
-                    && matches!(chars.peek(), Some((_, c)) if is_start_of_ident(*c)) =>
+                    && chars.peek().is_some_and(|(_, c)| is_start_of_ident(*c)) =>
             {
                 self.scan_less_lbrace_var()
             }
@@ -466,43 +467,14 @@ impl<'cmt, 's: 'cmt> Tokenizer<'cmt, 's> {
         }
         if !is_start_with_dot {
             let chars = self.state.chars.clone();
-            match self.state.chars.peek() {
-                // next token can be a `DotDotDot` token
-                Some((_, '.')) if !matches!(chars.clone().nth(1), Some((_, '.'))) => {
-                    // bump '.'
-                    self.state.chars.next();
-                    loop {
-                        match self.state.chars.peek() {
-                            Some((_, c)) if c.is_ascii_digit() => {
-                                self.state.chars.next();
-                            }
-                            Some((i, _)) => {
-                                end = *i;
-                                break;
-                            }
-                            None => {
-                                end = self.source.len();
-                                break;
-                            }
-                        }
-                    }
-                }
-                _ => {}
-            }
-        }
-
-        match self.peek_two_chars() {
-            Some((_, 'e' | 'E', second))
-                if second == '-' || second == '+' || second.is_ascii_digit() =>
+            // next token can be a `DotDotDot` token
+            if let Some((_, '.')) = self.state.chars.peek()
+                && !matches!(chars.clone().nth(1), Some((_, '.')))
             {
+                // bump '.'
                 self.state.chars.next();
-
-                if let Some((_, '-' | '+')) = self.state.chars.peek() {
-                    self.state.chars.next();
-                }
-
                 loop {
-                    match self.state.chars.clone().peek() {
+                    match self.state.chars.peek() {
                         Some((_, c)) if c.is_ascii_digit() => {
                             self.state.chars.next();
                         }
@@ -517,7 +489,32 @@ impl<'cmt, 's: 'cmt> Tokenizer<'cmt, 's> {
                     }
                 }
             }
-            _ => {}
+        }
+
+        if let Some((_, 'e' | 'E', second)) = self.peek_two_chars()
+            && (second == '-' || second == '+' || second.is_ascii_digit())
+        {
+            self.state.chars.next();
+
+            if let Some((_, '-' | '+')) = self.state.chars.peek() {
+                self.state.chars.next();
+            }
+
+            loop {
+                match self.state.chars.clone().peek() {
+                    Some((_, c)) if c.is_ascii_digit() => {
+                        self.state.chars.next();
+                    }
+                    Some((i, _)) => {
+                        end = *i;
+                        break;
+                    }
+                    None => {
+                        end = self.source.len();
+                        break;
+                    }
+                }
+            }
         }
 
         debug_assert!(start < end);
@@ -745,7 +742,9 @@ impl<'cmt, 's: 'cmt> Tokenizer<'cmt, 's> {
             }
             Syntax::Less => {
                 (c == '@' || c == '$')
-                    && matches!(self.peek_two_chars(), Some((_, '{', second)) if is_start_of_ident(second))
+                    && self
+                        .peek_two_chars()
+                        .is_some_and(|(_, fst, snd)| fst == '{' && is_start_of_ident(snd))
             }
         }
     }
@@ -1542,7 +1541,7 @@ impl<'cmt, 's: 'cmt> Tokenizer<'cmt, 's> {
             Some((_, '-')) => {
                 let mut chars = self.state.chars.clone();
                 chars.next();
-                matches!(chars.peek(), Some((_, c)) if is_start_of_ident(*c))
+                chars.peek().is_some_and(|(_, c)| is_start_of_ident(*c))
             }
             _ => false,
         }

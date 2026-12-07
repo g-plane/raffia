@@ -511,9 +511,10 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
         Option<usize>,
     )> {
         let prelude = self.parse_unknown_at_rule_prelude()?;
-        let block = match &peek!(self).token {
-            Token::LBrace(..) | Token::Indent(..) => Some(self.parse::<SimpleBlock>()?),
-            _ => None,
+        let block = if matches!(peek!(self).token, Token::LBrace(..) | Token::Indent(..)) {
+            Some(self.parse::<SimpleBlock>()?)
+        } else {
+            None
         };
         let end = block
             .as_ref()

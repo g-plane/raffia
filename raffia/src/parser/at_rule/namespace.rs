@@ -17,11 +17,10 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for NamespacePrelude<'s> {
             }
             _ => None,
         };
-        let uri = match &peek!(input).token {
-            Token::Str(..) | Token::StrTemplate(..) => {
-                input.parse().map(NamespacePreludeUri::Str)?
-            }
-            _ => input.parse().map(NamespacePreludeUri::Url)?,
+        let uri = if matches!(peek!(input).token, Token::Str(..) | Token::StrTemplate(..)) {
+            input.parse().map(NamespacePreludeUri::Str)?
+        } else {
+            input.parse().map(NamespacePreludeUri::Url)?
         };
 
         let mut span = uri.span().clone();

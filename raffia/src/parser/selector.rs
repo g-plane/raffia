@@ -636,15 +636,12 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for AttributeSelector<'s> {
             None
         };
 
-        let modifier = if value.is_some() {
-            match &peek!(input).token {
-                Token::Ident(..) | Token::HashLBrace(..) => {
-                    let ident = input.parse::<InterpolableIdent>()?;
-                    let span = ident.span().clone();
-                    Some(AttributeSelectorModifier { ident, span })
-                }
-                _ => None,
-            }
+        let modifier = if value.is_some()
+            && matches!(peek!(input).token, Token::Ident(..) | Token::HashLBrace(..))
+        {
+            let ident = input.parse::<InterpolableIdent>()?;
+            let span = ident.span().clone();
+            Some(AttributeSelectorModifier { ident, span })
         } else {
             None
         };
@@ -727,11 +724,12 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ComplexSelector<'s> {
                 end = compound_selector.span.end;
                 children.push(ComplexSelectorChild::CompoundSelector(compound_selector));
             } else if let Some(combinator) = input.parse_combinator(end)? {
-                if is_less && combinator.kind == CombinatorKind::Descendant {
-                    match &peek!(input).token {
-                        Token::Ident(ident) if ident.raw == "when" => break,
-                        _ => {}
-                    }
+                if is_less
+                    && combinator.kind == CombinatorKind::Descendant
+                    && let Token::Ident(ident) = &peek!(input).token
+                    && ident.raw == "when"
+                {
+                    break;
                 }
                 children.push(ComplexSelectorChild::Combinator(combinator));
             } else {
@@ -838,7 +836,10 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for IdSelector<'s> {
                 };
                 let raw = token.raw;
                 if raw.starts_with(|c: char| c.is_ascii_digit())
-                    || matches!(raw.as_bytes(), [b'-', c, ..] if *c != b'-')
+                    || match raw.as_bytes() {
+                        [b'-', c, ..] => *c != b'-',
+                        _ => false,
+                    }
                 {
                     input.recoverable_errors.push(Error {
                         kind: ErrorKind::InvalidIdSelectorName,
@@ -855,31 +856,25 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for IdSelector<'s> {
                     raw: token.raw,
                     span: first_span,
                 };
-                let name = match peek!(input) {
-                    TokenWithSpan {
-                        token: Token::HashLBrace(..),
-                        span,
-                    } if matches!(input.syntax, Syntax::Scss | Syntax::Sass)
-                        && first.span.end == span.start =>
-                    {
-                        match input.parse()? {
-                            InterpolableIdent::SassInterpolated(mut interpolation) => {
-                                interpolation.elements.insert(
-                                    0,
-                                    SassInterpolatedIdentElement::Static(
-                                        InterpolableIdentStaticPart {
-                                            value: first.name,
-                                            raw: first.raw,
-                                            span: first.span,
-                                        },
-                                    ),
-                                );
-                                InterpolableIdent::SassInterpolated(interpolation)
-                            }
-                            _ => unreachable!(),
-                        }
-                    }
-                    _ => InterpolableIdent::Literal(first),
+                let name = if let TokenWithSpan {
+                    token: Token::HashLBrace(..),
+                    span,
+                } = peek!(input)
+                    && matches!(input.syntax, Syntax::Scss | Syntax::Sass)
+                    && first.span.end == span.start
+                    && let InterpolableIdent::SassInterpolated(mut interpolation) = input.parse()?
+                {
+                    interpolation.elements.insert(
+                        0,
+                        SassInterpolatedIdentElement::Static(InterpolableIdentStaticPart {
+                            value: first.name,
+                            raw: first.raw,
+                            span: first.span,
+                        }),
+                    );
+                    InterpolableIdent::SassInterpolated(interpolation)
+                } else {
+                    InterpolableIdent::Literal(first)
                 };
                 let span = Span {
                     start: span.start,
@@ -908,9 +903,10 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for IdSelector<'s> {
 
 impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for LanguageRange<'s> {
     fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
-        match &peek!(input).token {
-            Token::Str(..) | Token::StrTemplate(..) => input.parse().map(LanguageRange::Str),
-            _ => input.parse().map(LanguageRange::Ident),
+        if matches!(peek!(input).token, Token::Str(..) | Token::StrTemplate(..)) {
+            input.parse().map(LanguageRange::Str)
+        } else {
+            input.parse().map(LanguageRange::Ident)
         }
     }
 }
@@ -987,13 +983,14 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Nth<'s> {
     fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
         let index = input.parse::<NthIndex>()?;
         let mut span = index.span().clone();
-        let matcher = match &peek!(input).token {
-            Token::Ident(ident) if ident.name().eq_ignore_ascii_case("of") => {
-                let matcher = input.parse::<NthMatcher>()?;
-                span.end = matcher.span.end;
-                Some(matcher)
-            }
-            _ => None,
+        let matcher = if let Token::Ident(ident) = &peek!(input).token
+            && ident.name().eq_ignore_ascii_case("of")
+        {
+            let matcher = input.parse::<NthMatcher>()?;
+            span.end = matcher.span.end;
+            Some(matcher)
+        } else {
+            None
         };
 
         Ok(Nth {
@@ -1064,126 +1061,127 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for PseudoClassSelector<'s> {
 
         let mut end = name_span.end;
 
-        let arg = match peek!(input) {
-            TokenWithSpan {
-                token: Token::LParen(..),
-                span: l_paren,
-            } if l_paren.start == end => {
-                let l_paren = l_paren.clone();
-                bump!(input);
-                let kind = match &name {
-                    InterpolableIdent::Literal(Ident { name, .. })
-                        if name.eq_ignore_ascii_case("nth-child")
-                            || name.eq_ignore_ascii_case("nth-last-child") =>
-                    {
-                        if input.syntax == Syntax::Css {
-                            input.parse().map(PseudoClassSelectorArgKind::Nth)?
-                        } else if let Ok(nth) = input.try_parse(Nth::parse) {
-                            PseudoClassSelectorArgKind::Nth(nth)
-                        } else {
-                            input
-                                .parse_tokens_in_parens()
-                                .map(PseudoClassSelectorArgKind::TokenSeq)?
-                        }
-                    }
-                    InterpolableIdent::Literal(Ident { name, .. })
-                        if name.eq_ignore_ascii_case("nth-of-type")
-                            || name.eq_ignore_ascii_case("nth-last-of-type")
-                            || name.eq_ignore_ascii_case("nth-col")
-                            || name.eq_ignore_ascii_case("nth-last-col") =>
-                    'pseudo_arg: {
-                        let nth = if input.syntax == Syntax::Css {
-                            input.parse()?
-                        } else if let Ok(nth) = input.try_parse(Nth::parse) {
-                            nth
-                        } else {
-                            break 'pseudo_arg input
-                                .parse_tokens_in_parens()
-                                .map(PseudoClassSelectorArgKind::TokenSeq)?;
-                        };
-                        if let Some(NthMatcher { span, .. }) = &nth.matcher {
-                            input.recoverable_errors.push(Error {
-                                kind: ErrorKind::UnexpectedNthMatcher,
-                                span: span.clone(),
-                            });
-                        }
+        let arg = if let TokenWithSpan {
+            token: Token::LParen(..),
+            span: l_paren,
+        } = peek!(input)
+            && l_paren.start == end
+        {
+            let l_paren = l_paren.clone();
+            bump!(input);
+            let kind = match &name {
+                InterpolableIdent::Literal(Ident { name, .. })
+                    if name.eq_ignore_ascii_case("nth-child")
+                        || name.eq_ignore_ascii_case("nth-last-child") =>
+                {
+                    if input.syntax == Syntax::Css {
+                        input.parse().map(PseudoClassSelectorArgKind::Nth)?
+                    } else if let Ok(nth) = input.try_parse(Nth::parse) {
                         PseudoClassSelectorArgKind::Nth(nth)
-                    }
-                    InterpolableIdent::Literal(Ident { name, .. })
-                        if name.eq_ignore_ascii_case("not")
-                            || name.eq_ignore_ascii_case("is")
-                            || name.eq_ignore_ascii_case("where")
-                            || name.eq_ignore_ascii_case("matches")
-                            || name.eq_ignore_ascii_case("global") =>
-                    {
+                    } else {
                         input
-                            .parse()
-                            .map(PseudoClassSelectorArgKind::SelectorList)?
+                            .parse_tokens_in_parens()
+                            .map(PseudoClassSelectorArgKind::TokenSeq)?
                     }
-                    InterpolableIdent::Literal(Ident { name, .. })
-                        if name.eq_ignore_ascii_case("has") =>
-                    {
-                        input
-                            .parse()
-                            .map(PseudoClassSelectorArgKind::RelativeSelectorList)?
+                }
+                InterpolableIdent::Literal(Ident { name, .. })
+                    if name.eq_ignore_ascii_case("nth-of-type")
+                        || name.eq_ignore_ascii_case("nth-last-of-type")
+                        || name.eq_ignore_ascii_case("nth-col")
+                        || name.eq_ignore_ascii_case("nth-last-col") =>
+                'pseudo_arg: {
+                    let nth = if input.syntax == Syntax::Css {
+                        input.parse()?
+                    } else if let Ok(nth) = input.try_parse(Nth::parse) {
+                        nth
+                    } else {
+                        break 'pseudo_arg input
+                            .parse_tokens_in_parens()
+                            .map(PseudoClassSelectorArgKind::TokenSeq)?;
+                    };
+                    if let Some(NthMatcher { span, .. }) = &nth.matcher {
+                        input.recoverable_errors.push(Error {
+                            kind: ErrorKind::UnexpectedNthMatcher,
+                            span: span.clone(),
+                        });
                     }
-                    InterpolableIdent::Literal(Ident { name, .. })
-                        if name.eq_ignore_ascii_case("dir") =>
-                    {
-                        input.parse().map(PseudoClassSelectorArgKind::Ident)?
-                    }
-                    InterpolableIdent::Literal(Ident { name, .. })
-                        if name.eq_ignore_ascii_case("lang") =>
-                    {
-                        input
-                            .parse()
-                            .map(PseudoClassSelectorArgKind::LanguageRangeList)?
-                    }
-                    InterpolableIdent::Literal(Ident { name, .. })
-                        if name.eq_ignore_ascii_case("-moz-any")
-                            || name.eq_ignore_ascii_case("-webkit-any")
-                            || name.eq_ignore_ascii_case("current")
-                            || name.eq_ignore_ascii_case("past")
-                            || name.eq_ignore_ascii_case("future") =>
-                    {
-                        input
-                            .parse()
-                            .map(PseudoClassSelectorArgKind::CompoundSelectorList)?
-                    }
-                    InterpolableIdent::Literal(Ident { name, .. })
-                        if name.eq_ignore_ascii_case("host")
-                            || name.eq_ignore_ascii_case("host-context") =>
-                    {
-                        input
-                            .parse()
-                            .map(PseudoClassSelectorArgKind::CompoundSelector)?
-                    }
-                    InterpolableIdent::Literal(Ident { name, .. })
-                        if input.syntax == Syntax::Less && name == "extend" =>
-                    {
-                        input
-                            .parse()
-                            .map(PseudoClassSelectorArgKind::LessExtendList)?
-                    }
-                    _ => input
-                        .parse_tokens_in_parens()
-                        .map(PseudoClassSelectorArgKind::TokenSeq)?,
-                };
+                    PseudoClassSelectorArgKind::Nth(nth)
+                }
+                InterpolableIdent::Literal(Ident { name, .. })
+                    if name.eq_ignore_ascii_case("not")
+                        || name.eq_ignore_ascii_case("is")
+                        || name.eq_ignore_ascii_case("where")
+                        || name.eq_ignore_ascii_case("matches")
+                        || name.eq_ignore_ascii_case("global") =>
+                {
+                    input
+                        .parse()
+                        .map(PseudoClassSelectorArgKind::SelectorList)?
+                }
+                InterpolableIdent::Literal(Ident { name, .. })
+                    if name.eq_ignore_ascii_case("has") =>
+                {
+                    input
+                        .parse()
+                        .map(PseudoClassSelectorArgKind::RelativeSelectorList)?
+                }
+                InterpolableIdent::Literal(Ident { name, .. })
+                    if name.eq_ignore_ascii_case("dir") =>
+                {
+                    input.parse().map(PseudoClassSelectorArgKind::Ident)?
+                }
+                InterpolableIdent::Literal(Ident { name, .. })
+                    if name.eq_ignore_ascii_case("lang") =>
+                {
+                    input
+                        .parse()
+                        .map(PseudoClassSelectorArgKind::LanguageRangeList)?
+                }
+                InterpolableIdent::Literal(Ident { name, .. })
+                    if name.eq_ignore_ascii_case("-moz-any")
+                        || name.eq_ignore_ascii_case("-webkit-any")
+                        || name.eq_ignore_ascii_case("current")
+                        || name.eq_ignore_ascii_case("past")
+                        || name.eq_ignore_ascii_case("future") =>
+                {
+                    input
+                        .parse()
+                        .map(PseudoClassSelectorArgKind::CompoundSelectorList)?
+                }
+                InterpolableIdent::Literal(Ident { name, .. })
+                    if name.eq_ignore_ascii_case("host")
+                        || name.eq_ignore_ascii_case("host-context") =>
+                {
+                    input
+                        .parse()
+                        .map(PseudoClassSelectorArgKind::CompoundSelector)?
+                }
+                InterpolableIdent::Literal(Ident { name, .. })
+                    if input.syntax == Syntax::Less && name == "extend" =>
+                {
+                    input
+                        .parse()
+                        .map(PseudoClassSelectorArgKind::LessExtendList)?
+                }
+                _ => input
+                    .parse_tokens_in_parens()
+                    .map(PseudoClassSelectorArgKind::TokenSeq)?,
+            };
 
-                let r_paren = expect!(input, RParen).1;
-                end = r_paren.end;
-                let span = Span {
-                    start: l_paren.start,
-                    end: r_paren.end,
-                };
-                Some(PseudoClassSelectorArg {
-                    kind,
-                    l_paren,
-                    r_paren,
-                    span,
-                })
-            }
-            _ => None,
+            let r_paren = expect!(input, RParen).1;
+            end = r_paren.end;
+            let span = Span {
+                start: l_paren.start,
+                end: r_paren.end,
+            };
+            Some(PseudoClassSelectorArg {
+                kind,
+                l_paren,
+                r_paren,
+                span,
+            })
+        } else {
+            None
         };
 
         let span = Span {
@@ -1211,47 +1209,48 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for PseudoElementSelector<'s> {
             name
         };
 
-        let arg = match peek!(input) {
-            TokenWithSpan {
-                token: Token::LParen(..),
-                span: l_paren,
-            } if l_paren.start == end => {
-                let l_paren = l_paren.clone();
-                bump!(input);
-                let kind = match &name {
-                    InterpolableIdent::Literal(Ident { name, .. })
-                        if name.eq_ignore_ascii_case("part") =>
-                    {
-                        input.parse().map(PseudoElementSelectorArgKind::Ident)?
-                    }
-                    InterpolableIdent::Literal(Ident { name, .. })
-                        if name.eq_ignore_ascii_case("cue")
-                            || name.eq_ignore_ascii_case("cue-region")
-                            || name.eq_ignore_ascii_case("slotted") =>
-                    {
-                        input
-                            .parse()
-                            .map(PseudoElementSelectorArgKind::CompoundSelector)?
-                    }
-                    _ => input
-                        .parse_tokens_in_parens()
-                        .map(PseudoElementSelectorArgKind::TokenSeq)?,
-                };
+        let arg = if let TokenWithSpan {
+            token: Token::LParen(..),
+            span: l_paren,
+        } = peek!(input)
+            && l_paren.start == end
+        {
+            let l_paren = l_paren.clone();
+            bump!(input);
+            let kind = match &name {
+                InterpolableIdent::Literal(Ident { name, .. })
+                    if name.eq_ignore_ascii_case("part") =>
+                {
+                    input.parse().map(PseudoElementSelectorArgKind::Ident)?
+                }
+                InterpolableIdent::Literal(Ident { name, .. })
+                    if name.eq_ignore_ascii_case("cue")
+                        || name.eq_ignore_ascii_case("cue-region")
+                        || name.eq_ignore_ascii_case("slotted") =>
+                {
+                    input
+                        .parse()
+                        .map(PseudoElementSelectorArgKind::CompoundSelector)?
+                }
+                _ => input
+                    .parse_tokens_in_parens()
+                    .map(PseudoElementSelectorArgKind::TokenSeq)?,
+            };
 
-                let r_paren = expect!(input, RParen).1;
-                end = r_paren.end;
-                let span = Span {
-                    start: l_paren.start,
-                    end: r_paren.end,
-                };
-                Some(PseudoElementSelectorArg {
-                    kind,
-                    l_paren,
-                    r_paren,
-                    span,
-                })
-            }
-            _ => None,
+            let r_paren = expect!(input, RParen).1;
+            end = r_paren.end;
+            let span = Span {
+                start: l_paren.start,
+                end: r_paren.end,
+            };
+            Some(PseudoElementSelectorArg {
+                kind,
+                l_paren,
+                r_paren,
+                span,
+            })
+        } else {
+            None
         };
 
         let span = Span {
@@ -1418,11 +1417,11 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for TypeSelector<'s> {
             _ => unreachable!(),
         };
 
-        match peek!(input) {
-            TokenWithSpan {
-                token: Token::Bar(..),
-                span,
-            } if ident_or_asterisk
+        if let TokenWithSpan {
+            token: Token::Bar(..),
+            span,
+        } = peek!(input)
+            && ident_or_asterisk
                 .as_ref()
                 .map(|t| match t {
                     IdentOrAsterisk::Ident(ident) => {
@@ -1432,79 +1431,78 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for TypeSelector<'s> {
                         !util::has_ws(input.source, asterisk_span.end, span.start)
                     }
                 })
-                .unwrap_or(true) =>
-            {
-                let bar_token_span = bump!(input).span;
+                .unwrap_or(true)
+        {
+            let bar_token_span = bump!(input).span;
 
-                let prefix = match ident_or_asterisk {
-                    Some(IdentOrAsterisk::Ident(ident)) => {
-                        let mut span = ident.span().clone();
-                        span.end = bar_token_span.end;
-                        NsPrefix {
-                            kind: Some(NsPrefixKind::Ident(ident)),
-                            span,
-                        }
+            let prefix = match ident_or_asterisk {
+                Some(IdentOrAsterisk::Ident(ident)) => {
+                    let mut span = ident.span().clone();
+                    span.end = bar_token_span.end;
+                    NsPrefix {
+                        kind: Some(NsPrefixKind::Ident(ident)),
+                        span,
                     }
-                    Some(IdentOrAsterisk::Asterisk(asterisk_span)) => {
-                        let mut span = asterisk_span.clone();
-                        span.end = bar_token_span.end;
-                        NsPrefix {
-                            kind: Some(NsPrefixKind::Universal(NsPrefixUniversal {
-                                span: asterisk_span,
-                            })),
-                            span,
-                        }
-                    }
-                    None => NsPrefix {
-                        kind: None,
-                        span: bar_token_span,
-                    },
-                };
-
-                match peek!(input) {
-                    TokenWithSpan {
-                        token: Token::Ident(..) | Token::HashLBrace(..),
-                        ..
-                    } => {
-                        let name = input.parse::<InterpolableIdent>()?;
-                        let name_span = name.span();
-                        util::assert_no_ws(input.source, &prefix.span, name_span)?;
-                        let span = Span {
-                            start: prefix.span.start,
-                            end: name_span.end,
-                        };
-                        Ok(TypeSelector::TagName(TagNameSelector {
-                            name: WqName {
-                                name,
-                                prefix: Some(prefix),
-                                span: span.clone(),
-                            },
-                            span,
-                        }))
-                    }
-                    TokenWithSpan {
-                        token: Token::Asterisk(..),
-                        ..
-                    } => {
-                        let asterisk_span = bump!(input).span;
-                        util::assert_no_ws(input.source, &prefix.span, &asterisk_span)?;
-                        let span = Span {
-                            start: prefix.span.start,
-                            end: asterisk_span.end,
-                        };
-                        Ok(TypeSelector::Universal(UniversalSelector {
-                            prefix: Some(prefix),
-                            span,
-                        }))
-                    }
-                    TokenWithSpan { span, .. } => Err(Error {
-                        kind: ErrorKind::ExpectTypeSelector,
-                        span: span.clone(),
-                    }),
                 }
-            }
+                Some(IdentOrAsterisk::Asterisk(asterisk_span)) => {
+                    let mut span = asterisk_span.clone();
+                    span.end = bar_token_span.end;
+                    NsPrefix {
+                        kind: Some(NsPrefixKind::Universal(NsPrefixUniversal {
+                            span: asterisk_span,
+                        })),
+                        span,
+                    }
+                }
+                None => NsPrefix {
+                    kind: None,
+                    span: bar_token_span,
+                },
+            };
 
-            _ => match ident_or_asterisk {
+            match peek!(input) {
+                TokenWithSpan {
+                    token: Token::Ident(..) | Token::HashLBrace(..),
+                    ..
+                } => {
+                    let name = input.parse::<InterpolableIdent>()?;
+                    let name_span = name.span();
+                    util::assert_no_ws(input.source, &prefix.span, name_span)?;
+                    let span = Span {
+                        start: prefix.span.start,
+                        end: name_span.end,
+                    };
+                    Ok(TypeSelector::TagName(TagNameSelector {
+                        name: WqName {
+                            name,
+                            prefix: Some(prefix),
+                            span: span.clone(),
+                        },
+                        span,
+                    }))
+                }
+                TokenWithSpan {
+                    token: Token::Asterisk(..),
+                    ..
+                } => {
+                    let asterisk_span = bump!(input).span;
+                    util::assert_no_ws(input.source, &prefix.span, &asterisk_span)?;
+                    let span = Span {
+                        start: prefix.span.start,
+                        end: asterisk_span.end,
+                    };
+                    Ok(TypeSelector::Universal(UniversalSelector {
+                        prefix: Some(prefix),
+                        span,
+                    }))
+                }
+                TokenWithSpan { span, .. } => Err(Error {
+                    kind: ErrorKind::ExpectTypeSelector,
+                    span: span.clone(),
+                }),
+            }
+        } else {
+            match ident_or_asterisk {
                 Some(IdentOrAsterisk::Ident(ident)) => {
                     let span = ident.span().clone();
                     Ok(TypeSelector::TagName(TagNameSelector {
@@ -1523,7 +1521,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for TypeSelector<'s> {
                     }))
                 }
                 None => unreachable!(),
-            },
+            }
         }
     }
 }

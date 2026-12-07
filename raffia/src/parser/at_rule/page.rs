@@ -32,16 +32,17 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for PageSelector<'s> {
         }
 
         loop {
-            match peek!(input) {
-                TokenWithSpan {
-                    token: Token::Colon(..),
-                    span,
-                } if span.start == end => {
-                    let item = input.parse::<PseudoPage>()?;
-                    end = item.span.end;
-                    pseudo.push(item);
-                }
-                _ => break,
+            if let TokenWithSpan {
+                token: Token::Colon(..),
+                span,
+            } = peek!(input)
+                && span.start == end
+            {
+                let item = input.parse::<PseudoPage>()?;
+                end = item.span.end;
+                pseudo.push(item);
+            } else {
+                break;
             }
         }
 

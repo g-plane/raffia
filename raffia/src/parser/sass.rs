@@ -504,10 +504,12 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
             if let Some((token, span)) = self.tokenizer.scan_ident_template()? {
                 *end = span.end;
                 elements.push(SassInterpolatedIdentElement::Static((token, span).into()));
-            } else if matches!(
-                peek!(self),
-                TokenWithSpan { token: Token::HashLBrace(..), span } if *end == span.start
-            ) {
+            } else if let TokenWithSpan {
+                token: Token::HashLBrace(..),
+                span,
+            } = peek!(self)
+                && *end == span.start
+            {
                 let (element, span) = self.parse_sass_interpolated_ident_expr()?;
                 *end = span.end;
                 elements.push(element);
@@ -537,47 +539,44 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
         let mut values = Vec::with_capacity(4);
         let mut comma_spans = vec![];
         while !matches!(peek!(self).token, Token::RParen(..) | Token::Eof(..)) {
-            match peek!(self).token {
-                Token::Comma(..) => {
-                    let TokenWithSpan { span, .. } = bump!(self);
-                    self.recoverable_errors.push(Error {
-                        kind: ErrorKind::ExpectComponentValue,
-                        span,
-                    });
-                    continue;
-                }
-                _ => {
-                    let value = self.parse_maybe_sass_list(/* allow_comma */ false)?;
-                    if let Some((_, span)) = eat!(self, DotDotDot) {
+            if matches!(peek!(self).token, Token::Comma(..)) {
+                let TokenWithSpan { span, .. } = bump!(self);
+                self.recoverable_errors.push(Error {
+                    kind: ErrorKind::ExpectComponentValue,
+                    span,
+                });
+                continue;
+            } else {
+                let value = self.parse_maybe_sass_list(/* allow_comma */ false)?;
+                if let Some((_, span)) = eat!(self, DotDotDot) {
+                    let span = Span {
+                        start: value.span().start,
+                        end: span.end,
+                    };
+                    values.push(ComponentValue::SassArbitraryArgument(
+                        SassArbitraryArgument {
+                            value: Box::new(value),
+                            span,
+                        },
+                    ));
+                } else if let ComponentValue::SassVariable(sass_var) = value {
+                    if let Some((_, colon_span)) = eat!(self, Colon) {
+                        let value = self.parse_maybe_sass_list(/* allow_comma */ false)?;
                         let span = Span {
-                            start: value.span().start,
-                            end: span.end,
+                            start: sass_var.span.start,
+                            end: value.span().end,
                         };
-                        values.push(ComponentValue::SassArbitraryArgument(
-                            SassArbitraryArgument {
-                                value: Box::new(value),
-                                span,
-                            },
-                        ));
-                    } else if let ComponentValue::SassVariable(sass_var) = value {
-                        if let Some((_, colon_span)) = eat!(self, Colon) {
-                            let value = self.parse_maybe_sass_list(/* allow_comma */ false)?;
-                            let span = Span {
-                                start: sass_var.span.start,
-                                end: value.span().end,
-                            };
-                            values.push(ComponentValue::SassKeywordArgument(SassKeywordArgument {
-                                name: sass_var,
-                                colon_span,
-                                value: Box::new(value),
-                                span,
-                            }));
-                        } else {
-                            values.push(ComponentValue::SassVariable(sass_var));
-                        }
+                        values.push(ComponentValue::SassKeywordArgument(SassKeywordArgument {
+                            name: sass_var,
+                            colon_span,
+                            value: Box::new(value),
+                            span,
+                        }));
                     } else {
-                        values.push(value);
+                        values.push(ComponentValue::SassVariable(sass_var));
                     }
+                } else {
+                    values.push(value);
                 }
             }
             if !matches!(peek!(self).token, Token::RParen(..) | Token::Eof(..)) {
@@ -592,47 +591,48 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
         &mut self,
         allow_overridable: bool,
     ) -> PResult<Option<SassModuleConfig<'s>>> {
-        match &peek!(self).token {
-            Token::Ident(ident) if ident.name().eq_ignore_ascii_case("with") => {
-                let TokenWithSpan {
-                    span: with_span, ..
-                } = bump!(self);
-                let start = with_span.start;
-                let end;
-                let (_, lparen_span) = expect!(self, LParen);
+        if let Token::Ident(ident) = &peek!(self).token
+            && ident.name().eq_ignore_ascii_case("with")
+        {
+            let TokenWithSpan {
+                span: with_span, ..
+            } = bump!(self);
+            let start = with_span.start;
+            let end;
+            let (_, lparen_span) = expect!(self, LParen);
 
-                let mut items = vec![self.parse_sass_module_config_item(allow_overridable)?];
-                let mut comma_spans = vec![];
-                if let Some((_, span)) = eat!(self, RParen) {
-                    end = span.end;
-                } else {
-                    comma_spans.push(expect!(self, Comma).1);
-                    loop {
-                        if let Some((_, span)) = eat!(self, RParen) {
-                            end = span.end;
-                            break;
-                        }
+            let mut items = vec![self.parse_sass_module_config_item(allow_overridable)?];
+            let mut comma_spans = vec![];
+            if let Some((_, span)) = eat!(self, RParen) {
+                end = span.end;
+            } else {
+                comma_spans.push(expect!(self, Comma).1);
+                loop {
+                    if let Some((_, span)) = eat!(self, RParen) {
+                        end = span.end;
+                        break;
+                    }
 
-                        items.push(self.parse_sass_module_config_item(allow_overridable)?);
-                        if let Some((_, span)) = eat!(self, RParen) {
-                            end = span.end;
-                            break;
-                        } else {
-                            comma_spans.push(expect!(self, Comma).1);
-                        }
+                    items.push(self.parse_sass_module_config_item(allow_overridable)?);
+                    if let Some((_, span)) = eat!(self, RParen) {
+                        end = span.end;
+                        break;
+                    } else {
+                        comma_spans.push(expect!(self, Comma).1);
                     }
                 }
-                debug_assert!(items.len() - comma_spans.len() <= 1);
-
-                Ok(Some(SassModuleConfig {
-                    with_span,
-                    lparen_span,
-                    items,
-                    comma_spans,
-                    span: Span { start, end },
-                }))
             }
-            _ => Ok(None),
+            debug_assert!(items.len() - comma_spans.len() <= 1);
+
+            Ok(Some(SassModuleConfig {
+                with_span,
+                lparen_span,
+                items,
+                comma_spans,
+                span: Span { start, end },
+            }))
+        } else {
+            Ok(None)
         }
     }
 
@@ -1036,22 +1036,23 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassForward<'s> {
         let path = input.parse::<InterpolableStr>()?;
         let mut span = path.span().clone();
 
-        let prefix = match &peek!(input).token {
-            Token::Ident(ident) if ident.name().eq_ignore_ascii_case("as") => {
-                let TokenWithSpan { span: as_span, .. } = bump!(input);
-                let name = input.parse()?;
-                let (_, Span { end, .. }) = expect_without_trivias!(input, Asterisk);
-                let span = Span {
-                    start: as_span.start,
-                    end,
-                };
-                Some(SassForwardPrefix {
-                    as_span,
-                    name,
-                    span,
-                })
-            }
-            _ => None,
+        let prefix = if let Token::Ident(ident) = &peek!(input).token
+            && ident.name().eq_ignore_ascii_case("as")
+        {
+            let TokenWithSpan { span: as_span, .. } = bump!(input);
+            let name = input.parse()?;
+            let (_, Span { end, .. }) = expect_without_trivias!(input, Asterisk);
+            let span = Span {
+                start: as_span.start,
+                end,
+            };
+            Some(SassForwardPrefix {
+                as_span,
+                name,
+                span,
+            })
+        } else {
+            None
         };
 
         let visibility = if let TokenWithSpan {
@@ -1066,11 +1067,10 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassForward<'s> {
                 let mut members = vec![];
                 let mut comma_spans = vec![];
                 loop {
-                    match &peek!(input).token {
-                        Token::Ident(..) => {
-                            members.push(input.parse().map(SassForwardMember::Ident)?)
-                        }
-                        _ => members.push(input.parse().map(SassForwardMember::Variable)?),
+                    if matches!(peek!(input).token, Token::Ident(..)) {
+                        members.push(input.parse().map(SassForwardMember::Ident)?);
+                    } else {
+                        members.push(input.parse().map(SassForwardMember::Variable)?);
                     }
                     if let Some((_, span)) = eat!(input, Comma) {
                         comma_spans.push(span);
@@ -1095,11 +1095,10 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassForward<'s> {
                 let mut members = vec![];
                 let mut comma_spans = vec![];
                 loop {
-                    match &peek!(input).token {
-                        Token::Ident(..) => {
-                            members.push(input.parse().map(SassForwardMember::Ident)?)
-                        }
-                        _ => members.push(input.parse().map(SassForwardMember::Variable)?),
+                    if matches!(peek!(input).token, Token::Ident(..)) {
+                        members.push(input.parse().map(SassForwardMember::Ident)?);
+                    } else {
+                        members.push(input.parse().map(SassForwardMember::Variable)?);
                     }
                     if let Some((_, span)) = eat!(input, Comma) {
                         comma_spans.push(span);
@@ -1177,15 +1176,14 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassIfAtRule<'s> {
             match &*at_keyword.ident.name() {
                 "else" => {
                     else_spans.push(bump!(input).span);
-                    match &peek!(input).token {
-                        Token::Ident(ident) if ident.name() == "if" => {
-                            bump!(input);
-                            else_if_clauses.push(input.parse()?);
-                        }
-                        _ => {
-                            else_clause = Some(input.parse()?);
-                            break;
-                        }
+                    if let Token::Ident(ident) = &peek!(input).token
+                        && ident.name() == "if"
+                    {
+                        bump!(input);
+                        else_if_clauses.push(input.parse()?);
+                    } else {
+                        else_clause = Some(input.parse()?);
+                        break;
                     }
                 }
                 // `elseif` is deprecated by Sass
@@ -1266,13 +1264,14 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassInclude<'s> {
             None
         };
 
-        let content_block_params = match &peek!(input).token {
-            Token::Ident(ident) if ident.name().eq_ignore_ascii_case("using") => {
-                let content_block_params = input.parse::<SassIncludeContentBlockParams>()?;
-                span.end = content_block_params.span.end;
-                Some(content_block_params)
-            }
-            _ => None,
+        let content_block_params = if let Token::Ident(ident) = &peek!(input).token
+            && ident.name().eq_ignore_ascii_case("using")
+        {
+            let content_block_params = input.parse::<SassIncludeContentBlockParams>()?;
+            span.end = content_block_params.span.end;
+            Some(content_block_params)
+        } else {
+            None
         };
 
         Ok(SassInclude {
@@ -1567,13 +1566,14 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassUse<'s> {
         let path = input.parse::<InterpolableStr>()?;
         let mut span = path.span().clone();
 
-        let namespace = match &peek!(input).token {
-            Token::Ident(ident) if ident.name().eq_ignore_ascii_case("as") => {
-                let namespace = input.parse::<SassUseNamespace>()?;
-                span.end = namespace.span.end;
-                Some(namespace)
-            }
-            _ => None,
+        let namespace = if let Token::Ident(ident) = &peek!(input).token
+            && ident.name().eq_ignore_ascii_case("as")
+        {
+            let namespace = input.parse::<SassUseNamespace>()?;
+            span.end = namespace.span.end;
+            Some(namespace)
+        } else {
+            None
         };
 
         let config = input.parse_sass_module_config(/* allow_overridable */ false)?;
