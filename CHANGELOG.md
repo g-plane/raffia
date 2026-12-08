@@ -1,5 +1,17 @@
 _This changelog only relates to the `raffia` crate._
 
+## v0.14.0
+
+- Fixed infinite loop on EOF inside bracket block.
+- Added support of `anchored()` container queries.
+- Stop exponential backtracking on unclosed nested functions.
+- Added support of IE-specific declaration syntax.
+- Added support of `@view-transition` at-rule.
+- Added support of CSS `type()` function.
+- Added support of CSS `@function` at-rule.
+- Added support of CSS `@private` at-rule.
+- Added support of CSS `@mixin`, `@apply`, `@contents` at-rule.
+
 ## v0.13.0
 
 - Treat some invalid component values and tokens as recoverable errors.
