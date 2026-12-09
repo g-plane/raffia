@@ -234,7 +234,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for AtRule<'s> {
         } else if at_rule_name.eq_ignore_ascii_case("mixin")
             && !matches!(input.syntax, Syntax::Scss | Syntax::Sass)
         {
-            let prelude = Some(AtRulePrelude::Mixin(Box::new(input.parse()?)));
+            let prelude = Some(AtRulePrelude::Mixin(input.parse()?));
             let block = input.parse::<SimpleBlock>()?;
             let end = block.span.end;
             (prelude, Some(block), end)

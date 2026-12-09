@@ -184,7 +184,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Mixin<'s> {
 
         let (params, param_comma_spans, close_paren_span) = input.parse_params(&mut span)?;
 
-        Ok(Mixin::FunctionSignature(FunctionSignature {
+        Ok(Mixin::FunctionSignature(Box::new(FunctionSignature {
             name,
             open_paren_span,
             params,
@@ -192,7 +192,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Mixin<'s> {
             close_paren_span,
             returns: None,
             span,
-        }))
+        })))
     }
 }
 
