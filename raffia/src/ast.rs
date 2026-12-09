@@ -607,8 +607,10 @@ pub struct FunctionReturnType<'s> {
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct FunctionSignature<'s> {
     pub name: Ident<'s>,
+    pub open_paren_span: Span,
     pub params: Vec<FunctionParam<'s>>,
     pub param_comma_spans: Vec<Span>,
+    pub close_paren_span: Span,
     pub returns: Option<FunctionReturnType<'s>>,
     pub span: Span,
 }

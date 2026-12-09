@@ -26,6 +26,10 @@ Stylesheet(
             end: 8,
           ),
         ),
+        openParenSpan: Span(
+          start: 8,
+          end: 9,
+        ),
         params: [
           FunctionParam(
             type: "FunctionParam",
@@ -47,6 +51,10 @@ Stylesheet(
           ),
         ],
         paramCommaSpans: [],
+        closeParenSpan: Span(
+          start: 10,
+          end: 11,
+        ),
         returns: None,
         span: Span(
           start: 7,

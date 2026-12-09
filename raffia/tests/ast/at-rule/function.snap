@@ -26,6 +26,10 @@ Stylesheet(
             end: 23,
           ),
         ),
+        openParenSpan: Span(
+          start: 23,
+          end: 24,
+        ),
         params: [
           FunctionParam(
             type: "FunctionParam",
@@ -70,6 +74,10 @@ Stylesheet(
             end: 32,
           ),
         ],
+        closeParenSpan: Span(
+          start: 40,
+          end: 41,
+        ),
         returns: None,
         span: Span(
           start: 10,
@@ -110,6 +118,10 @@ Stylesheet(
             start: 55,
             end: 68,
           ),
+        ),
+        openParenSpan: Span(
+          start: 68,
+          end: 69,
         ),
         params: [
           FunctionParam(
@@ -201,6 +213,10 @@ Stylesheet(
             end: 85,
           ),
         ],
+        closeParenSpan: Span(
+          start: 102,
+          end: 103,
+        ),
         returns: None,
         span: Span(
           start: 55,
@@ -241,6 +257,10 @@ Stylesheet(
             start: 117,
             end: 130,
           ),
+        ),
+        openParenSpan: Span(
+          start: 130,
+          end: 131,
         ),
         params: [
           FunctionParam(
@@ -332,6 +352,10 @@ Stylesheet(
             end: 147,
           ),
         ],
+        closeParenSpan: Span(
+          start: 164,
+          end: 165,
+        ),
         returns: Some(FunctionReturnType(
           type: "FunctionReturnType",
           ty: SyntaxMultiComponent(
@@ -402,6 +426,10 @@ Stylesheet(
             start: 195,
             end: 208,
           ),
+        ),
+        openParenSpan: Span(
+          start: 208,
+          end: 209,
         ),
         params: [
           FunctionParam(
@@ -550,6 +578,10 @@ Stylesheet(
             end: 225,
           ),
         ],
+        closeParenSpan: Span(
+          start: 263,
+          end: 264,
+        ),
         returns: Some(FunctionReturnType(
           type: "FunctionReturnType",
           ty: SyntaxMultiComponent(
@@ -620,6 +652,10 @@ Stylesheet(
             start: 294,
             end: 307,
           ),
+        ),
+        openParenSpan: Span(
+          start: 307,
+          end: 308,
         ),
         params: [
           FunctionParam(
@@ -730,6 +766,10 @@ Stylesheet(
             end: 324,
           ),
         ],
+        closeParenSpan: Span(
+          start: 346,
+          end: 347,
+        ),
         returns: Some(FunctionReturnType(
           type: "FunctionReturnType",
           ty: SyntaxMultiComponent(
@@ -800,6 +840,10 @@ Stylesheet(
             start: 377,
             end: 389,
           ),
+        ),
+        openParenSpan: Span(
+          start: 389,
+          end: 390,
         ),
         params: [
           FunctionParam(
@@ -895,6 +939,10 @@ Stylesheet(
             end: 421,
           ),
         ],
+        closeParenSpan: Span(
+          start: 422,
+          end: 423,
+        ),
         returns: None,
         span: Span(
           start: 377,
@@ -936,8 +984,16 @@ Stylesheet(
             end: 444,
           ),
         ),
+        openParenSpan: Span(
+          start: 444,
+          end: 445,
+        ),
         params: [],
         paramCommaSpans: [],
+        closeParenSpan: Span(
+          start: 445,
+          end: 446,
+        ),
         returns: Some(FunctionReturnType(
           type: "FunctionReturnType",
           ty: SyntaxMultiComponent(
@@ -1009,6 +1065,10 @@ Stylesheet(
             end: 480,
           ),
         ),
+        openParenSpan: Span(
+          start: 480,
+          end: 481,
+        ),
         params: [
           FunctionParam(
             type: "FunctionParam",
@@ -1041,6 +1101,10 @@ Stylesheet(
           ),
         ],
         paramCommaSpans: [],
+        closeParenSpan: Span(
+          start: 487,
+          end: 488,
+        ),
         returns: None,
         span: Span(
           start: 477,
@@ -1082,6 +1146,10 @@ Stylesheet(
             end: 504,
           ),
         ),
+        openParenSpan: Span(
+          start: 504,
+          end: 505,
+        ),
         params: [
           FunctionParam(
             type: "FunctionParam",
@@ -1122,6 +1190,10 @@ Stylesheet(
           ),
         ],
         paramCommaSpans: [],
+        closeParenSpan: Span(
+          start: 513,
+          end: 514,
+        ),
         returns: None,
         span: Span(
           start: 501,
@@ -1163,6 +1235,10 @@ Stylesheet(
             end: 530,
           ),
         ),
+        openParenSpan: Span(
+          start: 530,
+          end: 531,
+        ),
         params: [
           FunctionParam(
             type: "FunctionParam",
@@ -1200,6 +1276,10 @@ Stylesheet(
           ),
         ],
         paramCommaSpans: [],
+        closeParenSpan: Span(
+          start: 538,
+          end: 539,
+        ),
         returns: None,
         span: Span(
           start: 527,
@@ -1241,6 +1321,10 @@ Stylesheet(
             end: 555,
           ),
         ),
+        openParenSpan: Span(
+          start: 555,
+          end: 556,
+        ),
         params: [
           FunctionParam(
             type: "FunctionParam",
@@ -1278,6 +1362,10 @@ Stylesheet(
           ),
         ],
         paramCommaSpans: [],
+        closeParenSpan: Span(
+          start: 566,
+          end: 567,
+        ),
         returns: None,
         span: Span(
           start: 552,
