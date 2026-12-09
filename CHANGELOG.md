@@ -1,5 +1,10 @@
 _This changelog only relates to the `raffia` crate._
 
+## v0.14.2
+
+- Fixed TailwindCSS `@apply` at-rule.
+- Fixed CSS `@apply` at-rule in SCSS/Sass.
+
 ## v0.14.1
 
 - Added open and close paren spans of `FunctionSignature` node.
