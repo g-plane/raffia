@@ -1,5 +1,9 @@
 _This changelog only relates to the `raffia` crate._
 
+## v0.14.1
+
+- Added open and close paren spans of `FunctionSignature` node.
+
 ## v0.14.0
 
 - Fixed infinite loop on EOF inside bracket block.
