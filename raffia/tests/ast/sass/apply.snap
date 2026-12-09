@@ -1,0 +1,81 @@
+---
+source: raffia/tests/ast.rs
+---
+Stylesheet(
+  type: "Stylesheet",
+  statements: [
+    AtRule(
+      type: "AtRule",
+      name: Ident(
+        type: "Ident",
+        name: "apply",
+        raw: "apply",
+        span: Span(
+          start: 1,
+          end: 6,
+        ),
+      ),
+      prelude: Some(Ident(
+        type: "Ident",
+        name: "--m",
+        raw: "--m",
+        span: Span(
+          start: 7,
+          end: 10,
+        ),
+      )),
+      block: Some(SimpleBlock(
+        type: "SimpleBlock",
+        statements: [
+          Declaration(
+            type: "Declaration",
+            name: Ident(
+              type: "Ident",
+              name: "color",
+              raw: "color",
+              span: Span(
+                start: 13,
+                end: 18,
+              ),
+            ),
+            namePrefix: None,
+            nameSuffix: None,
+            colonSpan: Span(
+              start: 18,
+              end: 19,
+            ),
+            value: [
+              Ident(
+                type: "Ident",
+                name: "none",
+                raw: "none",
+                span: Span(
+                  start: 20,
+                  end: 24,
+                ),
+              ),
+            ],
+            important: None,
+            lessPropertyMerge: None,
+            span: Span(
+              start: 13,
+              end: 24,
+            ),
+          ),
+        ],
+        span: Span(
+          start: 13,
+          end: 24,
+        ),
+      )),
+      span: Span(
+        start: 0,
+        end: 24,
+      ),
+    ),
+  ],
+  span: Span(
+    start: 0,
+    end: 25,
+  ),
+)

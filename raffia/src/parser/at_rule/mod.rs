@@ -238,9 +238,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for AtRule<'s> {
             let block = input.parse::<SimpleBlock>()?;
             let end = block.span.end;
             (prelude, Some(block), end)
-        } else if at_rule_name.eq_ignore_ascii_case("apply")
-            && !matches!(input.syntax, Syntax::Scss | Syntax::Sass)
-        {
+        } else if at_rule_name.eq_ignore_ascii_case("apply") {
             let prelude = if let Ok(apply) = input.try_parse(|parser| {
                 let apply = parser.parse()?;
                 let peeked = peek!(parser);
@@ -268,7 +266,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for AtRule<'s> {
                     .parse_unknown_at_rule_prelude()?
                     .map(|unknown| AtRulePrelude::Unknown(Box::new(unknown)))
             };
-            let block = if matches!(peek!(input).token, Token::LBrace(..)) {
+            let block = if matches!(peek!(input).token, Token::LBrace(..) | Token::Indent(..)) {
                 Some(input.parse::<SimpleBlock>()?)
             } else {
                 None
