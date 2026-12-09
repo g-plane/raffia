@@ -1,0 +1,108 @@
+---
+source: raffia/tests/ast.rs
+---
+Stylesheet(
+  type: "Stylesheet",
+  statements: [
+    AtRule(
+      type: "AtRule",
+      name: Ident(
+        type: "Ident",
+        name: "apply",
+        raw: "apply",
+        span: Span(
+          start: 1,
+          end: 6,
+        ),
+      ),
+      prelude: Some(TokenSeq(
+        type: "TokenSeq",
+        tokens: [
+          TokenWithSpan(
+            type: "TokenWithSpan",
+            token: Ident(Ident(
+              kind: "Ident",
+              escaped: false,
+              raw: "bg-size-",
+            )),
+            span: Span(
+              start: 7,
+              end: 15,
+            ),
+          ),
+          TokenWithSpan(
+            type: "TokenWithSpan",
+            token: LBracket(LBracket(
+              kind: "LBracket",
+            )),
+            span: Span(
+              start: 15,
+              end: 16,
+            ),
+          ),
+          TokenWithSpan(
+            type: "TokenWithSpan",
+            token: Dimension(Dimension(
+              kind: "Dimension",
+              value: Number(
+                kind: "Number",
+                raw: "0.75",
+              ),
+              unit: Ident(
+                kind: "Ident",
+                escaped: false,
+                raw: "em_0",
+              ),
+            )),
+            span: Span(
+              start: 16,
+              end: 24,
+            ),
+          ),
+          TokenWithSpan(
+            type: "TokenWithSpan",
+            token: Dimension(Dimension(
+              kind: "Dimension",
+              value: Number(
+                kind: "Number",
+                raw: ".75",
+              ),
+              unit: Ident(
+                kind: "Ident",
+                escaped: false,
+                raw: "em",
+              ),
+            )),
+            span: Span(
+              start: 24,
+              end: 29,
+            ),
+          ),
+          TokenWithSpan(
+            type: "TokenWithSpan",
+            token: RBracket(RBracket(
+              kind: "RBracket",
+            )),
+            span: Span(
+              start: 29,
+              end: 30,
+            ),
+          ),
+        ],
+        span: Span(
+          start: 7,
+          end: 30,
+        ),
+      )),
+      block: None,
+      span: Span(
+        start: 0,
+        end: 30,
+      ),
+    ),
+  ],
+  span: Span(
+    start: 0,
+    end: 32,
+  ),
+)

@@ -241,7 +241,33 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for AtRule<'s> {
         } else if at_rule_name.eq_ignore_ascii_case("apply")
             && !matches!(input.syntax, Syntax::Scss | Syntax::Sass)
         {
-            let prelude = Some(AtRulePrelude::Apply(input.parse()?));
+            let prelude = if let Ok(apply) = input.try_parse(|parser| {
+                let apply = parser.parse()?;
+                let peeked = peek!(parser);
+                if matches!(
+                    peeked.token,
+                    Token::LBrace(..)
+                        | Token::Semicolon(..)
+                        | Token::Indent(..)
+                        | Token::Linebreak(..)
+                        | Token::Dedent(..)
+                        | Token::Eof(..)
+                ) {
+                    Ok(apply)
+                } else {
+                    // for TailwindCSS compatibility
+                    Err(Error {
+                        kind: ErrorKind::TryParseError,
+                        span: peeked.span.clone(),
+                    })
+                }
+            }) {
+                Some(AtRulePrelude::Apply(apply))
+            } else {
+                input
+                    .parse_unknown_at_rule_prelude()?
+                    .map(|unknown| AtRulePrelude::Unknown(Box::new(unknown)))
+            };
             let block = if matches!(peek!(input).token, Token::LBrace(..)) {
                 Some(input.parse::<SimpleBlock>()?)
             } else {
