@@ -1,6 +1,6 @@
 use proc_macro::TokenStream;
 use quote::quote;
-use syn::{Data, DataStruct, DeriveInput, Fields, Ident};
+use syn::{Data, DeriveInput, Fields};
 
 #[proc_macro_derive(Spanned)]
 pub fn spanned_derive(input: TokenStream) -> TokenStream {
@@ -47,8 +47,11 @@ pub fn spanned_derive(input: TokenStream) -> TokenStream {
     generated.into()
 }
 
+#[cfg(feature = "span_ignored_eq")]
 #[proc_macro_derive(SpanIgnoredEq)]
 pub fn span_ignored_eq_derive(input: TokenStream) -> TokenStream {
+    use syn::DataStruct;
+
     let ast: DeriveInput = syn::parse(input).unwrap();
     let name = &ast.ident;
     let generics = &ast.generics;
@@ -105,9 +108,11 @@ pub fn span_ignored_eq_derive(input: TokenStream) -> TokenStream {
     generated.into()
 }
 
+#[cfg(feature = "variant_helpers")]
 #[proc_macro_derive(EnumAsIs)]
 pub fn enum_as_is_derive(input: TokenStream) -> TokenStream {
     use heck::ToSnakeCase;
+    use syn::Ident;
 
     let ast: DeriveInput = syn::parse(input).unwrap();
     let name = &ast.ident;

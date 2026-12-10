@@ -1,28 +1,36 @@
 //! All supported tokens, and with comments.
 
 use crate::pos::Span;
-use raffia_macro::{EnumAsIs, SpanIgnoredEq, Spanned};
+#[cfg(feature = "variant_helpers")]
+use raffia_macro::EnumAsIs;
+#[cfg(feature = "span_ignored_eq")]
+use raffia_macro::SpanIgnoredEq;
+use raffia_macro::Spanned;
 #[cfg(feature = "serialize")]
 use serde::Serialize;
 
-#[derive(Clone, Debug, Spanned, PartialEq, SpanIgnoredEq)]
+#[derive(Clone, Debug, Spanned, PartialEq)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
+#[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct Comment<'s> {
     pub content: &'s str,
     pub kind: CommentKind,
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq, SpanIgnoredEq, EnumAsIs)]
+#[derive(Clone, Debug, Spanned, PartialEq)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
+#[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
+#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum CommentKind {
     Block,
     Line,
 }
 
-#[derive(Clone, Debug, PartialEq, EnumAsIs)]
+#[derive(Clone, Debug, PartialEq)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
+#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum Token<'s> {
     Eof(Eof),
     Ampersand(Ampersand),
