@@ -8,7 +8,6 @@ use raffia_macro::SpanIgnoredEq;
 use raffia_macro::Spanned;
 #[cfg(feature = "serialize")]
 use serde::Serialize;
-use smallvec::SmallVec;
 use std::borrow::Cow;
 
 #[derive(Clone, Debug, Spanned, PartialEq)]
@@ -237,7 +236,7 @@ pub enum CombinatorKind {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct ComplexSelector<'s> {
-    pub children: SmallVec<[ComplexSelectorChild<'s>; 3]>,
+    pub children: Vec<ComplexSelectorChild<'s>>,
     pub span: Span,
 }
 

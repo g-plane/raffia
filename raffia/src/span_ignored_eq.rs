@@ -1,5 +1,4 @@
 use crate::Span;
-use smallvec::SmallVec;
 use std::borrow::Cow;
 
 /// Compare equality of two AST nodes without respecting their spans.
@@ -83,20 +82,6 @@ impl SpanIgnoredEq for char {
 }
 
 impl<T> SpanIgnoredEq for Vec<T>
-where
-    T: SpanIgnoredEq,
-{
-    #[inline]
-    fn span_ignored_eq(&self, other: &Self) -> bool {
-        self.len() == other.len()
-            && self
-                .iter()
-                .zip(other.iter())
-                .all(|(a, b)| a.span_ignored_eq(b))
-    }
-}
-
-impl<T, const N: usize> SpanIgnoredEq for SmallVec<[T; N]>
 where
     T: SpanIgnoredEq,
 {

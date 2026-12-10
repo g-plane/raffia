@@ -9,7 +9,6 @@ use crate::{
     tokenizer::{Token, TokenWithSpan, token},
     util,
 };
-use smallvec::SmallVec;
 use std::borrow::Cow;
 
 // https://www.w3.org/TR/css-syntax-3/#the-anb-type
@@ -683,7 +682,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ClassSelector<'s> {
 
 impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ComplexSelector<'s> {
     fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
-        let mut children = SmallVec::with_capacity(3);
+        let mut children = Vec::with_capacity(3);
 
         let (span, first, mut is_previous_combinator) = if let Token::GreaterThan(..)
         | Token::Plus(..)
