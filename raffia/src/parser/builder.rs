@@ -10,7 +10,7 @@ use crate::{ParserOptions, Syntax, tokenizer::Tokenizer};
 pub struct ParserBuilder<'s> {
     source: &'s str,
     syntax: Syntax,
-    options: Option<ParserOptions>,
+    options: ParserOptions,
 }
 
 impl<'s> ParserBuilder<'s> {
@@ -19,7 +19,7 @@ impl<'s> ParserBuilder<'s> {
         let source = source.strip_prefix('\u{feff}').unwrap_or(source);
         ParserBuilder {
             source,
-            options: None,
+            options: Default::default(),
             syntax: Syntax::default(),
         }
     }
@@ -32,7 +32,7 @@ impl<'s> ParserBuilder<'s> {
 
     /// Customize parser options.
     pub fn options(mut self, options: ParserOptions) -> Self {
-        self.options = Some(options);
+        self.options = options;
         self
     }
 
@@ -41,7 +41,7 @@ impl<'s> ParserBuilder<'s> {
         Parser {
             source: self.source,
             syntax: self.syntax,
-            options: self.options.unwrap_or_default(),
+            options: self.options,
             tokenizer: Tokenizer::new(self.source, self.syntax),
             state: Default::default(),
             recoverable_errors: vec![],
