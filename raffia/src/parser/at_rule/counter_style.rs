@@ -6,7 +6,7 @@ use crate::{
 };
 
 // https://www.w3.org/TR/css-counter-styles-3/#the-counter-style-rule
-impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
+impl<'s> Parser<'s> {
     pub(super) fn parse_counter_style_prelude(&mut self) -> PResult<InterpolableIdent<'s>> {
         let ident = self.parse()?;
         if let InterpolableIdent::Literal(ident) = &ident

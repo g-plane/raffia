@@ -20,19 +20,15 @@ pub(crate) struct TokenizerState<'s> {
     indents: Vec<u16>,
 }
 
-pub struct Tokenizer<'cmt, 's: 'cmt> {
+pub struct Tokenizer<'s> {
     source: &'s str,
     syntax: Syntax,
-    pub(crate) comments: Option<&'cmt mut Vec<Comment<'s>>>,
+    pub(crate) comments: Vec<Comment<'s>>,
     pub(crate) state: TokenizerState<'s>,
 }
 
-impl<'cmt, 's: 'cmt> Tokenizer<'cmt, 's> {
-    pub fn new(
-        source: &'s str,
-        syntax: Syntax,
-        comments: Option<&'cmt mut Vec<Comment<'s>>>,
-    ) -> Self {
+impl<'s> Tokenizer<'s> {
+    pub fn new(source: &'s str, syntax: Syntax) -> Self {
         let mut chars = source.char_indices().peekable();
         if syntax == Syntax::Sass {
             while chars.next_if(|(_, c)| matches!(c, '\n' | '\r')).is_some() {}
@@ -40,7 +36,7 @@ impl<'cmt, 's: 'cmt> Tokenizer<'cmt, 's> {
         Self {
             source,
             syntax,
-            comments,
+            comments: Vec::new(),
             state: TokenizerState {
                 chars,
                 current_indent: 0,
@@ -302,14 +298,12 @@ impl<'cmt, 's: 'cmt> Tokenizer<'cmt, 's> {
             }
         }
 
-        if let Some(comments) = &mut self.comments {
-            let content = unsafe { self.source.get_unchecked(start + 2..content_end) };
-            comments.push(Comment {
-                content,
-                kind: CommentKind::Block,
-                span: Span { start, end },
-            });
-        }
+        let content = unsafe { self.source.get_unchecked(start + 2..content_end) };
+        self.comments.push(Comment {
+            content,
+            kind: CommentKind::Block,
+            span: Span { start, end },
+        });
     }
 
     fn scan_line_comment(&mut self) {
@@ -347,14 +341,12 @@ impl<'cmt, 's: 'cmt> Tokenizer<'cmt, 's> {
             }
         }
 
-        if let Some(comments) = &mut self.comments {
-            let content = unsafe { self.source.get_unchecked(start + 2..end) };
-            comments.push(Comment {
-                content,
-                kind: CommentKind::Line,
-                span: Span { start, end },
-            });
-        }
+        let content = unsafe { self.source.get_unchecked(start + 2..end) };
+        self.comments.push(Comment {
+            content,
+            kind: CommentKind::Line,
+            span: Span { start, end },
+        });
     }
 
     pub(crate) fn scan_ident_sequence(&mut self) -> PResult<(Ident<'s>, Span)> {

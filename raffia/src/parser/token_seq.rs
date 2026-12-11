@@ -1,7 +1,7 @@
 use super::Parser;
 use crate::{ast::*, bump, error::PResult, peek, pos::Span, tokenizer::Token, util::PairedToken};
 
-impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
+impl<'s> Parser<'s> {
     pub(super) fn parse_tokens_in_parens(&mut self) -> PResult<TokenSeq<'s>> {
         let start = self.tokenizer.current_offset();
         let mut tokens = Vec::with_capacity(1);

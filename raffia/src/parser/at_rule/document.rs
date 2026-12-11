@@ -2,8 +2,8 @@ use super::Parser;
 use crate::{Parse, Spanned, ast::*, eat, error::PResult};
 
 // https://developer.mozilla.org/en-US/docs/Web/CSS/@document
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for DocumentPrelude<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for DocumentPrelude<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let first = input.parse::<DocumentPreludeMatcher>()?;
         let mut span = first.span().clone();
 
@@ -26,8 +26,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for DocumentPrelude<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for DocumentPreludeMatcher<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for DocumentPreludeMatcher<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         if let Ok(url) = input.try_parse(Url::parse) {
             Ok(DocumentPreludeMatcher::Url(url))
         } else {

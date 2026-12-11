@@ -11,8 +11,8 @@ use crate::{
 };
 
 // https://drafts.csswg.org/css-mixins-1/#apply-rule
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Apply<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for Apply<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let ident = input.parse::<Ident>()?;
         if !ident.name.starts_with("--") {
             input.recoverable_errors.push(Error {
@@ -36,8 +36,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Apply<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for CssType<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for CssType<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         if let Token::Ident(ident) = &peek!(input).token
             && ident.name().eq_ignore_ascii_case("type")
         {
@@ -51,8 +51,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for CssType<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for FunctionParam<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for FunctionParam<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let name = input.parse::<Ident>()?;
         if !name.name.starts_with("--") {
             input.recoverable_errors.push(Error {
@@ -102,8 +102,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for FunctionParam<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for FunctionReturnType<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for FunctionReturnType<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let token_with_span = peek!(input);
         if let Token::Ident(ident) = &token_with_span.token
             && ident.raw.eq_ignore_ascii_case("returns")
@@ -128,8 +128,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for FunctionReturnType<'s> {
 }
 
 // https://drafts.csswg.org/css-mixins-1/#function-rule
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for FunctionSignature<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for FunctionSignature<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let name = input.parse::<Ident>()?;
         if !name.name.starts_with("--") {
             input.recoverable_errors.push(Error {
@@ -165,8 +165,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for FunctionSignature<'s> {
 }
 
 // https://drafts.csswg.org/css-mixins-1/#mixin-rule
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Mixin<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for Mixin<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let name = input.parse::<Ident>()?;
         if !name.name.starts_with("--") {
             input.recoverable_errors.push(Error {
@@ -197,8 +197,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Mixin<'s> {
 }
 
 // https://drafts.csswg.org/css-values-5/#typedef-syntax
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Syntax<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for Syntax<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         match peek!(input) {
             TokenWithSpan {
                 token: Token::Asterisk(..),
@@ -232,8 +232,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Syntax<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SyntaxComponent<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SyntaxComponent<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let component = if let Some(ident) = eat!(input, Ident) {
             SyntaxSingleComponent::Ident(ident.into())
         } else {
@@ -267,8 +267,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SyntaxComponent<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SyntaxType<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SyntaxType<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let (_, Span { start, .. }) = expect!(input, LessThan);
         let name = expect_without_trivias!(input, Ident).into();
         let (_, Span { end, .. }) = expect_without_trivias!(input, GreaterThan);
@@ -279,7 +279,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SyntaxType<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
+impl<'s> Parser<'s> {
     fn parse_params(
         &mut self,
         outer_span: &mut Span,

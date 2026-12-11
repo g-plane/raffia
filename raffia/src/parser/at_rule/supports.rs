@@ -9,8 +9,8 @@ use crate::{
 };
 
 // https://drafts.csswg.org/css-conditional-3/#at-supports
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SupportsCondition<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SupportsCondition<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         if let Token::Ident(token) = &peek!(input).token
             && token.name().eq_ignore_ascii_case("not")
         {
@@ -70,8 +70,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SupportsCondition<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SupportsInParens<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SupportsInParens<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         match peek!(input) {
             TokenWithSpan {
                 token: Token::LParen(..),
@@ -127,8 +127,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SupportsInParens<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SupportsDecl<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SupportsDecl<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let start = expect!(input, LParen).1.start;
         let decl = input.parse()?;
         let end = expect!(input, RParen).1.end;

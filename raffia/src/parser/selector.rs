@@ -12,8 +12,8 @@ use crate::{
 use std::borrow::Cow;
 
 // https://www.w3.org/TR/css-syntax-3/#the-anb-type
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for AnPlusB {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for AnPlusB {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         match peek!(input) {
             TokenWithSpan {
                 token: Token::Dimension(..),
@@ -447,8 +447,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for AnPlusB {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for AttributeSelector<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for AttributeSelector<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let start = expect!(input, LBracket).1.start;
 
         let name = match peek!(input) {
@@ -656,8 +656,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for AttributeSelector<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ClassSelector<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for ClassSelector<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let (_, dot_span) = expect!(input, Dot);
         let start = dot_span.start;
         let end;
@@ -680,8 +680,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ClassSelector<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ComplexSelector<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for ComplexSelector<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let mut children = Vec::with_capacity(3);
 
         let (span, first, mut is_previous_combinator) = if let Token::GreaterThan(..)
@@ -744,8 +744,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ComplexSelector<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for CompoundSelector<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for CompoundSelector<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let first = input.parse::<SimpleSelector>()?;
         let first_span = first.span();
         let start = first_span.start;
@@ -797,8 +797,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for CompoundSelector<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for CompoundSelectorList<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for CompoundSelectorList<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let first = input.parse::<CompoundSelector>()?;
         let mut span = first.span.clone();
 
@@ -822,8 +822,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for CompoundSelectorList<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for IdSelector<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for IdSelector<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         match bump!(input) {
             TokenWithSpan {
                 token: Token::Hash(token),
@@ -900,8 +900,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for IdSelector<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for LanguageRange<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for LanguageRange<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         if matches!(peek!(input).token, Token::Str(..) | Token::StrTemplate(..)) {
             input.parse().map(LanguageRange::Str)
         } else {
@@ -910,8 +910,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for LanguageRange<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for LanguageRangeList<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for LanguageRangeList<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let first = input.parse::<LanguageRange>()?;
         let mut span = first.span().clone();
 
@@ -934,8 +934,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for LanguageRangeList<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for NestingSelector<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for NestingSelector<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let (_, mut span) = expect!(input, Ampersand);
         let suffix = match input.syntax {
             Syntax::Css => input.tokenizer.scan_ident_template()?.map(|token| {
@@ -978,8 +978,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for NestingSelector<'s> {
 }
 
 // https://drafts.csswg.org/selectors-4/#the-nth-child-pseudo
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Nth<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for Nth<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let index = input.parse::<NthIndex>()?;
         let mut span = index.span().clone();
         let matcher = if let Token::Ident(ident) = &peek!(input).token
@@ -1000,8 +1000,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Nth<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for NthIndex<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for NthIndex<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         match &peek!(input).token {
             Token::Ident(ident) => {
                 let name = ident.name();
@@ -1029,8 +1029,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for NthIndex<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for NthMatcher<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for NthMatcher<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let (ident, mut span) = expect!(input, Ident);
         if !ident.name().eq_ignore_ascii_case("of") {
             return Err(Error {
@@ -1051,8 +1051,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for NthMatcher<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for PseudoClassSelector<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for PseudoClassSelector<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let (_, colon_span) = expect!(input, Colon);
         let name = input.parse::<InterpolableIdent>()?;
         let name_span = name.span();
@@ -1191,8 +1191,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for PseudoClassSelector<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for PseudoElementSelector<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for PseudoElementSelector<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let (_, colon_colon_span) = expect!(input, ColonColon);
         let mut end;
         let name = if input.syntax == Syntax::Css {
@@ -1260,8 +1260,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for PseudoElementSelector<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for RelativeSelector<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for RelativeSelector<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let pos = input.tokenizer.current_offset();
         let combinator = match input.parse_combinator(pos)? {
             Some(Combinator {
@@ -1283,8 +1283,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for RelativeSelector<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for RelativeSelectorList<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for RelativeSelectorList<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let first = input.parse::<RelativeSelector>()?;
         let mut span = first.span.clone();
 
@@ -1308,8 +1308,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for RelativeSelectorList<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SelectorList<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SelectorList<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let first = input.parse::<ComplexSelector>()?;
         let mut span = first.span.clone();
 
@@ -1350,8 +1350,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SelectorList<'s> {
 }
 
 // https://www.w3.org/TR/selectors-4/#ref-for-typedef-simple-selector
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SimpleSelector<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SimpleSelector<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         match peek!(input) {
             TokenWithSpan {
                 token: Token::Dot(..),
@@ -1400,8 +1400,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SimpleSelector<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for TypeSelector<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for TypeSelector<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         enum IdentOrAsterisk<'s> {
             Ident(InterpolableIdent<'s>),
             Asterisk(Span),
@@ -1525,7 +1525,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for TypeSelector<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
+impl<'s> Parser<'s> {
     fn parse_combinator(&mut self, pos: usize) -> PResult<Option<Combinator>> {
         match peek!(self) {
             TokenWithSpan {
@@ -1583,9 +1583,7 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
     }
 }
 
-fn expect_unsigned_int<'cmt, 's: 'cmt>(
-    input: &mut Parser<'cmt, 's>,
-) -> PResult<(token::Number<'s>, Span)> {
+fn expect_unsigned_int<'s>(input: &mut Parser<'s>) -> PResult<(token::Number<'s>, Span)> {
     let (number, span) = expect!(input, Number);
     if number.raw.chars().any(|c| !c.is_ascii_digit()) {
         Err(Error {

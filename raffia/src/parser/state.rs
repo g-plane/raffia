@@ -27,8 +27,8 @@ pub(super) const SASS_CTX_IN_PARENS: u8 = 8;
 pub(super) const LESS_CTX_ALLOW_DIV: u8 = 1;
 pub(super) const LESS_CTX_ALLOW_KEYFRAME_BLOCK: u8 = 2;
 
-impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
-    pub(super) fn with_state(&mut self, state: ParserState) -> WithState<'cmt, 's, '_> {
+impl<'s> Parser<'s> {
+    pub(super) fn with_state(&mut self, state: ParserState) -> WithState<'s, '_> {
         let original_state = mem::replace(&mut self.state, state);
         WithState {
             parser: self,
@@ -37,26 +37,26 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
     }
 }
 
-pub(super) struct WithState<'cmt, 's: 'cmt, 'p> {
-    parser: &'p mut Parser<'cmt, 's>,
+pub(super) struct WithState<'s, 'p> {
+    parser: &'p mut Parser<'s>,
     original_state: ParserState,
 }
 
-impl<'cmt, 's: 'cmt, 'p> Deref for WithState<'cmt, 's, 'p> {
-    type Target = Parser<'cmt, 's>;
+impl<'s, 'p> Deref for WithState<'s, 'p> {
+    type Target = Parser<'s>;
 
     fn deref(&self) -> &Self::Target {
         self.parser
     }
 }
 
-impl<'cmt, 's: 'cmt, 'p> DerefMut for WithState<'cmt, 's, 'p> {
+impl<'s, 'p> DerefMut for WithState<'s, 'p> {
     fn deref_mut(&mut self) -> &mut Self::Target {
         self.parser
     }
 }
 
-impl<'cmt, 's: 'cmt, 'p> Drop for WithState<'cmt, 's, 'p> {
+impl<'s, 'p> Drop for WithState<'s, 'p> {
     fn drop(&mut self) {
         mem::swap(&mut self.parser.state, &mut self.original_state);
     }

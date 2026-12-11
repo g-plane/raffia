@@ -30,16 +30,6 @@
 //!
 //! If you need to control parser with additional features, you can use [`ParserBuilder`].
 //!
-//! For example, to collect comments:
-//!
-//! ```rust
-//! use raffia::ParserBuilder;
-//!
-//! let mut comments = vec![];
-//! let builder = ParserBuilder::new("/* comment */ a {}").comments(&mut comments);
-//! let mut parser = builder.build();
-//! ```
-//!
 //! By default, syntax is CSS when using parser builder. You can customize it:
 //!
 //! ```rust

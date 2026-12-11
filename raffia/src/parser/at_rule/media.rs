@@ -9,8 +9,8 @@ use crate::{
     tokenizer::{Token, TokenWithSpan},
 };
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for MediaAnd<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for MediaAnd<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let keyword = input.parse::<Ident>()?;
         if keyword.name.eq_ignore_ascii_case("and") {
             let media_in_parens = input.parse::<MediaInParens>()?;
@@ -32,8 +32,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for MediaAnd<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for MediaConditionAfterMediaType<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for MediaConditionAfterMediaType<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let and: Ident = match bump!(input) {
             TokenWithSpan {
                 token: Token::Ident(ident),
@@ -61,8 +61,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for MediaConditionAfterMediaType<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for MediaFeature<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for MediaFeature<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         match input.parse_media_feature_value()? {
             ComponentValue::InterpolableIdent(ident) => match &peek!(input).token {
                 Token::Colon(..) => input
@@ -95,8 +95,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for MediaFeature<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for MediaFeatureComparison {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for MediaFeatureComparison {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         match bump!(input) {
             TokenWithSpan {
                 token: Token::LessThan(..),
@@ -141,8 +141,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for MediaFeatureComparison {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for MediaInParens<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for MediaInParens<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let (_, Span { start, .. }) = expect!(input, LParen);
         let kind = input.parse()?;
         let (_, Span { end, .. }) = expect!(input, RParen);
@@ -153,8 +153,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for MediaInParens<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for MediaInParensKind<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for MediaInParensKind<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         if let Ok(media_condition) =
             input.try_parse(|parser| parser.parse_media_condition(/* allow_or */ true))
         {
@@ -168,8 +168,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for MediaInParensKind<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for MediaNot<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for MediaNot<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let keyword = input.parse::<Ident>()?;
         if keyword.name.eq_ignore_ascii_case("not") {
             let media_in_parens = input.parse::<MediaInParens>()?;
@@ -191,8 +191,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for MediaNot<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for MediaOr<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for MediaOr<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let keyword = input.parse::<Ident>()?;
         if keyword.name.eq_ignore_ascii_case("or") {
             let media_in_parens = input.parse::<MediaInParens>()?;
@@ -214,8 +214,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for MediaOr<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for MediaQuery<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for MediaQuery<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         if let Ok(condition_only) =
             input.try_parse(|parser| parser.parse_media_condition(/* allow_or */ true))
         {
@@ -247,8 +247,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for MediaQuery<'s> {
 }
 
 // https://www.w3.org/TR/mediaqueries-4/#mq-syntax
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for MediaQueryList<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for MediaQueryList<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let first = input.parse::<MediaQuery>()?;
         let mut span = first.span().clone();
 
@@ -273,8 +273,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for MediaQueryList<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for MediaQueryWithType<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for MediaQueryWithType<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let modifier = if let Token::Ident(ident) = &peek!(input).token {
             let name = ident.name();
             if name.eq_ignore_ascii_case("not") || name.eq_ignore_ascii_case("only") {
@@ -322,7 +322,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for MediaQueryWithType<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
+impl<'s> Parser<'s> {
     fn parse_media_condition(&mut self, allow_or: bool) -> PResult<MediaCondition<'s>> {
         if let Token::Ident(ident) = &peek!(self).token
             && ident.name().eq_ignore_ascii_case("not")

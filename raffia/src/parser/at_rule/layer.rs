@@ -11,8 +11,8 @@ use crate::{
 };
 
 // https://drafts.csswg.org/css-cascade-5/#layering
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for LayerNames<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for LayerNames<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let first = input.parse::<LayerName>()?;
         let mut span = first.span.clone();
 
@@ -35,8 +35,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for LayerNames<'s> {
 }
 
 // https://drafts.csswg.org/css-cascade-5/#layer-names
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for LayerName<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for LayerName<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let first = input.parse::<InterpolableIdent>()?;
         let start = first.span().start;
         let mut end = first.span().end;

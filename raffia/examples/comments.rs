@@ -1,17 +1,15 @@
-use raffia::{ParserBuilder, ast::Stylesheet};
+use raffia::{Parser, Syntax, ast::Stylesheet};
 
 fn main() {
-    let mut comments = vec![];
-    let mut parser = ParserBuilder::new(
+    let mut parser = Parser::new(
         "
 a {
     /* comment */
     color: green;
 }
     ",
-    )
-    .comments(&mut comments)
-    .build();
+        Syntax::Css,
+    );
     let _ = parser.parse::<Stylesheet>().unwrap();
-    println!("{:#?}", comments);
+    println!("{:#?}", parser.comments());
 }

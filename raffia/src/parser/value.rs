@@ -14,7 +14,7 @@ use std::borrow::Cow;
 const PRECEDENCE_MULTIPLY: u8 = 2;
 const PRECEDENCE_PLUS: u8 = 1;
 
-impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
+impl<'s> Parser<'s> {
     pub(in crate::parser) fn parse_calc_expr(&mut self) -> PResult<ComponentValue<'s>> {
         self.parse_calc_expr_recursively(0)
     }
@@ -711,8 +711,8 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for BracketBlock<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for BracketBlock<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let start = expect!(input, LBracket).1.start;
         let mut value = Vec::with_capacity(3);
         while !matches!(peek!(input).token, Token::RBracket(..)) {
@@ -726,8 +726,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for BracketBlock<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ComponentValue<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for ComponentValue<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         match input.syntax {
             Syntax::Css => input.parse_component_value_atom(),
             Syntax::Scss | Syntax::Sass => {
@@ -738,9 +738,9 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ComponentValue<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ComponentValues<'s> {
+impl<'s> Parse<'s> for ComponentValues<'s> {
     /// This is for public-use only. For internal code of Raffia, **DO NOT** use.
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let first = input.parse::<ComponentValue>()?;
         let mut span = first.span().clone();
 
@@ -763,8 +763,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ComponentValues<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Delimiter {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for Delimiter {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         use crate::tokenizer::token::*;
         match bump!(input) {
             TokenWithSpan {
@@ -793,14 +793,14 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Delimiter {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Dimension<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for Dimension<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         expect!(input, Dimension).try_into()
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Function<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for Function<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let name = input.parse::<FunctionName>()?;
         match peek!(input) {
             TokenWithSpan {
@@ -833,8 +833,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Function<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for FunctionName<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for FunctionName<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         match peek!(input).token {
             Token::Ident(..) => {
                 let ident = input.parse::<Ident>()?;
@@ -876,8 +876,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for FunctionName<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for HexColor<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for HexColor<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let (token, span) = expect!(input, Hash);
         let raw = token.raw;
         let value = if token.escaped {
@@ -889,14 +889,14 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for HexColor<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Ident<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for Ident<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         Ok(expect!(input, Ident).into())
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for InterpolableIdent<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for InterpolableIdent<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         match input.syntax {
             Syntax::Css => input.parse().map(InterpolableIdent::Literal),
             Syntax::Scss | Syntax::Sass => input.parse_sass_interpolated_ident(),
@@ -915,8 +915,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for InterpolableIdent<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for InterpolableStr<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for InterpolableStr<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         match peek!(input) {
             TokenWithSpan {
                 token: Token::Str(..),
@@ -941,8 +941,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for InterpolableStr<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Number<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for Number<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let (number, span) = expect!(input, Number);
         number
             .raw
@@ -959,8 +959,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Number<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Percentage<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for Percentage<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let (token, span) = expect!(input, Percentage);
         Ok(Percentage {
             value: (
@@ -976,14 +976,14 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Percentage<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Str<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for Str<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         Ok(expect!(input, Str).into())
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Url<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for Url<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let (prefix, prefix_span) = expect!(input, Ident);
         if !prefix.name().eq_ignore_ascii_case("url") {
             return Err(Error {
@@ -1084,8 +1084,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for Url<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for UrlModifier<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for UrlModifier<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let ident = input.parse::<InterpolableIdent>()?;
         if let TokenWithSpan {
             token: Token::LParen(..),
@@ -1100,8 +1100,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for UrlModifier<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for UrlRaw<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for UrlRaw<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         match input.tokenizer.scan_url_raw_or_template()? {
             TokenWithSpan {
                 token: Token::UrlRaw(url),

@@ -9,8 +9,8 @@ use crate::{
     tokenizer::{Token, TokenWithSpan},
 };
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ContainerCondition<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for ContainerCondition<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         if let Token::Ident(ident) = &peek!(input).token
             && ident.name().eq_ignore_ascii_case("not")
         {
@@ -57,8 +57,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ContainerCondition<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ContainerConditionAnd<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for ContainerConditionAnd<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let keyword = input.parse::<Ident>()?;
         if keyword.name.eq_ignore_ascii_case("and") {
             let query_in_parens = input.parse::<QueryInParens>()?;
@@ -80,8 +80,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ContainerConditionAnd<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ContainerConditionNot<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for ContainerConditionNot<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let keyword = input.parse::<Ident>()?;
         if keyword.name.eq_ignore_ascii_case("not") {
             let query_in_parens = input.parse::<QueryInParens>()?;
@@ -103,8 +103,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ContainerConditionNot<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ContainerConditionOr<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for ContainerConditionOr<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let keyword = input.parse::<Ident>()?;
         if keyword.name.eq_ignore_ascii_case("or") {
             let query_in_parens = input.parse::<QueryInParens>()?;
@@ -126,8 +126,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ContainerConditionOr<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for QueryInParens<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for QueryInParens<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         if let Some((_, Span { start, .. })) = eat!(input, LParen) {
             let kind = if let Ok(container_condition) = input.try_parse(ContainerCondition::parse) {
                 QueryInParensKind::ContainerCondition(container_condition)
@@ -190,8 +190,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for QueryInParens<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for StyleCondition<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for StyleCondition<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         if let Token::Ident(ident) = &peek!(input).token
             && ident.name().eq_ignore_ascii_case("not")
         {
@@ -238,8 +238,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for StyleCondition<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for StyleConditionAnd<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for StyleConditionAnd<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let ident = input.parse::<Ident>()?;
         if ident.name.eq_ignore_ascii_case("and") {
             let style_in_parens = input.parse::<StyleInParens>()?;
@@ -261,8 +261,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for StyleConditionAnd<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for StyleConditionNot<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for StyleConditionNot<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let keyword = input.parse::<Ident>()?;
         if keyword.name.eq_ignore_ascii_case("not") {
             let style_in_parens = input.parse::<StyleInParens>()?;
@@ -284,8 +284,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for StyleConditionNot<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for StyleConditionOr<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for StyleConditionOr<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let keyword = input.parse::<Ident>()?;
         if keyword.name.eq_ignore_ascii_case("or") {
             let style_in_parens = input.parse::<StyleInParens>()?;
@@ -307,8 +307,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for StyleConditionOr<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for StyleInParens<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for StyleInParens<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let (_, Span { start, .. }) = expect!(input, LParen);
         let kind = input.parse()?;
         let (_, Span { end, .. }) = expect!(input, RParen);
@@ -319,8 +319,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for StyleInParens<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for StyleInParensKind<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for StyleInParensKind<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         if let Ok(style_condition) = input.try_parse(StyleCondition::parse) {
             Ok(StyleInParensKind::Condition(style_condition))
         } else {
@@ -329,8 +329,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for StyleInParensKind<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for StyleQuery<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for StyleQuery<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         if let Ok(condition) = input.try_parse(StyleCondition::parse) {
             Ok(StyleQuery::Condition(condition))
         } else {
@@ -342,8 +342,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for StyleQuery<'s> {
 }
 
 // https://drafts.csswg.org/css-contain-3/#container-rule
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ContainerPrelude<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for ContainerPrelude<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let name = input.try_parse(|parser| match parser.parse()? {
             InterpolableIdent::Literal(ident)
                 if ident.name.eq_ignore_ascii_case("not")

@@ -29,7 +29,7 @@ type SassParams<'s> = (
     usize,     // end pos
 );
 
-impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
+impl<'s> Parser<'s> {
     pub(super) fn parse_maybe_sass_list(
         &mut self,
         allow_comma: bool,
@@ -810,8 +810,8 @@ impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassAtRoot<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassAtRoot<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let kind = if matches!(peek!(input).token, Token::LParen(..)) {
             SassAtRootKind::Query(input.parse()?)
         } else {
@@ -823,8 +823,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassAtRoot<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassAtRootQuery<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassAtRootQuery<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let start = expect!(input, LParen).1.start;
 
         let modifier = {
@@ -872,8 +872,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassAtRootQuery<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassConditionalClause<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassConditionalClause<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let condition = input.parse::<ComponentValue>()?;
         let block = input.parse::<SimpleBlock>()?;
         let span = Span {
@@ -888,8 +888,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassConditionalClause<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassContent<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassContent<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let (_, Span { start, .. }) = expect!(input, LParen);
         let (args, comma_spans) = input.parse_sass_invocation_args()?;
         let (_, Span { end, .. }) = expect!(input, RParen);
@@ -901,8 +901,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassContent<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassEach<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassEach<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         debug_assert!(matches!(input.syntax, Syntax::Scss | Syntax::Sass));
 
         let first_binding = input.parse::<SassVariable>()?;
@@ -939,8 +939,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassEach<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassExtend<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassExtend<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let selectors = input.parse::<CompoundSelectorList>()?;
         let start = selectors.span.start;
         let mut end = selectors.span.end;
@@ -976,8 +976,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassExtend<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassFor<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassFor<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         debug_assert!(matches!(input.syntax, Syntax::Scss | Syntax::Sass));
 
         let binding = input.parse::<SassVariable>()?;
@@ -1009,8 +1009,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassFor<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassForBoundary {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassForBoundary {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let (keyword, span) = expect!(input, Ident);
         match &*keyword.name() {
             "to" => Ok(SassForBoundary {
@@ -1029,8 +1029,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassForBoundary {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassForward<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassForward<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         debug_assert!(matches!(input.syntax, Syntax::Scss | Syntax::Sass));
 
         let path = input.parse::<InterpolableStr>()?;
@@ -1140,8 +1140,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassForward<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassFunction<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassFunction<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         debug_assert!(matches!(input.syntax, Syntax::Scss | Syntax::Sass));
 
         let name = input.parse::<Ident>()?;
@@ -1161,8 +1161,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassFunction<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassIfAtRule<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassIfAtRule<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         debug_assert!(matches!(input.syntax, Syntax::Scss | Syntax::Sass));
 
         let start = expect!(input, AtKeyword).1.start;
@@ -1221,8 +1221,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassIfAtRule<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassImportPrelude<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassImportPrelude<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let first = input.parse::<Str>()?;
         let mut span = first.span.clone();
 
@@ -1249,8 +1249,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassImportPrelude<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassInclude<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassInclude<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         debug_assert!(matches!(input.syntax, Syntax::Scss | Syntax::Sass));
 
         let name = input.parse::<FunctionName>()?;
@@ -1283,8 +1283,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassInclude<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassIncludeArgs<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassIncludeArgs<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let (_, Span { start, .. }) = expect!(input, LParen);
         let (args, comma_spans) = input.parse_sass_invocation_args()?;
         let (_, Span { end, .. }) = expect!(input, RParen);
@@ -1296,8 +1296,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassIncludeArgs<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassIncludeContentBlockParams<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassIncludeContentBlockParams<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         match bump!(input) {
             TokenWithSpan {
                 token: Token::Ident(ident),
@@ -1322,8 +1322,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassIncludeContentBlockParams<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassInterpolatedStr<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassInterpolatedStr<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let (first, first_span) = expect!(input, StrTemplate);
         let quote = first.raw.chars().next().unwrap();
         debug_assert!(quote == '\'' || quote == '"');
@@ -1360,8 +1360,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassInterpolatedStr<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassInterpolatedUrl<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassInterpolatedUrl<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         debug_assert!(matches!(input.syntax, Syntax::Scss | Syntax::Sass));
 
         let (first, first_span) = match input.tokenizer.scan_url_raw_or_template()? {
@@ -1409,8 +1409,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassInterpolatedUrl<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassList<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassList<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         if let ComponentValue::SassList(list) =
             input.parse_maybe_sass_list(/* allow_comma */ true)?
         {
@@ -1426,8 +1426,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassList<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassMap<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassMap<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let start = expect!(input, LParen).1.start;
 
         let mut items = vec![];
@@ -1463,8 +1463,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassMap<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassMapItem<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassMapItem<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let key = input.parse_maybe_sass_list(/* allow_comma */ false)?;
         let (_, colon_span) = expect!(input, Colon);
         let value = input.parse_maybe_sass_list(/* allow_comma */ false)?;
@@ -1481,8 +1481,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassMapItem<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassMixin<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassMixin<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         debug_assert!(matches!(input.syntax, Syntax::Scss | Syntax::Sass));
 
         let name = input.parse::<Ident>()?;
@@ -1505,8 +1505,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassMixin<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassParameters<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassParameters<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let (_, Span { start, .. }) = expect!(input, LParen);
         let (params, arbitrary_param, comma_spans, end) = input.parse_sass_params()?;
         Ok(SassParameters {
@@ -1518,8 +1518,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassParameters<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassNestingDeclaration<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassNestingDeclaration<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let block = input.parse::<SimpleBlock>()?;
         let span = block.span.clone();
 
@@ -1527,8 +1527,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassNestingDeclaration<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassParenthesizedExpression<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassParenthesizedExpression<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let start = expect!(input, LParen).1.start;
         eat!(input, Indent);
         let expr = Box::new(
@@ -1547,8 +1547,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassParenthesizedExpression<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassPlaceholderSelector<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassPlaceholderSelector<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let (_, percent_span) = expect!(input, Percent);
         let name = input.parse::<InterpolableIdent>()?;
         let name_span = name.span();
@@ -1561,8 +1561,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassPlaceholderSelector<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassUse<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassUse<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let path = input.parse::<InterpolableStr>()?;
         let mut span = path.span().clone();
 
@@ -1590,8 +1590,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassUse<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassUseNamespace<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassUseNamespace<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let as_span = match peek!(input) {
             TokenWithSpan {
                 token: Token::Ident(ident),
@@ -1643,8 +1643,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassUseNamespace<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassVariable<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassVariable<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         debug_assert!(matches!(input.syntax, Syntax::Scss | Syntax::Sass));
 
         let (dollar_var, span) = expect!(input, DollarVar);
@@ -1662,8 +1662,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassVariable<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassVariableDeclaration<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for SassVariableDeclaration<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         debug_assert!(matches!(input.syntax, Syntax::Scss | Syntax::Sass));
 
         let namespace = if let Some((ident_token, span)) = eat!(input, Ident) {
@@ -1715,8 +1715,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for SassVariableDeclaration<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for UnknownSassAtRule<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for UnknownSassAtRule<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         debug_assert!(matches!(input.syntax, Syntax::Scss | Syntax::Sass));
 
         let (_, at_span) = expect!(input, At);

@@ -10,8 +10,8 @@ use crate::{
 };
 
 // https://www.w3.org/TR/css-cascade-5/#at-import
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for ImportPrelude<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for ImportPrelude<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let href = if matches!(peek!(input).token, Token::Str(..) | Token::StrTemplate(..)) {
             input.parse().map(ImportPreludeHref::Str)?
         } else {

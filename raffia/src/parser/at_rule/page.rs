@@ -11,8 +11,8 @@ use crate::{
 };
 
 // https://www.w3.org/TR/css-page-3/#syntax-page-selector
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for PageSelector<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for PageSelector<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let mut name = None;
         let mut pseudo = vec![];
         let start;
@@ -54,8 +54,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for PageSelector<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for PageSelectorList<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for PageSelectorList<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let first = input.parse::<PageSelector>()?;
         let mut span = first.span.clone();
 
@@ -77,8 +77,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for PageSelectorList<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for PseudoPage<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for PseudoPage<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let (_, colon_span) = expect!(input, Colon);
         let name = input.parse::<InterpolableIdent>()?;
 

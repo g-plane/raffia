@@ -12,8 +12,8 @@ use crate::{
 };
 
 // https://drafts.csswg.org/css-animations/#keyframes
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for KeyframeBlock<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for KeyframeBlock<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let first_selector = input.parse::<KeyframeSelector>()?;
         let start = first_selector.span().start;
 
@@ -46,8 +46,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for KeyframeBlock<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for KeyframeSelector<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for KeyframeSelector<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         if matches!(peek!(input).token, Token::Percentage(..)) {
             Ok(KeyframeSelector::Percentage(input.parse()?))
         } else {
@@ -67,8 +67,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for KeyframeSelector<'s> {
 }
 
 // https://drafts.csswg.org/css-animations/#keyframes
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for KeyframesName<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for KeyframesName<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         match &peek!(input).token {
             Token::Ident(..) | Token::HashLBrace(..) | Token::AtLBraceVar(..) => {
                 let ident = input.parse()?;

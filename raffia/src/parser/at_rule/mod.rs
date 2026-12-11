@@ -26,8 +26,8 @@ mod page;
 mod scope;
 mod supports;
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for AtRule<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for AtRule<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let (at_keyword, at_keyword_span) = expect!(input, AtKeyword);
 
         let at_rule_name = at_keyword.ident.name();
@@ -526,7 +526,7 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for AtRule<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parser<'cmt, 's> {
+impl<'s> Parser<'s> {
     pub(super) fn parse_unknown_at_rule(
         &mut self,
     ) -> PResult<(

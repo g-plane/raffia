@@ -9,8 +9,8 @@ use crate::{
 };
 
 // https://www.w3.org/TR/mediaqueries-5/#custom-mq
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for CustomMedia<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for CustomMedia<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         let name = input.parse_dashed_ident()?;
         let value = input.parse::<CustomMediaValue>()?;
         let span = Span {
@@ -21,8 +21,8 @@ impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for CustomMedia<'s> {
     }
 }
 
-impl<'cmt, 's: 'cmt> Parse<'cmt, 's> for CustomMediaValue<'s> {
-    fn parse(input: &mut Parser<'cmt, 's>) -> PResult<Self> {
+impl<'s> Parse<'s> for CustomMediaValue<'s> {
+    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
         if let Token::Ident(ident) = &peek!(input).token {
             let name = ident.name();
             if name.eq_ignore_ascii_case("true") {
