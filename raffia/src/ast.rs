@@ -1,5 +1,7 @@
 //! All kinds of AST nodes are here.
 
+#[cfg(feature = "serialize")]
+use crate::ser::{serialize_box, serialize_opt_vec, serialize_vec};
 use crate::{pos::Span, tokenizer::TokenWithSpan};
 #[cfg(feature = "variant_helpers")]
 use raffia_macro::EnumAsIs;
@@ -52,19 +54,26 @@ pub enum AtRulePrelude<'s> {
     ColorProfile(ColorProfilePrelude<'s>),
     Container(ContainerPrelude<'s>),
     CounterStyle(InterpolableIdent<'s>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     CustomMedia(Box<CustomMedia<'s>>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     CustomSelector(Box<CustomSelectorPrelude<'s>>),
     Document(DocumentPrelude<'s>),
     FontFeatureValues(FontFamilyName<'s>),
     FontPaletteValues(InterpolableIdent<'s>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     Function(Box<FunctionSignature<'s>>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     Import(Box<ImportPrelude<'s>>),
     Keyframes(KeyframesName<'s>),
     Layer(LayerNames<'s>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     LessImport(Box<LessImportPrelude<'s>>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     LessPlugin(Box<LessPlugin<'s>>),
     Media(MediaQueryList<'s>),
     Mixin(Mixin<'s>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     Namespace(Box<NamespacePrelude<'s>>),
     Nest(SelectorList<'s>),
     Page(PageSelectorList<'s>),
@@ -72,19 +81,30 @@ pub enum AtRulePrelude<'s> {
     Property(InterpolableIdent<'s>),
     SassAtRoot(SassAtRoot<'s>),
     SassContent(SassContent<'s>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     SassEach(Box<SassEach<'s>>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     SassExpr(Box<ComponentValue<'s>>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     SassExtend(Box<SassExtend<'s>>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     SassFor(Box<SassFor<'s>>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     SassForward(Box<SassForward<'s>>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     SassFunction(Box<SassFunction<'s>>),
     SassImport(SassImportPrelude<'s>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     SassInclude(Box<SassInclude<'s>>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     SassMixin(Box<SassMixin<'s>>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     SassUse(Box<SassUse<'s>>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     Scope(Box<ScopePrelude<'s>>),
     ScrollTimeline(InterpolableIdent<'s>),
     Supports(SupportsCondition<'s>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     Unknown(Box<UnknownAtRulePrelude<'s>>),
 }
 
@@ -153,6 +173,7 @@ pub enum AttributeSelectorValue<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct BracketBlock<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub value: Vec<ComponentValue<'s>>,
     pub span: Span,
 }
@@ -162,8 +183,10 @@ pub struct BracketBlock<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct Calc<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     pub left: Box<ComponentValue<'s>>,
     pub op: CalcOperator,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     pub right: Box<ComponentValue<'s>>,
     pub span: Span,
 }
@@ -236,6 +259,7 @@ pub enum CombinatorKind {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct ComplexSelector<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub children: Vec<ComplexSelectorChild<'s>>,
     pub span: Span,
 }
@@ -268,12 +292,14 @@ pub enum ComponentValue<'s> {
     InterpolableStr(InterpolableStr<'s>),
     LayerName(LayerName<'s>),
     LessBinaryOperation(LessBinaryOperation<'s>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     LessCondition(Box<LessCondition<'s>>),
     LessDetachedRuleset(LessDetachedRuleset<'s>),
     LessEscapedStr(LessEscapedStr<'s>),
     LessJavaScriptSnippet(LessJavaScriptSnippet<'s>),
     LessList(LessList<'s>),
     LessMixinCall(LessMixinCall<'s>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     LessNamespaceValue(Box<LessNamespaceValue<'s>>),
     LessNegativeValue(LessNegativeValue<'s>),
     LessParenthesizedOperation(LessParenthesizedOperation<'s>),
@@ -306,6 +332,7 @@ pub enum ComponentValue<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct ComponentValues<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub values: Vec<ComponentValue<'s>>,
     pub span: Span,
 }
@@ -315,6 +342,7 @@ pub struct ComponentValues<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct CompoundSelector<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub children: Vec<SimpleSelector<'s>>,
     pub span: Span,
 }
@@ -324,7 +352,9 @@ pub struct CompoundSelector<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct CompoundSelectorList<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub selectors: Vec<CompoundSelector<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub comma_spans: Vec<Span>,
     pub span: Span,
 }
@@ -334,6 +364,7 @@ pub struct CompoundSelectorList<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct ContainerCondition<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub conditions: Vec<ContainerConditionKind<'s>>,
     pub span: Span,
 }
@@ -446,7 +477,9 @@ pub struct CustomSelectorArg<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct CustomSelectorArgs<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub args: Vec<CustomSelectorArg<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub comma_spans: Vec<Span>,
     pub span: Span,
 }
@@ -470,6 +503,7 @@ pub struct Declaration<'s> {
     pub name_prefix: Option<char>,
     pub name_suffix: Option<char>,
     pub colon_span: Span,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub value: Vec<ComponentValue<'s>>,
     pub important: Option<ImportantAnnotation<'s>>,
     pub less_property_merge: Option<LessPropertyMerge>,
@@ -523,7 +557,9 @@ pub enum DimensionKind {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct DocumentPrelude<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub matchers: Vec<DocumentPreludeMatcher<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub comma_spans: Vec<Span>,
     pub span: Span,
 }
@@ -554,6 +590,7 @@ pub enum FontFamilyName<'s> {
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct Function<'s> {
     pub name: FunctionName<'s>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub args: Vec<ComponentValue<'s>>,
     pub span: Span,
 }
@@ -565,6 +602,7 @@ pub struct Function<'s> {
 #[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum FunctionName<'s> {
     Ident(InterpolableIdent<'s>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     SassQualifiedName(Box<SassQualifiedName<'s>>),
     LessListFunction(LessListFunction),
     LessFormatFunction(LessFormatFunction),
@@ -607,7 +645,9 @@ pub struct FunctionReturnType<'s> {
 pub struct FunctionSignature<'s> {
     pub name: Ident<'s>,
     pub open_paren_span: Span,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub params: Vec<FunctionParam<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub param_comma_spans: Vec<Span>,
     pub close_paren_span: Span,
     pub returns: Option<FunctionReturnType<'s>>,
@@ -760,7 +800,9 @@ pub struct ImportantAnnotation<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct KeyframeBlock<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub selectors: Vec<KeyframeSelector<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub comma_spans: Vec<Span>,
     pub block: SimpleBlock<'s>,
     pub span: Span,
@@ -803,7 +845,9 @@ pub enum LanguageRange<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct LanguageRangeList<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub ranges: Vec<LanguageRange<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub comma_spans: Vec<Span>,
     pub span: Span,
 }
@@ -813,6 +857,7 @@ pub struct LanguageRangeList<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct LayerName<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub idents: Vec<InterpolableIdent<'s>>,
     pub span: Span,
 }
@@ -822,7 +867,9 @@ pub struct LayerName<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct LayerNames<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub names: Vec<LayerName<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub comma_spans: Vec<Span>,
     pub span: Span,
 }
@@ -832,8 +879,10 @@ pub struct LayerNames<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct LessBinaryCondition<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     pub left: Box<LessCondition<'s>>,
     pub op: LessBinaryConditionOperator,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     pub right: Box<LessCondition<'s>>,
     pub span: Span,
 }
@@ -867,8 +916,10 @@ pub enum LessBinaryConditionOperatorKind {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct LessBinaryOperation<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     pub left: Box<ComponentValue<'s>>,
     pub op: LessOperationOperator,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     pub right: Box<ComponentValue<'s>>,
     pub span: Span,
 }
@@ -901,8 +952,10 @@ pub struct LessConditionalQualifiedRule<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct LessConditions<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub conditions: Vec<LessCondition<'s>>,
     pub when_span: Span,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub comma_spans: Vec<Span>,
     pub span: Span,
 }
@@ -940,7 +993,9 @@ pub struct LessExtend<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct LessExtendList<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub elements: Vec<LessExtend<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub comma_spans: Vec<Span>,
     pub span: Span,
 }
@@ -969,7 +1024,9 @@ pub struct LessFormatFunction {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct LessImportOptions<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub names: Vec<Ident<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub comma_spans: Vec<Span>,
     pub span: Span,
 }
@@ -990,6 +1047,7 @@ pub struct LessImportPrelude<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct LessInterpolatedIdent<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub elements: Vec<LessInterpolatedIdentElement<'s>>,
     pub span: Span,
 }
@@ -1010,6 +1068,7 @@ pub enum LessInterpolatedIdentElement<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct LessInterpolatedStr<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub elements: Vec<LessInterpolatedStrElement<'s>>,
     pub span: Span,
 }
@@ -1041,7 +1100,9 @@ pub struct LessJavaScriptSnippet<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct LessList<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub elements: Vec<ComponentValue<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_opt_vec"))]
     pub comma_spans: Option<Vec<Span>>,
     pub span: Span,
 }
@@ -1080,6 +1141,7 @@ pub enum LessLookupName<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct LessLookups<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub lookups: Vec<LessLookup<'s>>,
     pub span: Span,
 }
@@ -1100,8 +1162,10 @@ pub enum LessMixinArgument<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct LessMixinArguments<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub args: Vec<LessMixinArgument<'s>>,
     pub is_comma_separated: bool,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub separator_spans: Vec<Span>,
     pub span: Span,
 }
@@ -1122,6 +1186,7 @@ pub struct LessMixinCall<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct LessMixinCallee<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub children: Vec<LessMixinCalleeChild<'s>>,
     pub span: Span,
 }
@@ -1205,8 +1270,10 @@ pub enum LessMixinParameter<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct LessMixinParameters<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub params: Vec<LessMixinParameter<'s>>,
     pub is_comma_separated: bool,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub separator_spans: Vec<Span>,
     pub span: Span,
 }
@@ -1273,6 +1340,7 @@ pub enum LessNamespaceValueCallee<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct LessNegatedCondition<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     pub condition: Box<LessCondition<'s>>,
     pub span: Span,
 }
@@ -1282,6 +1350,7 @@ pub struct LessNegatedCondition<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct LessNegativeValue<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     pub value: Box<ComponentValue<'s>>,
     pub span: Span,
 }
@@ -1310,6 +1379,7 @@ pub enum LessOperationOperatorKind {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct LessParenthesizedCondition<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     pub condition: Box<LessCondition<'s>>,
     pub span: Span,
 }
@@ -1319,6 +1389,7 @@ pub struct LessParenthesizedCondition<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct LessParenthesizedOperation<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     pub operation: Box<ComponentValue<'s>>,
     pub span: Span,
 }
@@ -1448,6 +1519,7 @@ pub struct MediaAnd<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct MediaCondition<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub conditions: Vec<MediaConditionKind<'s>>,
     pub span: Span,
 }
@@ -1576,6 +1648,7 @@ pub struct MediaInParens<'s> {
 #[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum MediaInParensKind<'s> {
     MediaCondition(MediaCondition<'s>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     MediaFeature(Box<MediaFeature<'s>>),
 }
 
@@ -1609,6 +1682,7 @@ pub enum MediaQuery<'s> {
     WithType(MediaQueryWithType<'s>),
     Function(Function<'s>),
     LessVariable(LessVariable<'s>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     LessNamespaceValue(Box<LessNamespaceValue<'s>>),
 }
 
@@ -1617,7 +1691,9 @@ pub enum MediaQuery<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct MediaQueryList<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub queries: Vec<MediaQuery<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub comma_spans: Vec<Span>,
     pub span: Span,
 }
@@ -1639,6 +1715,7 @@ pub struct MediaQueryWithType<'s> {
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 #[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum Mixin<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     FunctionSignature(Box<FunctionSignature<'s>>),
     Ident(Ident<'s>),
 }
@@ -1746,6 +1823,7 @@ pub struct Number<'s> {
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct PageSelector<'s> {
     pub name: Option<InterpolableIdent<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub pseudo: Vec<PseudoPage<'s>>,
     pub span: Span,
 }
@@ -1755,7 +1833,9 @@ pub struct PageSelector<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct PageSelectorList<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub selectors: Vec<PageSelector<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub comma_spans: Vec<Span>,
     pub span: Span,
 }
@@ -1875,8 +1955,10 @@ pub struct QueryInParens<'s> {
 #[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum QueryInParensKind<'s> {
     ContainerCondition(ContainerCondition<'s>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     SizeFeature(Box<MediaFeature<'s>>),
     StyleQuery(StyleQuery<'s>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     ScrollState(Box<MediaFeature<'s>>),
     Anchored(StyleQuery<'s>),
 }
@@ -1907,7 +1989,9 @@ pub struct RelativeSelector<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct RelativeSelectorList<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub selectors: Vec<RelativeSelector<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub comma_spans: Vec<Span>,
     pub span: Span,
 }
@@ -1917,6 +2001,7 @@ pub struct RelativeSelectorList<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct SassArbitraryArgument<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     pub value: Box<ComponentValue<'s>>,
     pub span: Span,
 }
@@ -1956,6 +2041,7 @@ pub enum SassAtRootKind<'s> {
 pub struct SassAtRootQuery<'s> {
     pub modifier: SassAtRootQueryModifier,
     pub colon_span: Span,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     /// space-separated rule names
     pub rules: Vec<SassAtRootQueryRule<'s>>,
     pub span: Span,
@@ -1993,8 +2079,10 @@ pub enum SassAtRootQueryRule<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct SassBinaryExpression<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     pub left: Box<ComponentValue<'s>>,
     pub op: SassBinaryOperator,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     pub right: Box<ComponentValue<'s>>,
     pub span: Span,
 }
@@ -2042,7 +2130,9 @@ pub struct SassConditionalClause<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct SassContent<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub args: Vec<ComponentValue<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub comma_spans: Vec<Span>,
     pub span: Span,
 }
@@ -2052,7 +2142,9 @@ pub struct SassContent<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct SassEach<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub bindings: Vec<SassVariable<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub comma_spans: Vec<Span>,
     pub in_span: Span,
     pub expr: ComponentValue<'s>,
@@ -2146,7 +2238,9 @@ pub struct SassForwardPrefix<'s> {
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct SassForwardVisibility<'s> {
     pub modifier: SassForwardVisibilityModifier,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub members: Vec<SassForwardMember<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub comma_spans: Vec<Span>,
     pub span: Span,
 }
@@ -2184,8 +2278,10 @@ pub struct SassFunction<'s> {
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct SassIfAtRule<'s> {
     pub if_clause: SassConditionalClause<'s>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub else_if_clauses: Vec<SassConditionalClause<'s>>,
     pub else_clause: Option<SimpleBlock<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub else_spans: Vec<Span>,
     pub span: Span,
 }
@@ -2195,7 +2291,9 @@ pub struct SassIfAtRule<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct SassImportPrelude<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub paths: Vec<Str<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub comma_spans: Vec<Span>,
     pub span: Span,
 }
@@ -2216,7 +2314,9 @@ pub struct SassInclude<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct SassIncludeArgs<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub args: Vec<ComponentValue<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub comma_spans: Vec<Span>,
     pub span: Span,
 }
@@ -2236,6 +2336,7 @@ pub struct SassIncludeContentBlockParams<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct SassInterpolatedIdent<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub elements: Vec<SassInterpolatedIdentElement<'s>>,
     pub span: Span,
 }
@@ -2255,6 +2356,7 @@ pub enum SassInterpolatedIdentElement<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct SassInterpolatedStr<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub elements: Vec<SassInterpolatedStrElement<'s>>,
     pub span: Span,
 }
@@ -2274,6 +2376,7 @@ pub enum SassInterpolatedStrElement<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct SassInterpolatedUrl<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub elements: Vec<SassInterpolatedUrlElement<'s>>,
     pub span: Span,
 }
@@ -2295,6 +2398,7 @@ pub enum SassInterpolatedUrlElement<'s> {
 pub struct SassKeywordArgument<'s> {
     pub name: SassVariable<'s>,
     pub colon_span: Span,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     pub value: Box<ComponentValue<'s>>,
     pub span: Span,
 }
@@ -2304,7 +2408,9 @@ pub struct SassKeywordArgument<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct SassList<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub elements: Vec<ComponentValue<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_opt_vec"))]
     pub comma_spans: Option<Vec<Span>>,
     pub span: Span,
 }
@@ -2314,7 +2420,9 @@ pub struct SassList<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct SassMap<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub items: Vec<SassMapItem<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub comma_spans: Vec<Span>,
     pub span: Span,
 }
@@ -2347,7 +2455,9 @@ pub struct SassMixin<'s> {
 pub struct SassModuleConfig<'s> {
     pub with_span: Span,
     pub lparen_span: Span,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub items: Vec<SassModuleConfigItem<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub comma_spans: Vec<Span>,
     pub span: Span,
 }
@@ -2360,6 +2470,7 @@ pub struct SassModuleConfigItem<'s> {
     pub variable: SassVariable<'s>,
     pub colon_span: Span,
     pub value: ComponentValue<'s>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub flags: Vec<SassFlag<'s>>,
     pub span: Span,
 }
@@ -2408,8 +2519,10 @@ pub struct SassParameterDefaultValue<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct SassParameters<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub params: Vec<SassParameter<'s>>,
     pub arbitrary_param: Option<SassArbitraryParameter<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub comma_spans: Vec<Span>,
     pub span: Span,
 }
@@ -2419,6 +2532,7 @@ pub struct SassParameters<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct SassParenthesizedExpression<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     pub expr: Box<ComponentValue<'s>>,
     pub span: Span,
 }
@@ -2448,6 +2562,7 @@ pub struct SassQualifiedName<'s> {
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct SassUnaryExpression<'s> {
     pub op: SassUnaryOperator,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     pub expr: Box<ComponentValue<'s>>,
     pub span: Span,
 }
@@ -2527,6 +2642,7 @@ pub struct SassVariableDeclaration<'s> {
     pub name: SassVariable<'s>,
     pub colon_span: Span,
     pub value: ComponentValue<'s>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub flags: Vec<SassFlag<'s>>,
     pub span: Span,
 }
@@ -2577,7 +2693,9 @@ pub struct ScopeStartWithEnd<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct SelectorList<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub selectors: Vec<ComplexSelector<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub comma_spans: Vec<Span>,
     pub span: Span,
 }
@@ -2587,6 +2705,7 @@ pub struct SelectorList<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct SimpleBlock<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub statements: Vec<Statement<'s>>,
     pub span: Span,
 }
@@ -2626,6 +2745,7 @@ pub enum Statement<'s> {
     QualifiedRule(QualifiedRule<'s>),
     SassIfAtRule(SassIfAtRule<'s>),
     SassVariableDeclaration(SassVariableDeclaration<'s>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     UnknownSassAtRule(Box<UnknownSassAtRule<'s>>),
 }
 
@@ -2644,6 +2764,7 @@ pub struct Str<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct StyleCondition<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub conditions: Vec<StyleConditionKind<'s>>,
     pub span: Span,
 }
@@ -2724,6 +2845,7 @@ pub enum StyleQuery<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct Stylesheet<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub statements: Vec<Statement<'s>>,
     pub span: Span,
 }
@@ -2743,6 +2865,7 @@ pub struct SupportsAnd<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct SupportsCondition<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub conditions: Vec<SupportsConditionKind<'s>>,
     pub span: Span,
 }
@@ -2784,6 +2907,7 @@ pub struct SupportsInParens<'s> {
 #[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum SupportsInParensKind<'s> {
     SupportsCondition(SupportsCondition<'s>),
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_box"))]
     Feature(Box<SupportsDecl<'s>>),
     Selector(SelectorList<'s>),
     Function(Function<'s>),
@@ -2835,7 +2959,9 @@ pub enum SyntaxComponent<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct SyntaxComponents<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub components: Vec<SyntaxComponent<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub combinator_spans: Vec<Span>,
     pub span: Span,
 }
@@ -2893,6 +3019,7 @@ pub struct TagNameSelector<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct TokenSeq<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub tokens: Vec<TokenWithSpan<'s>>,
     pub span: Span,
 }
@@ -2955,6 +3082,7 @@ pub struct UnknownSassAtRule<'s> {
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub struct UnquotedFontFamilyName<'s> {
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub idents: Vec<InterpolableIdent<'s>>,
     pub span: Span,
 }
@@ -2966,6 +3094,7 @@ pub struct UnquotedFontFamilyName<'s> {
 pub struct Url<'s> {
     pub name: Ident<'s>,
     pub value: Option<UrlValue<'s>>,
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
     pub modifiers: Vec<UrlModifier<'s>>,
     pub span: Span,
 }

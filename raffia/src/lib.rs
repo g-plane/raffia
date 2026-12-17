@@ -150,6 +150,8 @@ mod config;
 pub mod error;
 mod parser;
 pub mod pos;
+#[cfg(feature = "serialize")]
+mod ser;
 mod span_ignored_eq;
 mod tokenizer;
 mod util;
