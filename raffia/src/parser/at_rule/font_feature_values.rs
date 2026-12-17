@@ -1,9 +1,13 @@
 use super::Parser;
 use crate::{Parse, Spanned, ast::*, error::PResult, peek, tokenizer::Token};
+use std::alloc::Allocator;
 
 // https://drafts.csswg.org/css-fonts/Overview.bs
-impl<'s> Parse<'s> for FontFamilyName<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for FontFamilyName<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         if matches!(peek!(input).token, Token::Str(..) | Token::StrTemplate(..)) {
             input.parse().map(FontFamilyName::Str)
         } else {

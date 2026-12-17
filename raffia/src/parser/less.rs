@@ -14,7 +14,7 @@ use crate::{
     tokenizer::{Token, TokenWithSpan},
     util,
 };
-use std::{borrow::Cow, mem};
+use std::{alloc::Allocator, borrow::Cow, mem};
 
 const PRECEDENCE_AND: u8 = 2;
 const PRECEDENCE_OR: u8 = 1;
@@ -22,7 +22,10 @@ const PRECEDENCE_OR: u8 = 1;
 const PRECEDENCE_MULTIPLY: u8 = 2;
 const PRECEDENCE_PLUS: u8 = 1;
 
-impl<'s> Parser<'s> {
+impl<'s, A> Parser<'s, A>
+where
+    A: Allocator + Clone,
+{
     pub(super) fn parse_less_condition(
         &mut self,
         needs_parens: bool,
@@ -799,8 +802,11 @@ impl<'s> Parser<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessConditions<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessConditions<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let when_span = match bump!(input) {
             TokenWithSpan {
                 token: Token::Ident(ident),
@@ -837,16 +843,22 @@ impl<'s> Parse<'s> for LessConditions<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessDetachedRuleset<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessDetachedRuleset<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let block = input.parse::<SimpleBlock>()?;
         let span = block.span.clone();
         Ok(LessDetachedRuleset { block, span })
     }
 }
 
-impl<'s> Parse<'s> for LessEscapedStr<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessEscapedStr<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (_, Span { start, .. }) = expect!(input, Tilde);
         let str: Str = input.tokenizer.scan_string_only()?.into();
         let span = Span {
@@ -857,8 +869,11 @@ impl<'s> Parse<'s> for LessEscapedStr<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessExtend<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessExtend<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let mut selector = input.parse::<ComplexSelector>()?;
 
         let span = selector.span.clone();
@@ -898,8 +913,11 @@ impl<'s> Parse<'s> for LessExtend<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessExtendList<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessExtendList<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         debug_assert_eq!(input.syntax, Syntax::Less);
 
         let first = input.parse::<LessExtend>()?;
@@ -924,8 +942,11 @@ impl<'s> Parse<'s> for LessExtendList<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessExtendRule<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessExtendRule<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let nesting_selector = input.parse::<NestingSelector>()?;
         if nesting_selector.suffix.is_some() {
             return Err(Error {
@@ -969,15 +990,21 @@ impl<'s> Parse<'s> for LessExtendRule<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessFormatFunction {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessFormatFunction
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (_, span) = expect!(input, Percent);
         Ok(LessFormatFunction { span })
     }
 }
 
-impl<'s> Parse<'s> for LessImportOptions<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessImportOptions<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (_, Span { start, .. }) = expect!(input, LParen);
 
         let mut names = Vec::with_capacity(1);
@@ -1004,8 +1031,11 @@ impl<'s> Parse<'s> for LessImportOptions<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessImportPrelude<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessImportPrelude<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let options = input.parse::<LessImportOptions>()?;
         let start = options.span.start;
 
@@ -1033,8 +1063,11 @@ impl<'s> Parse<'s> for LessImportPrelude<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessInterpolatedStr<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessInterpolatedStr<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (first, first_span) = expect!(input, StrTemplate);
         let quote = first.raw.chars().next().unwrap();
         debug_assert!(quote == '\'' || quote == '"');
@@ -1081,8 +1114,11 @@ impl<'s> Parse<'s> for LessInterpolatedStr<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessJavaScriptSnippet<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessJavaScriptSnippet<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let tilde = eat!(input, Tilde);
         let (token, span) = expect!(input, BacktickCode);
 
@@ -1098,15 +1134,21 @@ impl<'s> Parse<'s> for LessJavaScriptSnippet<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessListFunction {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessListFunction
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (_, span) = expect!(input, Tilde);
         Ok(LessListFunction { span })
     }
 }
 
-impl<'s> Parse<'s> for LessLookup<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessLookup<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         debug_assert_eq!(input.syntax, Syntax::Less);
 
         let (_, Span { start, .. }) = expect!(input, LBracket);
@@ -1123,8 +1165,11 @@ impl<'s> Parse<'s> for LessLookup<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessLookupName<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessLookupName<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         debug_assert_eq!(input.syntax, Syntax::Less);
 
         match peek!(input).token {
@@ -1136,8 +1181,11 @@ impl<'s> Parse<'s> for LessLookupName<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessLookups<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessLookups<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         debug_assert_eq!(input.syntax, Syntax::Less);
 
         let first = input.parse::<LessLookup>()?;
@@ -1155,8 +1203,11 @@ impl<'s> Parse<'s> for LessLookups<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessMixinCall<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessMixinCall<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         debug_assert_eq!(input.syntax, Syntax::Less);
 
         let callee = input.parse::<LessMixinCallee>()?;
@@ -1335,8 +1386,11 @@ impl<'s> Parse<'s> for LessMixinCall<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessMixinCallee<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessMixinCallee<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let first_name = input.parse::<LessMixinName>()?;
         let mut span = first_name.span().clone();
 
@@ -1377,8 +1431,11 @@ impl<'s> Parse<'s> for LessMixinCallee<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessMixinDefinition<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessMixinDefinition<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         debug_assert_eq!(input.syntax, Syntax::Less);
 
         let name = input.parse::<LessMixinName>()?;
@@ -1595,8 +1652,11 @@ impl<'s> Parse<'s> for LessMixinDefinition<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessMixinName<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessMixinName<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         match bump!(input) {
             TokenWithSpan {
                 token: Token::Dot(..),
@@ -1663,8 +1723,11 @@ impl<'s> Parse<'s> for LessMixinName<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessMixinParameterName<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessMixinParameterName<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         if matches!(peek!(input).token, Token::AtKeyword(..)) {
             input.parse().map(LessMixinParameterName::Variable)
         } else {
@@ -1673,8 +1736,11 @@ impl<'s> Parse<'s> for LessMixinParameterName<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessNamespaceValue<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessNamespaceValue<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let callee = input.parse::<LessNamespaceValueCallee>()?;
         let callee_span = callee.span();
 
@@ -1693,8 +1759,11 @@ impl<'s> Parse<'s> for LessNamespaceValue<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessNamespaceValueCallee<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessNamespaceValueCallee<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         if matches!(peek!(input).token, Token::AtKeyword(..)) {
             input.parse().map(LessNamespaceValueCallee::LessVariable)
         } else {
@@ -1703,8 +1772,11 @@ impl<'s> Parse<'s> for LessNamespaceValueCallee<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessNegativeValue<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessNegativeValue<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (_, minus_span) = expect!(input, Minus);
         let value = match peek!(input) {
             TokenWithSpan {
@@ -1742,15 +1814,21 @@ impl<'s> Parse<'s> for LessNegativeValue<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessPercentKeyword {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessPercentKeyword
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (_, span) = expect!(input, Percent);
         Ok(LessPercentKeyword { span })
     }
 }
 
-impl<'s> Parse<'s> for LessPlugin<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessPlugin<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         debug_assert_eq!(input.syntax, Syntax::Less);
 
         let mut start = None;
@@ -1775,8 +1853,11 @@ impl<'s> Parse<'s> for LessPlugin<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessPluginPath<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessPluginPath<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         if let Token::Str(..) = peek!(input).token {
             input.parse().map(LessPluginPath::Str)
         } else {
@@ -1785,8 +1866,11 @@ impl<'s> Parse<'s> for LessPluginPath<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessPropertyInterpolation<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessPropertyInterpolation<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (dollar_lbrace_var, span) = expect!(input, DollarLBraceVar);
         Ok(LessPropertyInterpolation {
             name: (
@@ -1802,8 +1886,11 @@ impl<'s> Parse<'s> for LessPropertyInterpolation<'s> {
     }
 }
 
-impl<'s> Parse<'s> for Option<LessPropertyMerge> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for Option<LessPropertyMerge>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         debug_assert_eq!(input.syntax, Syntax::Less);
 
         match &peek!(input).token {
@@ -1820,8 +1907,11 @@ impl<'s> Parse<'s> for Option<LessPropertyMerge> {
     }
 }
 
-impl<'s> Parse<'s> for LessPropertyVariable<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessPropertyVariable<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (dollar_var, span) = expect!(input, DollarVar);
         Ok(LessPropertyVariable {
             name: Ident::from((
@@ -1836,8 +1926,11 @@ impl<'s> Parse<'s> for LessPropertyVariable<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessVariable<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessVariable<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (at_keyword, span) = expect!(input, AtKeyword);
         Ok(LessVariable {
             name: (
@@ -1853,8 +1946,11 @@ impl<'s> Parse<'s> for LessVariable<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessVariableCall<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessVariableCall<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let variable = input.parse::<LessVariable>()?;
         expect_without_trivias!(input, LParen);
         let (_, Span { end, .. }) = expect!(input, RParen);
@@ -1867,8 +1963,11 @@ impl<'s> Parse<'s> for LessVariableCall<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessVariableDeclaration<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessVariableDeclaration<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         debug_assert_eq!(input.syntax, Syntax::Less);
 
         let name = input.parse::<LessVariable>()?;
@@ -1897,8 +1996,11 @@ impl<'s> Parse<'s> for LessVariableDeclaration<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessVariableInterpolation<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessVariableInterpolation<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (at_lbrace_var, span) = expect!(input, AtLBraceVar);
         Ok(LessVariableInterpolation {
             name: (
@@ -1914,8 +2016,11 @@ impl<'s> Parse<'s> for LessVariableInterpolation<'s> {
     }
 }
 
-impl<'s> Parse<'s> for LessVariableVariable<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LessVariableVariable<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (_, at_span) = expect!(input, At);
         let variable = input.parse::<LessVariable>()?;
         util::assert_no_trivias(&at_span, &variable.span)?;

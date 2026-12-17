@@ -1,7 +1,11 @@
 use super::Parser;
 use crate::{ast::*, bump, error::PResult, peek, pos::Span, tokenizer::Token, util::PairedToken};
+use std::alloc::Allocator;
 
-impl<'s> Parser<'s> {
+impl<'s, A> Parser<'s, A>
+where
+    A: Allocator + Clone,
+{
     pub(super) fn parse_tokens_in_parens(&mut self) -> PResult<TokenSeq<'s>> {
         let start = self.tokenizer.current_offset();
         let mut tokens = Vec::with_capacity(1);

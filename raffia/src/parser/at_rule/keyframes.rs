@@ -10,10 +10,14 @@ use crate::{
     tokenizer::Token,
     util,
 };
+use std::alloc::Allocator;
 
 // https://drafts.csswg.org/css-animations/#keyframes
-impl<'s> Parse<'s> for KeyframeBlock<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for KeyframeBlock<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let first_selector = input.parse::<KeyframeSelector>()?;
         let start = first_selector.span().start;
 
@@ -46,8 +50,11 @@ impl<'s> Parse<'s> for KeyframeBlock<'s> {
     }
 }
 
-impl<'s> Parse<'s> for KeyframeSelector<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for KeyframeSelector<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         if matches!(peek!(input).token, Token::Percentage(..)) {
             Ok(KeyframeSelector::Percentage(input.parse()?))
         } else {
@@ -67,8 +74,11 @@ impl<'s> Parse<'s> for KeyframeSelector<'s> {
 }
 
 // https://drafts.csswg.org/css-animations/#keyframes
-impl<'s> Parse<'s> for KeyframesName<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for KeyframesName<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         match &peek!(input).token {
             Token::Ident(..) | Token::HashLBrace(..) | Token::AtLBraceVar(..) => {
                 let ident = input.parse()?;

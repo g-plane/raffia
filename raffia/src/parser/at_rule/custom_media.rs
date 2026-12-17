@@ -7,10 +7,14 @@ use crate::{
     pos::{Span, Spanned},
     tokenizer::Token,
 };
+use std::alloc::Allocator;
 
 // https://www.w3.org/TR/mediaqueries-5/#custom-mq
-impl<'s> Parse<'s> for CustomMedia<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for CustomMedia<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let name = input.parse_dashed_ident()?;
         let value = input.parse::<CustomMediaValue>()?;
         let span = Span {
@@ -21,8 +25,11 @@ impl<'s> Parse<'s> for CustomMedia<'s> {
     }
 }
 
-impl<'s> Parse<'s> for CustomMediaValue<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for CustomMediaValue<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         if let Token::Ident(ident) = &peek!(input).token {
             let name = ident.name();
             if name.eq_ignore_ascii_case("true") {

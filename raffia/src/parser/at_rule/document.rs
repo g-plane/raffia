@@ -1,9 +1,13 @@
 use super::Parser;
 use crate::{Parse, Spanned, ast::*, eat, error::PResult};
+use std::alloc::Allocator;
 
 // https://developer.mozilla.org/en-US/docs/Web/CSS/@document
-impl<'s> Parse<'s> for DocumentPrelude<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for DocumentPrelude<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let first = input.parse::<DocumentPreludeMatcher>()?;
         let mut span = first.span().clone();
 
@@ -26,8 +30,11 @@ impl<'s> Parse<'s> for DocumentPrelude<'s> {
     }
 }
 
-impl<'s> Parse<'s> for DocumentPreludeMatcher<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for DocumentPreludeMatcher<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         if let Ok(url) = input.try_parse(Url::parse) {
             Ok(DocumentPreludeMatcher::Url(url))
         } else {

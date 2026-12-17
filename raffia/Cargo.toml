@@ -6,6 +6,7 @@ authors = ["Pig Fang <g-plane@hotmail.com>"]
 description = "One parser for CSS/SCSS/Sass/Less."
 repository = "https://github.com/g-plane/raffia"
 license = "MIT"
+rust-version = "1.100"
 exclude = ["/tests"]
 
 [dependencies]

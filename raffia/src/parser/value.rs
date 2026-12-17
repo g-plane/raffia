@@ -9,12 +9,15 @@ use crate::{
     tokenizer::{Token, TokenWithSpan},
     util,
 };
-use std::borrow::Cow;
+use std::{alloc::Allocator, borrow::Cow};
 
 const PRECEDENCE_MULTIPLY: u8 = 2;
 const PRECEDENCE_PLUS: u8 = 1;
 
-impl<'s> Parser<'s> {
+impl<'s, A> Parser<'s, A>
+where
+    A: Allocator + Clone,
+{
     pub(in crate::parser) fn parse_calc_expr(&mut self) -> PResult<ComponentValue<'s>> {
         self.parse_calc_expr_recursively(0)
     }
@@ -711,8 +714,11 @@ impl<'s> Parser<'s> {
     }
 }
 
-impl<'s> Parse<'s> for BracketBlock<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for BracketBlock<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let start = expect!(input, LBracket).1.start;
         let mut value = Vec::with_capacity(3);
         while !matches!(peek!(input).token, Token::RBracket(..)) {
@@ -726,8 +732,11 @@ impl<'s> Parse<'s> for BracketBlock<'s> {
     }
 }
 
-impl<'s> Parse<'s> for ComponentValue<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for ComponentValue<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         match input.syntax {
             Syntax::Css => input.parse_component_value_atom(),
             Syntax::Scss | Syntax::Sass => {
@@ -738,9 +747,12 @@ impl<'s> Parse<'s> for ComponentValue<'s> {
     }
 }
 
-impl<'s> Parse<'s> for ComponentValues<'s> {
+impl<'s, A> Parse<'s, A> for ComponentValues<'s>
+where
+    A: Allocator + Clone,
+{
     /// This is for public-use only. For internal code of Raffia, **DO NOT** use.
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let first = input.parse::<ComponentValue>()?;
         let mut span = first.span().clone();
 
@@ -763,8 +775,11 @@ impl<'s> Parse<'s> for ComponentValues<'s> {
     }
 }
 
-impl<'s> Parse<'s> for Delimiter {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for Delimiter
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         use crate::tokenizer::token::*;
         match bump!(input) {
             TokenWithSpan {
@@ -793,14 +808,20 @@ impl<'s> Parse<'s> for Delimiter {
     }
 }
 
-impl<'s> Parse<'s> for Dimension<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for Dimension<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         expect!(input, Dimension).try_into()
     }
 }
 
-impl<'s> Parse<'s> for Function<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for Function<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let name = input.parse::<FunctionName>()?;
         match peek!(input) {
             TokenWithSpan {
@@ -833,8 +854,11 @@ impl<'s> Parse<'s> for Function<'s> {
     }
 }
 
-impl<'s> Parse<'s> for FunctionName<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for FunctionName<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         match peek!(input).token {
             Token::Ident(..) => {
                 let ident = input.parse::<Ident>()?;
@@ -876,8 +900,11 @@ impl<'s> Parse<'s> for FunctionName<'s> {
     }
 }
 
-impl<'s> Parse<'s> for HexColor<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for HexColor<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (token, span) = expect!(input, Hash);
         let raw = token.raw;
         let value = if token.escaped {
@@ -889,14 +916,20 @@ impl<'s> Parse<'s> for HexColor<'s> {
     }
 }
 
-impl<'s> Parse<'s> for Ident<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for Ident<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         Ok(expect!(input, Ident).into())
     }
 }
 
-impl<'s> Parse<'s> for InterpolableIdent<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for InterpolableIdent<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         match input.syntax {
             Syntax::Css => input.parse().map(InterpolableIdent::Literal),
             Syntax::Scss | Syntax::Sass => input.parse_sass_interpolated_ident(),
@@ -915,8 +948,11 @@ impl<'s> Parse<'s> for InterpolableIdent<'s> {
     }
 }
 
-impl<'s> Parse<'s> for InterpolableStr<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for InterpolableStr<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         match peek!(input) {
             TokenWithSpan {
                 token: Token::Str(..),
@@ -941,8 +977,11 @@ impl<'s> Parse<'s> for InterpolableStr<'s> {
     }
 }
 
-impl<'s> Parse<'s> for Number<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for Number<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (number, span) = expect!(input, Number);
         number
             .raw
@@ -959,8 +998,11 @@ impl<'s> Parse<'s> for Number<'s> {
     }
 }
 
-impl<'s> Parse<'s> for Percentage<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for Percentage<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (token, span) = expect!(input, Percentage);
         Ok(Percentage {
             value: (
@@ -976,14 +1018,20 @@ impl<'s> Parse<'s> for Percentage<'s> {
     }
 }
 
-impl<'s> Parse<'s> for Str<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for Str<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         Ok(expect!(input, Str).into())
     }
 }
 
-impl<'s> Parse<'s> for Url<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for Url<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (prefix, prefix_span) = expect!(input, Ident);
         if !prefix.name().eq_ignore_ascii_case("url") {
             return Err(Error {
@@ -1084,8 +1132,11 @@ impl<'s> Parse<'s> for Url<'s> {
     }
 }
 
-impl<'s> Parse<'s> for UrlModifier<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for UrlModifier<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let ident = input.parse::<InterpolableIdent>()?;
         if let TokenWithSpan {
             token: Token::LParen(..),
@@ -1100,8 +1151,11 @@ impl<'s> Parse<'s> for UrlModifier<'s> {
     }
 }
 
-impl<'s> Parse<'s> for UrlRaw<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for UrlRaw<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         match input.tokenizer.scan_url_raw_or_template()? {
             TokenWithSpan {
                 token: Token::UrlRaw(url),

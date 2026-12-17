@@ -3,7 +3,7 @@ use crate::{
     error::{Error, ErrorKind, PResult},
     pos::Span,
 };
-use std::{cmp::Ordering, iter::Peekable, str::CharIndices};
+use std::{alloc::Allocator, cmp::Ordering, iter::Peekable, str::CharIndices};
 pub(crate) use symbol::TokenSymbol;
 use token::*;
 pub use token::{Token, TokenWithSpan};
@@ -14,37 +14,44 @@ mod symbol;
 pub mod token;
 
 #[derive(Clone)]
-pub(crate) struct TokenizerState<'s> {
+pub(crate) struct TokenizerState<'s, A>
+where
+    A: Allocator,
+{
     chars: Peekable<CharIndices<'s>>,
     current_indent: u16,
-    indents: Vec<u16>,
+    indents: Vec<u16, A>,
 }
 
-pub struct Tokenizer<'s> {
+pub struct Tokenizer<'s, A>
+where
+    A: Allocator,
+{
     source: &'s str,
     syntax: Syntax,
-    pub(crate) comments: Vec<Comment<'s>>,
-    pub(crate) state: TokenizerState<'s>,
+    pub(crate) comments: Vec<Comment<'s>, A>,
+    pub(crate) state: TokenizerState<'s, A>,
 }
 
-impl<'s> Tokenizer<'s> {
-    pub fn new(source: &'s str, syntax: Syntax) -> Self {
+impl<'s, A> Tokenizer<'s, A>
+where
+    A: Allocator + Clone,
+{
+    pub fn new(source: &'s str, syntax: Syntax, allocator: A) -> Self {
         let mut chars = source.char_indices().peekable();
+        let mut indents = Vec::new_in(allocator.clone());
         if syntax == Syntax::Sass {
             while chars.next_if(|(_, c)| matches!(c, '\n' | '\r')).is_some() {}
+            indents.push(0);
         }
         Self {
             source,
             syntax,
-            comments: Vec::new(),
+            comments: Vec::new_in(allocator),
             state: TokenizerState {
                 chars,
                 current_indent: 0,
-                indents: if syntax == Syntax::Sass {
-                    vec![0]
-                } else {
-                    vec![]
-                },
+                indents,
             },
         }
     }

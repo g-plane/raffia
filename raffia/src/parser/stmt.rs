@@ -12,9 +12,13 @@ use crate::{
     tokenizer::{Token, TokenWithSpan},
     util::{self, PairedToken},
 };
+use std::alloc::Allocator;
 
-impl<'s> Parse<'s> for Declaration<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for Declaration<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let prefix_token = eat!(input, Asterisk);
 
         let name = input
@@ -147,8 +151,11 @@ impl<'s> Parse<'s> for Declaration<'s> {
     }
 }
 
-impl<'s> Parse<'s> for ImportantAnnotation<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for ImportantAnnotation<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (_, span) = expect!(input, Exclamation);
         let ident: Ident = input.parse::<Ident>()?;
         let span = Span {
@@ -166,8 +173,11 @@ impl<'s> Parse<'s> for ImportantAnnotation<'s> {
     }
 }
 
-impl<'s> Parse<'s> for QualifiedRule<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for QualifiedRule<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let selector_list = input
             .with_state(ParserState {
                 qualified_rule_ctx: Some(QualifiedRuleContext::Selector),
@@ -187,8 +197,11 @@ impl<'s> Parse<'s> for QualifiedRule<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SimpleBlock<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SimpleBlock<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let is_sass = input.syntax == Syntax::Sass;
         let start = if is_sass {
             if let Some((_, span)) = eat!(input, Indent) {
@@ -236,8 +249,11 @@ impl<'s> Parse<'s> for SimpleBlock<'s> {
     }
 }
 
-impl<'s> Parse<'s> for Stylesheet<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for Stylesheet<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let statements = input.parse_statements(/* is_top_level */ true)?;
         expect!(input, Eof);
         Ok(Stylesheet {
@@ -250,7 +266,10 @@ impl<'s> Parse<'s> for Stylesheet<'s> {
     }
 }
 
-impl<'s> Parser<'s> {
+impl<'s, A> Parser<'s, A>
+where
+    A: Allocator + Clone,
+{
     fn parse_declaration_value(&mut self) -> PResult<Vec<ComponentValue<'s>>> {
         let mut values = Vec::with_capacity(3);
         loop {

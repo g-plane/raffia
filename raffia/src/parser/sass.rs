@@ -14,6 +14,7 @@ use crate::{
     tokenizer::{Token, TokenWithSpan},
     util,
 };
+use std::alloc::Allocator;
 
 const PRECEDENCE_MULTIPLY: u8 = 6;
 const PRECEDENCE_PLUS: u8 = 5;
@@ -29,7 +30,10 @@ type SassParams<'s> = (
     usize,     // end pos
 );
 
-impl<'s> Parser<'s> {
+impl<'s, A> Parser<'s, A>
+where
+    A: Allocator + Clone,
+{
     pub(super) fn parse_maybe_sass_list(
         &mut self,
         allow_comma: bool,
@@ -810,8 +814,11 @@ impl<'s> Parser<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassAtRoot<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassAtRoot<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let kind = if matches!(peek!(input).token, Token::LParen(..)) {
             SassAtRootKind::Query(input.parse()?)
         } else {
@@ -823,8 +830,11 @@ impl<'s> Parse<'s> for SassAtRoot<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassAtRootQuery<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassAtRootQuery<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let start = expect!(input, LParen).1.start;
 
         let modifier = {
@@ -872,8 +882,11 @@ impl<'s> Parse<'s> for SassAtRootQuery<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassConditionalClause<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassConditionalClause<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let condition = input.parse::<ComponentValue>()?;
         let block = input.parse::<SimpleBlock>()?;
         let span = Span {
@@ -888,8 +901,11 @@ impl<'s> Parse<'s> for SassConditionalClause<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassContent<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassContent<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (_, Span { start, .. }) = expect!(input, LParen);
         let (args, comma_spans) = input.parse_sass_invocation_args()?;
         let (_, Span { end, .. }) = expect!(input, RParen);
@@ -901,8 +917,11 @@ impl<'s> Parse<'s> for SassContent<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassEach<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassEach<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         debug_assert!(matches!(input.syntax, Syntax::Scss | Syntax::Sass));
 
         let first_binding = input.parse::<SassVariable>()?;
@@ -939,8 +958,11 @@ impl<'s> Parse<'s> for SassEach<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassExtend<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassExtend<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let selectors = input.parse::<CompoundSelectorList>()?;
         let start = selectors.span.start;
         let mut end = selectors.span.end;
@@ -976,8 +998,11 @@ impl<'s> Parse<'s> for SassExtend<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassFor<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassFor<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         debug_assert!(matches!(input.syntax, Syntax::Scss | Syntax::Sass));
 
         let binding = input.parse::<SassVariable>()?;
@@ -1009,8 +1034,11 @@ impl<'s> Parse<'s> for SassFor<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassForBoundary {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassForBoundary
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (keyword, span) = expect!(input, Ident);
         match &*keyword.name() {
             "to" => Ok(SassForBoundary {
@@ -1029,8 +1057,11 @@ impl<'s> Parse<'s> for SassForBoundary {
     }
 }
 
-impl<'s> Parse<'s> for SassForward<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassForward<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         debug_assert!(matches!(input.syntax, Syntax::Scss | Syntax::Sass));
 
         let path = input.parse::<InterpolableStr>()?;
@@ -1140,8 +1171,11 @@ impl<'s> Parse<'s> for SassForward<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassFunction<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassFunction<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         debug_assert!(matches!(input.syntax, Syntax::Scss | Syntax::Sass));
 
         let name = input.parse::<Ident>()?;
@@ -1161,8 +1195,11 @@ impl<'s> Parse<'s> for SassFunction<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassIfAtRule<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassIfAtRule<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         debug_assert!(matches!(input.syntax, Syntax::Scss | Syntax::Sass));
 
         let start = expect!(input, AtKeyword).1.start;
@@ -1221,8 +1258,11 @@ impl<'s> Parse<'s> for SassIfAtRule<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassImportPrelude<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassImportPrelude<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let first = input.parse::<Str>()?;
         let mut span = first.span.clone();
 
@@ -1249,8 +1289,11 @@ impl<'s> Parse<'s> for SassImportPrelude<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassInclude<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassInclude<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         debug_assert!(matches!(input.syntax, Syntax::Scss | Syntax::Sass));
 
         let name = input.parse::<FunctionName>()?;
@@ -1283,8 +1326,11 @@ impl<'s> Parse<'s> for SassInclude<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassIncludeArgs<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassIncludeArgs<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (_, Span { start, .. }) = expect!(input, LParen);
         let (args, comma_spans) = input.parse_sass_invocation_args()?;
         let (_, Span { end, .. }) = expect!(input, RParen);
@@ -1296,8 +1342,11 @@ impl<'s> Parse<'s> for SassIncludeArgs<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassIncludeContentBlockParams<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassIncludeContentBlockParams<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         match bump!(input) {
             TokenWithSpan {
                 token: Token::Ident(ident),
@@ -1322,8 +1371,11 @@ impl<'s> Parse<'s> for SassIncludeContentBlockParams<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassInterpolatedStr<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassInterpolatedStr<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (first, first_span) = expect!(input, StrTemplate);
         let quote = first.raw.chars().next().unwrap();
         debug_assert!(quote == '\'' || quote == '"');
@@ -1360,8 +1412,11 @@ impl<'s> Parse<'s> for SassInterpolatedStr<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassInterpolatedUrl<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassInterpolatedUrl<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         debug_assert!(matches!(input.syntax, Syntax::Scss | Syntax::Sass));
 
         let (first, first_span) = match input.tokenizer.scan_url_raw_or_template()? {
@@ -1409,8 +1464,11 @@ impl<'s> Parse<'s> for SassInterpolatedUrl<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassList<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassList<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         if let ComponentValue::SassList(list) =
             input.parse_maybe_sass_list(/* allow_comma */ true)?
         {
@@ -1426,8 +1484,11 @@ impl<'s> Parse<'s> for SassList<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassMap<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassMap<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let start = expect!(input, LParen).1.start;
 
         let mut items = vec![];
@@ -1463,8 +1524,11 @@ impl<'s> Parse<'s> for SassMap<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassMapItem<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassMapItem<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let key = input.parse_maybe_sass_list(/* allow_comma */ false)?;
         let (_, colon_span) = expect!(input, Colon);
         let value = input.parse_maybe_sass_list(/* allow_comma */ false)?;
@@ -1481,8 +1545,11 @@ impl<'s> Parse<'s> for SassMapItem<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassMixin<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassMixin<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         debug_assert!(matches!(input.syntax, Syntax::Scss | Syntax::Sass));
 
         let name = input.parse::<Ident>()?;
@@ -1505,8 +1572,11 @@ impl<'s> Parse<'s> for SassMixin<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassParameters<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassParameters<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (_, Span { start, .. }) = expect!(input, LParen);
         let (params, arbitrary_param, comma_spans, end) = input.parse_sass_params()?;
         Ok(SassParameters {
@@ -1518,8 +1588,11 @@ impl<'s> Parse<'s> for SassParameters<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassNestingDeclaration<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassNestingDeclaration<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let block = input.parse::<SimpleBlock>()?;
         let span = block.span.clone();
 
@@ -1527,8 +1600,11 @@ impl<'s> Parse<'s> for SassNestingDeclaration<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassParenthesizedExpression<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassParenthesizedExpression<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let start = expect!(input, LParen).1.start;
         eat!(input, Indent);
         let expr = Box::new(
@@ -1547,8 +1623,11 @@ impl<'s> Parse<'s> for SassParenthesizedExpression<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassPlaceholderSelector<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassPlaceholderSelector<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (_, percent_span) = expect!(input, Percent);
         let name = input.parse::<InterpolableIdent>()?;
         let name_span = name.span();
@@ -1561,8 +1640,11 @@ impl<'s> Parse<'s> for SassPlaceholderSelector<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassUse<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassUse<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let path = input.parse::<InterpolableStr>()?;
         let mut span = path.span().clone();
 
@@ -1590,8 +1672,11 @@ impl<'s> Parse<'s> for SassUse<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassUseNamespace<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassUseNamespace<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let as_span = match peek!(input) {
             TokenWithSpan {
                 token: Token::Ident(ident),
@@ -1643,8 +1728,11 @@ impl<'s> Parse<'s> for SassUseNamespace<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassVariable<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassVariable<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         debug_assert!(matches!(input.syntax, Syntax::Scss | Syntax::Sass));
 
         let (dollar_var, span) = expect!(input, DollarVar);
@@ -1662,8 +1750,11 @@ impl<'s> Parse<'s> for SassVariable<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SassVariableDeclaration<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SassVariableDeclaration<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         debug_assert!(matches!(input.syntax, Syntax::Scss | Syntax::Sass));
 
         let namespace = if let Some((ident_token, span)) = eat!(input, Ident) {
@@ -1715,8 +1806,11 @@ impl<'s> Parse<'s> for SassVariableDeclaration<'s> {
     }
 }
 
-impl<'s> Parse<'s> for UnknownSassAtRule<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for UnknownSassAtRule<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         debug_assert!(matches!(input.syntax, Syntax::Scss | Syntax::Sass));
 
         let (_, at_span) = expect!(input, At);

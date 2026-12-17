@@ -4,9 +4,13 @@ use crate::{
     error::{Error, ErrorKind, PResult},
     util,
 };
+use std::alloc::Allocator;
 
 // https://www.w3.org/TR/css-counter-styles-3/#the-counter-style-rule
-impl<'s> Parser<'s> {
+impl<'s, A> Parser<'s, A>
+where
+    A: Allocator + Clone,
+{
     pub(super) fn parse_counter_style_prelude(&mut self) -> PResult<InterpolableIdent<'s>> {
         let ident = self.parse()?;
         if let InterpolableIdent::Literal(ident) = &ident

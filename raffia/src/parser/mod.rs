@@ -9,6 +9,7 @@ use crate::{
     },
 };
 pub use builder::ParserBuilder;
+use std::alloc::{Allocator, Global};
 
 mod at_rule;
 mod builder;
@@ -22,18 +23,24 @@ mod stmt;
 mod token_seq;
 mod value;
 
-pub trait Parse<'s>: Sized {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self>;
+pub trait Parse<'s, A>: Sized
+where
+    A: Allocator,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self>;
 }
 
 /// Create a parser with some source code, then parse it.
-pub struct Parser<'s> {
+pub struct Parser<'s, A = Global>
+where
+    A: Allocator,
+{
     source: &'s str,
     syntax: Syntax,
     options: ParserOptions,
-    tokenizer: Tokenizer<'s>,
+    tokenizer: Tokenizer<'s, A>,
     state: ParserState,
-    recoverable_errors: Vec<Error>,
+    recoverable_errors: Vec<Error, A>,
     cached_token: Option<TokenWithSpan<'s>>,
 }
 
@@ -41,22 +48,18 @@ impl<'s> Parser<'s> {
     /// Create a parser with the given source code and specified syntax.
     /// If you need to control more options, please use [`ParserBuilder`].
     pub fn new(source: &'s str, syntax: Syntax) -> Self {
-        let source = source.strip_prefix('\u{feff}').unwrap_or(source);
-        Parser {
-            source,
-            syntax,
-            options: Default::default(),
-            tokenizer: Tokenizer::new(source, syntax),
-            state: Default::default(),
-            recoverable_errors: vec![],
-            cached_token: None,
-        }
+        ParserBuilder::new(source).syntax(syntax).build()
     }
+}
 
+impl<'s, A> Parser<'s, A>
+where
+    A: Allocator + Clone,
+{
     /// Start to parse.
     pub fn parse<T>(&mut self) -> PResult<T>
     where
-        T: Parse<'s>,
+        T: Parse<'s, A>,
     {
         T::parse(self)
     }

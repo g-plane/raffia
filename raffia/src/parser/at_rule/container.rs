@@ -8,9 +8,13 @@ use crate::{
     pos::{Span, Spanned},
     tokenizer::{Token, TokenWithSpan},
 };
+use std::alloc::Allocator;
 
-impl<'s> Parse<'s> for ContainerCondition<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for ContainerCondition<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         if let Token::Ident(ident) = &peek!(input).token
             && ident.name().eq_ignore_ascii_case("not")
         {
@@ -57,8 +61,11 @@ impl<'s> Parse<'s> for ContainerCondition<'s> {
     }
 }
 
-impl<'s> Parse<'s> for ContainerConditionAnd<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for ContainerConditionAnd<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let keyword = input.parse::<Ident>()?;
         if keyword.name.eq_ignore_ascii_case("and") {
             let query_in_parens = input.parse::<QueryInParens>()?;
@@ -80,8 +87,11 @@ impl<'s> Parse<'s> for ContainerConditionAnd<'s> {
     }
 }
 
-impl<'s> Parse<'s> for ContainerConditionNot<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for ContainerConditionNot<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let keyword = input.parse::<Ident>()?;
         if keyword.name.eq_ignore_ascii_case("not") {
             let query_in_parens = input.parse::<QueryInParens>()?;
@@ -103,8 +113,11 @@ impl<'s> Parse<'s> for ContainerConditionNot<'s> {
     }
 }
 
-impl<'s> Parse<'s> for ContainerConditionOr<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for ContainerConditionOr<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let keyword = input.parse::<Ident>()?;
         if keyword.name.eq_ignore_ascii_case("or") {
             let query_in_parens = input.parse::<QueryInParens>()?;
@@ -126,8 +139,11 @@ impl<'s> Parse<'s> for ContainerConditionOr<'s> {
     }
 }
 
-impl<'s> Parse<'s> for QueryInParens<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for QueryInParens<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         if let Some((_, Span { start, .. })) = eat!(input, LParen) {
             let kind = if let Ok(container_condition) = input.try_parse(ContainerCondition::parse) {
                 QueryInParensKind::ContainerCondition(container_condition)
@@ -190,8 +206,11 @@ impl<'s> Parse<'s> for QueryInParens<'s> {
     }
 }
 
-impl<'s> Parse<'s> for StyleCondition<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for StyleCondition<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         if let Token::Ident(ident) = &peek!(input).token
             && ident.name().eq_ignore_ascii_case("not")
         {
@@ -238,8 +257,11 @@ impl<'s> Parse<'s> for StyleCondition<'s> {
     }
 }
 
-impl<'s> Parse<'s> for StyleConditionAnd<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for StyleConditionAnd<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let ident = input.parse::<Ident>()?;
         if ident.name.eq_ignore_ascii_case("and") {
             let style_in_parens = input.parse::<StyleInParens>()?;
@@ -261,8 +283,11 @@ impl<'s> Parse<'s> for StyleConditionAnd<'s> {
     }
 }
 
-impl<'s> Parse<'s> for StyleConditionNot<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for StyleConditionNot<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let keyword = input.parse::<Ident>()?;
         if keyword.name.eq_ignore_ascii_case("not") {
             let style_in_parens = input.parse::<StyleInParens>()?;
@@ -284,8 +309,11 @@ impl<'s> Parse<'s> for StyleConditionNot<'s> {
     }
 }
 
-impl<'s> Parse<'s> for StyleConditionOr<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for StyleConditionOr<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let keyword = input.parse::<Ident>()?;
         if keyword.name.eq_ignore_ascii_case("or") {
             let style_in_parens = input.parse::<StyleInParens>()?;
@@ -307,8 +335,11 @@ impl<'s> Parse<'s> for StyleConditionOr<'s> {
     }
 }
 
-impl<'s> Parse<'s> for StyleInParens<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for StyleInParens<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (_, Span { start, .. }) = expect!(input, LParen);
         let kind = input.parse()?;
         let (_, Span { end, .. }) = expect!(input, RParen);
@@ -319,8 +350,11 @@ impl<'s> Parse<'s> for StyleInParens<'s> {
     }
 }
 
-impl<'s> Parse<'s> for StyleInParensKind<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for StyleInParensKind<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         if let Ok(style_condition) = input.try_parse(StyleCondition::parse) {
             Ok(StyleInParensKind::Condition(style_condition))
         } else {
@@ -329,8 +363,11 @@ impl<'s> Parse<'s> for StyleInParensKind<'s> {
     }
 }
 
-impl<'s> Parse<'s> for StyleQuery<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for StyleQuery<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         if let Ok(condition) = input.try_parse(StyleCondition::parse) {
             Ok(StyleQuery::Condition(condition))
         } else {
@@ -342,8 +379,11 @@ impl<'s> Parse<'s> for StyleQuery<'s> {
 }
 
 // https://drafts.csswg.org/css-contain-3/#container-rule
-impl<'s> Parse<'s> for ContainerPrelude<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for ContainerPrelude<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let name = input.try_parse(|parser| match parser.parse()? {
             InterpolableIdent::Literal(ident)
                 if ident.name.eq_ignore_ascii_case("not")

@@ -1,5 +1,6 @@
 use super::Parser;
 use crate::{ParserOptions, Syntax, tokenizer::Tokenizer};
+use std::alloc::{Allocator, Global};
 
 /// Parser builder is for building a parser while allowing us
 /// to control advanced behaviors.
@@ -7,20 +8,35 @@ use crate::{ParserOptions, Syntax, tokenizer::Tokenizer};
 /// Unlike [`Parser`], syntax isn't required when creating a parser builder,
 /// and the default syntax will be CSS. If you need to parse with another syntax,
 /// use the [`syntax`](ParserBuilder::syntax) to modify it.
-pub struct ParserBuilder<'s> {
+pub struct ParserBuilder<'s, A = Global>
+where
+    A: Allocator,
+{
     source: &'s str,
     syntax: Syntax,
     options: ParserOptions,
+    allocator: A,
 }
 
 impl<'s> ParserBuilder<'s> {
     /// Create a parser builder from given source code.
     pub fn new(source: &'s str) -> Self {
+        ParserBuilder::new_in(source, Global)
+    }
+}
+
+impl<'s, A> ParserBuilder<'s, A>
+where
+    A: Allocator + Clone,
+{
+    /// Create a parser builder from given source code with specific allocator.
+    pub fn new_in(source: &'s str, allocator: A) -> ParserBuilder<'s, A> {
         let source = source.strip_prefix('\u{feff}').unwrap_or(source);
         ParserBuilder {
             source,
-            options: Default::default(),
             syntax: Syntax::default(),
+            options: Default::default(),
+            allocator,
         }
     }
 
@@ -37,14 +53,14 @@ impl<'s> ParserBuilder<'s> {
     }
 
     /// Build a parser.
-    pub fn build(self) -> Parser<'s> {
+    pub fn build(self) -> Parser<'s, A> {
         Parser {
             source: self.source,
             syntax: self.syntax,
             options: self.options,
-            tokenizer: Tokenizer::new(self.source, self.syntax),
+            tokenizer: Tokenizer::new(self.source, self.syntax, self.allocator.clone()),
             state: Default::default(),
-            recoverable_errors: vec![],
+            recoverable_errors: Vec::new_in(self.allocator),
             cached_token: None,
         }
     }

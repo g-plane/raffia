@@ -1,9 +1,13 @@
 use super::Parser;
 use crate::{Parse, Spanned, ast::*, error::PResult, peek, tokenizer::Token};
+use std::alloc::Allocator;
 
 // https://www.w3.org/TR/css-namespaces-3/#syntax
-impl<'s> Parse<'s> for NamespacePrelude<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for NamespacePrelude<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let prefix = match &peek!(input).token {
             Token::Ident(ident) => {
                 if ident.name().eq_ignore_ascii_case("url") {

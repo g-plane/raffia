@@ -9,10 +9,14 @@ use crate::{
     tokenizer::{Token, TokenWithSpan},
     util,
 };
+use std::alloc::Allocator;
 
 // https://www.w3.org/TR/css-page-3/#syntax-page-selector
-impl<'s> Parse<'s> for PageSelector<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for PageSelector<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let mut name = None;
         let mut pseudo = vec![];
         let start;
@@ -54,8 +58,11 @@ impl<'s> Parse<'s> for PageSelector<'s> {
     }
 }
 
-impl<'s> Parse<'s> for PageSelectorList<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for PageSelectorList<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let first = input.parse::<PageSelector>()?;
         let mut span = first.span.clone();
 
@@ -77,8 +84,11 @@ impl<'s> Parse<'s> for PageSelectorList<'s> {
     }
 }
 
-impl<'s> Parse<'s> for PseudoPage<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for PseudoPage<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (_, colon_span) = expect!(input, Colon);
         let name = input.parse::<InterpolableIdent>()?;
 

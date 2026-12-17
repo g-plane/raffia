@@ -8,6 +8,7 @@ use crate::{
     pos::{Span, Spanned},
     tokenizer::Token,
 };
+use std::alloc::Allocator;
 
 mod color_profile;
 mod container;
@@ -26,8 +27,11 @@ mod page;
 mod scope;
 mod supports;
 
-impl<'s> Parse<'s> for AtRule<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for AtRule<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (at_keyword, at_keyword_span) = expect!(input, AtKeyword);
 
         let at_rule_name = at_keyword.ident.name();
@@ -526,7 +530,10 @@ impl<'s> Parse<'s> for AtRule<'s> {
     }
 }
 
-impl<'s> Parser<'s> {
+impl<'s, A> Parser<'s, A>
+where
+    A: Allocator + Clone,
+{
     pub(super) fn parse_unknown_at_rule(
         &mut self,
     ) -> PResult<(

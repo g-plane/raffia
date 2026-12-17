@@ -1,8 +1,12 @@
 use super::Parser;
 use crate::{Parse, ast::*, error::PResult, expect, peek, pos::Span, tokenizer::Token, util};
+use std::alloc::Allocator;
 
-impl<'s> Parse<'s> for CustomSelector<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for CustomSelector<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let prefix_arg = if matches!(peek!(input).token, Token::DollarVar(..)) {
             Some(input.parse::<CustomSelectorArg>()?)
         } else {
@@ -41,8 +45,11 @@ impl<'s> Parse<'s> for CustomSelector<'s> {
     }
 }
 
-impl<'s> Parse<'s> for CustomSelectorArg<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for CustomSelectorArg<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (dollar_var, dollar_var_span) = expect!(input, DollarVar);
         Ok(CustomSelectorArg {
             name: (
@@ -58,8 +65,11 @@ impl<'s> Parse<'s> for CustomSelectorArg<'s> {
     }
 }
 
-impl<'s> Parse<'s> for CustomSelectorArgs<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for CustomSelectorArgs<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (_, Span { start, .. }) = expect!(input, LParen);
 
         let mut args = vec![];
@@ -81,8 +91,11 @@ impl<'s> Parse<'s> for CustomSelectorArgs<'s> {
 }
 
 // https://drafts.csswg.org/css-extensions/#custom-selectors
-impl<'s> Parse<'s> for CustomSelectorPrelude<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for CustomSelectorPrelude<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let custom_selector = input.parse::<CustomSelector>()?;
         let selector = input.parse::<SelectorList>()?;
         let span = Span {

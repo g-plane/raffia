@@ -9,10 +9,14 @@ use crate::{
     tokenizer::{Token, TokenWithSpan},
     util,
 };
+use std::alloc::Allocator;
 
 // https://drafts.csswg.org/css-cascade-5/#layering
-impl<'s> Parse<'s> for LayerNames<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LayerNames<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let first = input.parse::<LayerName>()?;
         let mut span = first.span.clone();
 
@@ -35,8 +39,11 @@ impl<'s> Parse<'s> for LayerNames<'s> {
 }
 
 // https://drafts.csswg.org/css-cascade-5/#layer-names
-impl<'s> Parse<'s> for LayerName<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for LayerName<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let first = input.parse::<InterpolableIdent>()?;
         let start = first.span().start;
         let mut end = first.span().end;

@@ -7,10 +7,14 @@ use crate::{
     pos::{Span, Spanned},
     tokenizer::{Token, TokenWithSpan},
 };
+use std::alloc::Allocator;
 
 // https://drafts.csswg.org/css-conditional-3/#at-supports
-impl<'s> Parse<'s> for SupportsCondition<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SupportsCondition<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         if let Token::Ident(token) = &peek!(input).token
             && token.name().eq_ignore_ascii_case("not")
         {
@@ -70,8 +74,11 @@ impl<'s> Parse<'s> for SupportsCondition<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SupportsInParens<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SupportsInParens<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         match peek!(input) {
             TokenWithSpan {
                 token: Token::LParen(..),
@@ -127,8 +134,11 @@ impl<'s> Parse<'s> for SupportsInParens<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SupportsDecl<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SupportsDecl<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let start = expect!(input, LParen).1.start;
         let decl = input.parse()?;
         let end = expect!(input, RParen).1.end;

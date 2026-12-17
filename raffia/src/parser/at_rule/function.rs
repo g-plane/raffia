@@ -9,10 +9,14 @@ use crate::{
     tokenizer::{Token, TokenWithSpan},
     util,
 };
+use std::alloc::Allocator;
 
 // https://drafts.csswg.org/css-mixins-1/#apply-rule
-impl<'s> Parse<'s> for Apply<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for Apply<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let ident = input.parse::<Ident>()?;
         if !ident.name.starts_with("--") {
             input.recoverable_errors.push(Error {
@@ -36,8 +40,11 @@ impl<'s> Parse<'s> for Apply<'s> {
     }
 }
 
-impl<'s> Parse<'s> for CssType<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for CssType<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         if let Token::Ident(ident) = &peek!(input).token
             && ident.name().eq_ignore_ascii_case("type")
         {
@@ -51,8 +58,11 @@ impl<'s> Parse<'s> for CssType<'s> {
     }
 }
 
-impl<'s> Parse<'s> for FunctionParam<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for FunctionParam<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let name = input.parse::<Ident>()?;
         if !name.name.starts_with("--") {
             input.recoverable_errors.push(Error {
@@ -102,8 +112,11 @@ impl<'s> Parse<'s> for FunctionParam<'s> {
     }
 }
 
-impl<'s> Parse<'s> for FunctionReturnType<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for FunctionReturnType<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let token_with_span = peek!(input);
         if let Token::Ident(ident) = &token_with_span.token
             && ident.raw.eq_ignore_ascii_case("returns")
@@ -128,8 +141,11 @@ impl<'s> Parse<'s> for FunctionReturnType<'s> {
 }
 
 // https://drafts.csswg.org/css-mixins-1/#function-rule
-impl<'s> Parse<'s> for FunctionSignature<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for FunctionSignature<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let name = input.parse::<Ident>()?;
         if !name.name.starts_with("--") {
             input.recoverable_errors.push(Error {
@@ -165,8 +181,11 @@ impl<'s> Parse<'s> for FunctionSignature<'s> {
 }
 
 // https://drafts.csswg.org/css-mixins-1/#mixin-rule
-impl<'s> Parse<'s> for Mixin<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for Mixin<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let name = input.parse::<Ident>()?;
         if !name.name.starts_with("--") {
             input.recoverable_errors.push(Error {
@@ -197,8 +216,11 @@ impl<'s> Parse<'s> for Mixin<'s> {
 }
 
 // https://drafts.csswg.org/css-values-5/#typedef-syntax
-impl<'s> Parse<'s> for Syntax<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for Syntax<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         match peek!(input) {
             TokenWithSpan {
                 token: Token::Asterisk(..),
@@ -232,8 +254,11 @@ impl<'s> Parse<'s> for Syntax<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SyntaxComponent<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SyntaxComponent<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let component = if let Some(ident) = eat!(input, Ident) {
             SyntaxSingleComponent::Ident(ident.into())
         } else {
@@ -267,8 +292,11 @@ impl<'s> Parse<'s> for SyntaxComponent<'s> {
     }
 }
 
-impl<'s> Parse<'s> for SyntaxType<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for SyntaxType<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (_, Span { start, .. }) = expect!(input, LessThan);
         let name = expect_without_trivias!(input, Ident).into();
         let (_, Span { end, .. }) = expect_without_trivias!(input, GreaterThan);
@@ -279,7 +307,10 @@ impl<'s> Parse<'s> for SyntaxType<'s> {
     }
 }
 
-impl<'s> Parser<'s> {
+impl<'s, A> Parser<'s, A>
+where
+    A: Allocator + Clone,
+{
     fn parse_params(
         &mut self,
         outer_span: &mut Span,

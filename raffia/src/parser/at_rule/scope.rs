@@ -8,9 +8,13 @@ use crate::{
     pos::Span,
     tokenizer::{Token, TokenWithSpan},
 };
+use std::alloc::Allocator;
 
-impl<'s> Parse<'s> for ScopeEnd<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for ScopeEnd<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let to_span = match bump!(input) {
             TokenWithSpan {
                 token: Token::Ident(ident),
@@ -42,8 +46,11 @@ impl<'s> Parse<'s> for ScopeEnd<'s> {
 }
 
 // https://drafts.csswg.org/css-cascade-6/#scope-syntax
-impl<'s> Parse<'s> for ScopePrelude<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for ScopePrelude<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let start = if let Token::LParen(..) = peek!(input).token {
             Some(input.parse::<ScopeStart>()?)
         } else {
@@ -79,8 +86,11 @@ impl<'s> Parse<'s> for ScopePrelude<'s> {
     }
 }
 
-impl<'s> Parse<'s> for ScopeStart<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for ScopeStart<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (_, Span { start, .. }) = expect!(input, LParen);
         let selector = input.parse()?;
         let (_, Span { end, .. }) = expect!(input, RParen);

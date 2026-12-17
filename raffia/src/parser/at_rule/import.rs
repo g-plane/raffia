@@ -8,10 +8,14 @@ use crate::{
     pos::{Span, Spanned},
     tokenizer::{Token, TokenWithSpan},
 };
+use std::alloc::Allocator;
 
 // https://www.w3.org/TR/css-cascade-5/#at-import
-impl<'s> Parse<'s> for ImportPrelude<'s> {
-    fn parse(input: &mut Parser<'s>) -> PResult<Self> {
+impl<'s, A> Parse<'s, A> for ImportPrelude<'s>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let href = if matches!(peek!(input).token, Token::Str(..) | Token::StrTemplate(..)) {
             input.parse().map(ImportPreludeHref::Str)?
         } else {
