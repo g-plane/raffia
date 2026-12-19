@@ -10,7 +10,7 @@ use crate::{
 };
 use std::alloc::Allocator;
 
-impl<'s, A> Parse<'s, A> for ScopeEnd<'s>
+impl<'s, A> Parse<'s, A> for ScopeEnd<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -46,20 +46,20 @@ where
 }
 
 // https://drafts.csswg.org/css-cascade-6/#scope-syntax
-impl<'s, A> Parse<'s, A> for ScopePrelude<'s>
+impl<'s, A> Parse<'s, A> for ScopePrelude<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let start = if let Token::LParen(..) = peek!(input).token {
-            Some(input.parse::<ScopeStart>()?)
+            Some(input.parse::<ScopeStart<A>>()?)
         } else {
             None
         };
         let end = if let Token::Ident(ident) = &peek!(input).token
             && ident.name().eq_ignore_ascii_case("to")
         {
-            Some(input.parse::<ScopeEnd>()?)
+            Some(input.parse::<ScopeEnd<A>>()?)
         } else {
             None
         };
@@ -86,7 +86,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for ScopeStart<'s>
+impl<'s, A> Parse<'s, A> for ScopeStart<'s, A>
 where
     A: Allocator + Clone,
 {

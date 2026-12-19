@@ -12,23 +12,23 @@ use crate::{
 use std::alloc::Allocator;
 
 // https://www.w3.org/TR/css-page-3/#syntax-page-selector
-impl<'s, A> Parse<'s, A> for PageSelector<'s>
+impl<'s, A> Parse<'s, A> for PageSelector<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let mut name = None;
-        let mut pseudo = vec![];
+        let mut pseudo = Vec::new_in(input.allocator.clone());
         let start;
         let mut end;
 
         if let Token::Colon(..) = &peek!(input).token {
-            let first = input.parse::<PseudoPage>()?;
+            let first = input.parse::<PseudoPage<A>>()?;
             start = first.span.start;
             end = first.span.end;
             pseudo.push(first);
         } else {
-            let ident = input.parse::<InterpolableIdent>()?;
+            let ident = input.parse::<InterpolableIdent<A>>()?;
             let ident_span = ident.span();
             start = ident_span.start;
             end = ident_span.end;
@@ -42,7 +42,7 @@ where
             } = peek!(input)
                 && span.start == end
             {
-                let item = input.parse::<PseudoPage>()?;
+                let item = input.parse::<PseudoPage<A>>()?;
                 end = item.span.end;
                 pseudo.push(item);
             } else {
@@ -58,16 +58,17 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for PageSelectorList<'s>
+impl<'s, A> Parse<'s, A> for PageSelectorList<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        let first = input.parse::<PageSelector>()?;
+        let first = input.parse::<PageSelector<A>>()?;
         let mut span = first.span.clone();
 
-        let mut selectors = vec![first];
-        let mut comma_spans = vec![];
+        let mut selectors = Vec::with_capacity_in(1, input.allocator.clone());
+        selectors.push(first);
+        let mut comma_spans = Vec::new_in(input.allocator.clone());
         while let Some((_, comma_span)) = eat!(input, Comma) {
             comma_spans.push(comma_span);
             selectors.push(input.parse()?);
@@ -84,13 +85,13 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for PseudoPage<'s>
+impl<'s, A> Parse<'s, A> for PseudoPage<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (_, colon_span) = expect!(input, Colon);
-        let name = input.parse::<InterpolableIdent>()?;
+        let name = input.parse::<InterpolableIdent<A>>()?;
 
         let name_span = name.span();
         util::assert_no_trivias(&colon_span, name_span)?;

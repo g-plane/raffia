@@ -3,7 +3,7 @@ use crate::{Parse, Spanned, ast::*, error::PResult, peek, tokenizer::Token};
 use std::alloc::Allocator;
 
 // https://drafts.csswg.org/css-fonts/Overview.bs
-impl<'s, A> Parse<'s, A> for FontFamilyName<'s>
+impl<'s, A> Parse<'s, A> for FontFamilyName<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -11,10 +11,11 @@ where
         if matches!(peek!(input).token, Token::Str(..) | Token::StrTemplate(..)) {
             input.parse().map(FontFamilyName::Str)
         } else {
-            let first = input.parse::<InterpolableIdent>()?;
+            let first = input.parse::<InterpolableIdent<A>>()?;
             let mut span = first.span().clone();
 
-            let mut idents = vec![first];
+            let mut idents = Vec::with_capacity_in(1, input.allocator.clone());
+            idents.push(first);
             while matches!(
                 peek!(input).token,
                 Token::Ident(..) | Token::HashLBrace(..) | Token::AtLBraceVar(..)

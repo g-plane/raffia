@@ -3,16 +3,17 @@ use crate::{Parse, Spanned, ast::*, eat, error::PResult};
 use std::alloc::Allocator;
 
 // https://developer.mozilla.org/en-US/docs/Web/CSS/@document
-impl<'s, A> Parse<'s, A> for DocumentPrelude<'s>
+impl<'s, A> Parse<'s, A> for DocumentPrelude<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        let first = input.parse::<DocumentPreludeMatcher>()?;
+        let first = input.parse::<DocumentPreludeMatcher<A>>()?;
         let mut span = first.span().clone();
 
-        let mut matchers = vec![first];
-        let mut comma_spans = vec![];
+        let mut matchers = Vec::with_capacity_in(1, input.allocator.clone());
+        matchers.push(first);
+        let mut comma_spans = Vec::new_in(input.allocator.clone());
         while let Some((_, comma_span)) = eat!(input, Comma) {
             comma_spans.push(comma_span);
             matchers.push(input.parse()?);
@@ -30,7 +31,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for DocumentPreludeMatcher<'s>
+impl<'s, A> Parse<'s, A> for DocumentPreludeMatcher<'s, A>
 where
     A: Allocator + Clone,
 {

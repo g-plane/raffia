@@ -12,7 +12,7 @@ use crate::{
 use std::alloc::Allocator;
 
 // https://drafts.csswg.org/css-mixins-1/#apply-rule
-impl<'s, A> Parse<'s, A> for Apply<'s>
+impl<'s, A> Parse<'s, A> for Apply<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -40,7 +40,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for CssType<'s>
+impl<'s, A> Parse<'s, A> for CssType<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -58,7 +58,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for FunctionParam<'s>
+impl<'s, A> Parse<'s, A> for FunctionParam<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -72,7 +72,7 @@ where
         }
 
         let ty = if matches!(&peek!(input).token, Token::LessThan(..) | Token::Ident(..)) {
-            Some(input.parse::<CssType>()?)
+            Some(input.parse::<CssType<A>>()?)
         } else {
             None
         };
@@ -82,7 +82,7 @@ where
             let value = if matches!(&peek!(input).token, Token::RParen(..) | Token::Comma(..)) {
                 None
             } else {
-                let value = input.parse::<ComponentValue>()?;
+                let value = input.parse::<ComponentValue<A>>()?;
                 span.end = value.span().end;
                 Some(value)
             };
@@ -112,7 +112,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for FunctionReturnType<'s>
+impl<'s, A> Parse<'s, A> for FunctionReturnType<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -125,7 +125,7 @@ where
                 span: Span { start, .. },
                 ..
             } = bump!(input);
-            let ty = input.parse::<CssType>()?;
+            let ty = input.parse::<CssType<A>>()?;
             let span = Span {
                 start,
                 end: ty.span().end,
@@ -141,7 +141,7 @@ where
 }
 
 // https://drafts.csswg.org/css-mixins-1/#function-rule
-impl<'s, A> Parse<'s, A> for FunctionSignature<'s>
+impl<'s, A> Parse<'s, A> for FunctionSignature<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -161,7 +161,7 @@ where
         let returns = if let Token::Ident(ident) = &peek!(input).token
             && ident.raw.eq_ignore_ascii_case("returns")
         {
-            let returns = input.parse::<FunctionReturnType>()?;
+            let returns = input.parse::<FunctionReturnType<A>>()?;
             span.end = returns.span.end;
             Some(returns)
         } else {
@@ -181,7 +181,7 @@ where
 }
 
 // https://drafts.csswg.org/css-mixins-1/#mixin-rule
-impl<'s, A> Parse<'s, A> for Mixin<'s>
+impl<'s, A> Parse<'s, A> for Mixin<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -203,20 +203,23 @@ where
 
         let (params, param_comma_spans, close_paren_span) = input.parse_params(&mut span)?;
 
-        Ok(Mixin::FunctionSignature(Box::new(FunctionSignature {
-            name,
-            open_paren_span,
-            params,
-            param_comma_spans,
-            close_paren_span,
-            returns: None,
-            span,
-        })))
+        Ok(Mixin::FunctionSignature(Box::new_in(
+            FunctionSignature {
+                name,
+                open_paren_span,
+                params,
+                param_comma_spans,
+                close_paren_span,
+                returns: None,
+                span,
+            },
+            input.allocator.clone(),
+        )))
     }
 }
 
 // https://drafts.csswg.org/css-values-5/#typedef-syntax
-impl<'s, A> Parse<'s, A> for Syntax<'s>
+impl<'s, A> Parse<'s, A> for Syntax<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -231,12 +234,12 @@ where
                 ..
             } => input.parse().map(Syntax::String),
             _ => {
-                let mut components = Vec::with_capacity(1);
+                let mut components = Vec::with_capacity_in(1, input.allocator.clone());
                 let first = input.parse::<SyntaxComponent>()?;
                 let mut span = first.span().clone();
                 components.push(first);
 
-                let mut combinator_spans = Vec::new();
+                let mut combinator_spans = Vec::new_in(input.allocator.clone());
                 while let Some((_, combinator_span)) = eat!(input, Bar) {
                     combinator_spans.push(combinator_span);
                     let component = input.parse::<SyntaxComponent>()?;
@@ -314,9 +317,9 @@ where
     fn parse_params(
         &mut self,
         outer_span: &mut Span,
-    ) -> PResult<(Vec<FunctionParam<'s>>, Vec<Span>, Span)> {
-        let mut params = Vec::new();
-        let mut comma_spans = Vec::new();
+    ) -> PResult<(Vec<FunctionParam<'s, A>, A>, Vec<Span, A>, Span)> {
+        let mut params = Vec::new_in(self.allocator.clone());
+        let mut comma_spans = Vec::new_in(self.allocator.clone());
         let close_paren_span = loop {
             if let Some((_, paren_span)) = eat!(self, RParen) {
                 outer_span.end = paren_span.end;

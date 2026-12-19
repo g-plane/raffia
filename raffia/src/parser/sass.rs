@@ -23,11 +23,11 @@ const PRECEDENCE_EQUALITY: u8 = 3;
 const PRECEDENCE_AND: u8 = 2;
 const PRECEDENCE_OR: u8 = 1;
 
-type SassParams<'s> = (
-    Vec<SassParameter<'s>>,
+type SassParams<'s, A> = (
+    Vec<SassParameter<'s, A>, A>,
     Option<SassArbitraryParameter<'s>>,
-    Vec<Span>, // comma spans
-    usize,     // end pos
+    Vec<Span, A>, // comma spans
+    usize,        // end pos
 );
 
 impl<'s, A> Parser<'s, A>
@@ -37,7 +37,7 @@ where
     pub(super) fn parse_maybe_sass_list(
         &mut self,
         allow_comma: bool,
-    ) -> PResult<ComponentValue<'s>> {
+    ) -> PResult<ComponentValue<'s, A>> {
         use util::ListSeparatorKind;
 
         let single_value = if allow_comma {
@@ -48,8 +48,8 @@ where
             self.parse_sass_bin_expr(/* allow_comparison */ true)?
         };
 
-        let mut elements = vec![];
-        let mut comma_spans: Option<Vec<_>> = None;
+        let mut elements = Vec::new_in(self.allocator.clone());
+        let mut comma_spans: Option<Vec<_, A>> = None;
         let mut separator = ListSeparatorKind::Unknown;
         let mut end = single_value.span().end;
         loop {
@@ -82,11 +82,9 @@ where
                         }
                         let TokenWithSpan { span, .. } = bump!(self);
                         end = span.end;
-                        if let Some(spans) = &mut comma_spans {
-                            spans.push(span);
-                        } else {
-                            comma_spans = Some(vec![span]);
-                        }
+                        comma_spans
+                            .get_or_insert_with(|| Vec::with_capacity_in(1, self.allocator.clone()))
+                            .push(span);
                     }
                 }
                 Token::Exclamation(..) => {
@@ -140,7 +138,7 @@ where
     pub(super) fn parse_sass_bin_expr(
         &mut self,
         allow_comparison: bool,
-    ) -> PResult<ComponentValue<'s>> {
+    ) -> PResult<ComponentValue<'s, A>> {
         debug_assert!(matches!(self.syntax, Syntax::Scss | Syntax::Sass));
         self.parse_sass_bin_expr_recursively(0, allow_comparison)
     }
@@ -149,7 +147,7 @@ where
         &mut self,
         precedence: u8,
         allow_comparison: bool,
-    ) -> PResult<ComponentValue<'s>> {
+    ) -> PResult<ComponentValue<'s, A>> {
         let mut left = if precedence >= PRECEDENCE_MULTIPLY {
             self.parse_sass_unary_expression()?
         } else {
@@ -312,9 +310,9 @@ where
                             .map(|value| ComponentValue::Number(Number { value, raw, span }))?
                     };
                     left = ComponentValue::SassBinaryExpression(SassBinaryExpression {
-                        left: Box::new(left),
+                        left: Box::new_in(left, self.allocator.clone()),
                         op,
-                        right: Box::new(right),
+                        right: Box::new_in(right, self.allocator.clone()),
                         span,
                     });
                     continue;
@@ -364,9 +362,9 @@ where
                             .map(ComponentValue::Dimension)?
                     };
                     left = ComponentValue::SassBinaryExpression(SassBinaryExpression {
-                        left: Box::new(left),
+                        left: Box::new_in(left, self.allocator.clone()),
                         op,
-                        right: Box::new(right),
+                        right: Box::new_in(right, self.allocator.clone()),
                         span,
                     });
                     continue;
@@ -388,9 +386,9 @@ where
                 end: right.span().end,
             };
             left = ComponentValue::SassBinaryExpression(SassBinaryExpression {
-                left: Box::new(left),
+                left: Box::new_in(left, self.allocator.clone()),
                 op: operator,
-                right: Box::new(right),
+                right: Box::new_in(right, self.allocator.clone()),
                 span,
             });
         }
@@ -398,8 +396,8 @@ where
         Ok(left)
     }
 
-    fn parse_sass_flags(&mut self) -> PResult<(Vec<SassFlag<'s>>, Option<usize>)> {
-        let mut flags: Vec<SassFlag<'s>> = Vec::with_capacity(1);
+    fn parse_sass_flags(&mut self) -> PResult<(Vec<SassFlag<'s>, A>, Option<usize>)> {
+        let mut flags = Vec::<SassFlag, A>::with_capacity_in(1, self.allocator.clone());
         let mut end = None;
         while let Some((_, exclamation_span)) = eat!(self, Exclamation) {
             let keyword = self.parse::<Ident>()?;
@@ -448,7 +446,7 @@ where
         Ok((flags, end))
     }
 
-    pub(super) fn parse_sass_interpolated_ident(&mut self) -> PResult<InterpolableIdent<'s>> {
+    pub(super) fn parse_sass_interpolated_ident(&mut self) -> PResult<InterpolableIdent<'s, A>> {
         debug_assert!(matches!(self.syntax, Syntax::Scss | Syntax::Sass));
 
         let (first, Span { start, mut end }) = match peek!(self) {
@@ -502,8 +500,8 @@ where
     pub(super) fn parse_sass_interpolated_ident_rest(
         &mut self,
         end: &mut usize,
-    ) -> PResult<Vec<SassInterpolatedIdentElement<'s>>> {
-        let mut elements = vec![];
+    ) -> PResult<Vec<SassInterpolatedIdentElement<'s, A>, A>> {
+        let mut elements = Vec::new_in(self.allocator.clone());
         loop {
             if let Some((token, span)) = self.tokenizer.scan_ident_template()? {
                 *end = span.end;
@@ -525,7 +523,7 @@ where
 
     fn parse_sass_interpolated_ident_expr(
         &mut self,
-    ) -> PResult<(SassInterpolatedIdentElement<'s>, Span)> {
+    ) -> PResult<(SassInterpolatedIdentElement<'s, A>, Span)> {
         debug_assert!(matches!(self.syntax, Syntax::Scss | Syntax::Sass));
 
         let start = expect!(self, HashLBrace).1.start;
@@ -537,11 +535,13 @@ where
         ))
     }
 
-    fn parse_sass_invocation_args(&mut self) -> PResult<(Vec<ComponentValue<'s>>, Vec<Span>)> {
+    fn parse_sass_invocation_args(
+        &mut self,
+    ) -> PResult<(Vec<ComponentValue<'s, A>, A>, Vec<Span, A>)> {
         debug_assert!(matches!(self.syntax, Syntax::Scss | Syntax::Sass));
 
-        let mut values = Vec::with_capacity(4);
-        let mut comma_spans = vec![];
+        let mut values = Vec::with_capacity_in(4, self.allocator.clone());
+        let mut comma_spans = Vec::new_in(self.allocator.clone());
         while !matches!(peek!(self).token, Token::RParen(..) | Token::Eof(..)) {
             if matches!(peek!(self).token, Token::Comma(..)) {
                 let TokenWithSpan { span, .. } = bump!(self);
@@ -559,7 +559,7 @@ where
                     };
                     values.push(ComponentValue::SassArbitraryArgument(
                         SassArbitraryArgument {
-                            value: Box::new(value),
+                            value: Box::new_in(value, self.allocator.clone()),
                             span,
                         },
                     ));
@@ -573,7 +573,7 @@ where
                         values.push(ComponentValue::SassKeywordArgument(SassKeywordArgument {
                             name: sass_var,
                             colon_span,
-                            value: Box::new(value),
+                            value: Box::new_in(value, self.allocator.clone()),
                             span,
                         }));
                     } else {
@@ -594,7 +594,7 @@ where
     fn parse_sass_module_config(
         &mut self,
         allow_overridable: bool,
-    ) -> PResult<Option<SassModuleConfig<'s>>> {
+    ) -> PResult<Option<SassModuleConfig<'s, A>>> {
         if let Token::Ident(ident) = &peek!(self).token
             && ident.name().eq_ignore_ascii_case("with")
         {
@@ -605,8 +605,9 @@ where
             let end;
             let (_, lparen_span) = expect!(self, LParen);
 
-            let mut items = vec![self.parse_sass_module_config_item(allow_overridable)?];
-            let mut comma_spans = vec![];
+            let mut items = Vec::with_capacity_in(1, self.allocator.clone());
+            items.push(self.parse_sass_module_config_item(allow_overridable)?);
+            let mut comma_spans = Vec::new_in(self.allocator.clone());
             if let Some((_, span)) = eat!(self, RParen) {
                 end = span.end;
             } else {
@@ -643,7 +644,7 @@ where
     fn parse_sass_module_config_item(
         &mut self,
         allow_overridable: bool,
-    ) -> PResult<SassModuleConfigItem<'s>> {
+    ) -> PResult<SassModuleConfigItem<'s, A>> {
         let variable = self.parse::<SassVariable>()?;
         let (_, colon_span) = expect!(self, Colon);
         let value = self.parse_maybe_sass_list(/* allow_comma */ false)?;
@@ -652,7 +653,7 @@ where
             self.parse_sass_flags()
                 .map(|(flags, end)| (flags, end.unwrap_or_else(|| value.span().end)))?
         } else {
-            (vec![], value.span().end)
+            (Vec::new_in(self.allocator.clone()), value.span().end)
         };
 
         let span = Span {
@@ -669,10 +670,10 @@ where
     }
 
     /// This method will consume `)` token.
-    fn parse_sass_params(&mut self) -> PResult<SassParams<'s>> {
-        let mut parameters = vec![];
+    fn parse_sass_params(&mut self) -> PResult<SassParams<'s, A>> {
+        let mut parameters = Vec::new_in(self.allocator.clone());
         let mut arbitrary_parameter = None;
-        let mut comma_spans = vec![];
+        let mut comma_spans = Vec::new_in(self.allocator.clone());
         let end;
         loop {
             if let Some((_, span)) = eat!(self, RParen) {
@@ -784,7 +785,7 @@ where
         })
     }
 
-    fn parse_sass_unary_expression(&mut self) -> PResult<ComponentValue<'s>> {
+    fn parse_sass_unary_expression(&mut self) -> PResult<ComponentValue<'s, A>> {
         let op = match &peek!(self).token {
             Token::Plus(..) => SassUnaryOperator {
                 kind: SassUnaryOperatorKind::Plus,
@@ -807,14 +808,14 @@ where
             end: expr.span().end,
         };
         Ok(ComponentValue::SassUnaryExpression(SassUnaryExpression {
-            expr: Box::new(expr),
+            expr: Box::new_in(expr, self.allocator.clone()),
             op,
             span,
         }))
     }
 }
 
-impl<'s, A> Parse<'s, A> for SassAtRoot<'s>
+impl<'s, A> Parse<'s, A> for SassAtRoot<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -830,7 +831,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SassAtRootQuery<'s>
+impl<'s, A> Parse<'s, A> for SassAtRootQuery<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -859,7 +860,7 @@ where
         };
         let colon_span = expect!(input, Colon).1;
 
-        let mut rules = Vec::with_capacity(1);
+        let mut rules = Vec::with_capacity_in(1, input.allocator.clone());
         loop {
             match &peek!(input).token {
                 Token::Ident(..) | Token::HashLBrace(..) => {
@@ -882,13 +883,13 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SassConditionalClause<'s>
+impl<'s, A> Parse<'s, A> for SassConditionalClause<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        let condition = input.parse::<ComponentValue>()?;
-        let block = input.parse::<SimpleBlock>()?;
+        let condition = input.parse::<ComponentValue<A>>()?;
+        let block = input.parse::<SimpleBlock<A>>()?;
         let span = Span {
             start: condition.span().start,
             end: block.span.end,
@@ -901,7 +902,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SassContent<'s>
+impl<'s, A> Parse<'s, A> for SassContent<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -917,7 +918,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SassEach<'s>
+impl<'s, A> Parse<'s, A> for SassEach<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -927,8 +928,9 @@ where
         let first_binding = input.parse::<SassVariable>()?;
         let start = first_binding.span().start;
 
-        let mut bindings = vec![first_binding];
-        let mut comma_spans = vec![];
+        let mut bindings = Vec::with_capacity_in(1, input.allocator.clone());
+        bindings.push(first_binding);
+        let mut comma_spans = Vec::new_in(input.allocator.clone());
         while let Some((_, comma_span)) = eat!(input, Comma) {
             comma_spans.push(comma_span);
             bindings.push(input.parse()?);
@@ -958,12 +960,12 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SassExtend<'s>
+impl<'s, A> Parse<'s, A> for SassExtend<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        let selectors = input.parse::<CompoundSelectorList>()?;
+        let selectors = input.parse::<CompoundSelectorList<A>>()?;
         let start = selectors.span.start;
         let mut end = selectors.span.end;
 
@@ -998,7 +1000,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SassFor<'s>
+impl<'s, A> Parse<'s, A> for SassFor<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1017,7 +1019,7 @@ where
 
         let start = input.parse()?;
         let boundary = input.parse()?;
-        let end = input.parse::<ComponentValue>()?;
+        let end = input.parse::<ComponentValue<A>>()?;
 
         let span = Span {
             start: binding.span.start,
@@ -1057,14 +1059,14 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SassForward<'s>
+impl<'s, A> Parse<'s, A> for SassForward<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         debug_assert!(matches!(input.syntax, Syntax::Scss | Syntax::Sass));
 
-        let path = input.parse::<InterpolableStr>()?;
+        let path = input.parse::<InterpolableStr<A>>()?;
         let mut span = path.span().clone();
 
         let prefix = if let Token::Ident(ident) = &peek!(input).token
@@ -1095,8 +1097,8 @@ where
             let name = keyword.name();
             if name.eq_ignore_ascii_case("hide") {
                 let keyword_span = bump!(input).span;
-                let mut members = vec![];
-                let mut comma_spans = vec![];
+                let mut members = Vec::new_in(input.allocator.clone());
+                let mut comma_spans = Vec::new_in(input.allocator.clone());
                 loop {
                     if matches!(peek!(input).token, Token::Ident(..)) {
                         members.push(input.parse().map(SassForwardMember::Ident)?);
@@ -1123,8 +1125,8 @@ where
                 })
             } else if name.eq_ignore_ascii_case("show") {
                 let keyword_span = bump!(input).span;
-                let mut members = vec![];
-                let mut comma_spans = vec![];
+                let mut members = Vec::new_in(input.allocator.clone());
+                let mut comma_spans = Vec::new_in(input.allocator.clone());
                 loop {
                     if matches!(peek!(input).token, Token::Ident(..)) {
                         members.push(input.parse().map(SassForwardMember::Ident)?);
@@ -1171,7 +1173,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SassFunction<'s>
+impl<'s, A> Parse<'s, A> for SassFunction<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1181,7 +1183,7 @@ where
         let name = input.parse::<Ident>()?;
         let start = name.span.start;
 
-        let parameters = input.parse::<SassParameters>()?;
+        let parameters = input.parse::<SassParameters<A>>()?;
 
         let span = Span {
             start,
@@ -1195,7 +1197,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SassIfAtRule<'s>
+impl<'s, A> Parse<'s, A> for SassIfAtRule<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1204,10 +1206,11 @@ where
 
         let start = expect!(input, AtKeyword).1.start;
 
-        let if_clause = input.parse::<SassConditionalClause>()?;
-        let mut else_if_clauses = Vec::<SassConditionalClause>::new();
-        let mut else_clause: Option<SimpleBlock> = None;
-        let mut else_spans = vec![];
+        let if_clause = input.parse::<SassConditionalClause<A>>()?;
+        let mut else_if_clauses =
+            Vec::<SassConditionalClause<A>, A>::new_in(input.allocator.clone());
+        let mut else_clause: Option<SimpleBlock<A>> = None;
+        let mut else_spans = Vec::new_in(input.allocator.clone());
 
         while let Token::AtKeyword(at_keyword) = &peek!(input).token {
             match &*at_keyword.ident.name() {
@@ -1258,7 +1261,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SassImportPrelude<'s>
+impl<'s, A> Parse<'s, A> for SassImportPrelude<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1266,8 +1269,9 @@ where
         let first = input.parse::<Str>()?;
         let mut span = first.span.clone();
 
-        let mut paths = vec![first];
-        let mut comma_spans = vec![];
+        let mut paths = Vec::with_capacity_in(1, input.allocator.clone());
+        paths.push(first);
+        let mut comma_spans = Vec::new_in(input.allocator.clone());
         while let Some((_, comma_span)) = eat!(input, Comma) {
             comma_spans.push(comma_span);
             paths.push(input.parse()?);
@@ -1289,18 +1293,18 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SassInclude<'s>
+impl<'s, A> Parse<'s, A> for SassInclude<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         debug_assert!(matches!(input.syntax, Syntax::Scss | Syntax::Sass));
 
-        let name = input.parse::<FunctionName>()?;
+        let name = input.parse::<FunctionName<A>>()?;
         let mut span = name.span().clone();
 
         let arguments = if matches!(peek!(input).token, Token::LParen(..)) {
-            let arguments = input.parse::<SassIncludeArgs>()?;
+            let arguments = input.parse::<SassIncludeArgs<A>>()?;
             span.end = arguments.span.end;
             Some(arguments)
         } else {
@@ -1310,7 +1314,7 @@ where
         let content_block_params = if let Token::Ident(ident) = &peek!(input).token
             && ident.name().eq_ignore_ascii_case("using")
         {
-            let content_block_params = input.parse::<SassIncludeContentBlockParams>()?;
+            let content_block_params = input.parse::<SassIncludeContentBlockParams<A>>()?;
             span.end = content_block_params.span.end;
             Some(content_block_params)
         } else {
@@ -1326,7 +1330,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SassIncludeArgs<'s>
+impl<'s, A> Parse<'s, A> for SassIncludeArgs<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1342,7 +1346,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SassIncludeContentBlockParams<'s>
+impl<'s, A> Parse<'s, A> for SassIncludeContentBlockParams<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1352,7 +1356,7 @@ where
                 token: Token::Ident(ident),
                 span: using_span,
             } if ident.name().eq_ignore_ascii_case("using") => {
-                let params = input.parse::<SassParameters>()?;
+                let params = input.parse::<SassParameters<A>>()?;
                 let span = Span {
                     start: using_span.start,
                     end: params.span.end,
@@ -1371,7 +1375,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SassInterpolatedStr<'s>
+impl<'s, A> Parse<'s, A> for SassInterpolatedStr<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1380,9 +1384,10 @@ where
         let quote = first.raw.chars().next().unwrap();
         debug_assert!(quote == '\'' || quote == '"');
         let mut span = first_span.clone();
-        let mut elements = vec![SassInterpolatedStrElement::Static(
+        let mut elements = Vec::with_capacity_in(1, input.allocator.clone());
+        elements.push(SassInterpolatedStrElement::Static(
             (first, first_span).into(),
-        )];
+        ));
 
         let mut is_parsing_static_part = false;
         loop {
@@ -1412,7 +1417,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SassInterpolatedUrl<'s>
+impl<'s, A> Parse<'s, A> for SassInterpolatedUrl<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1432,9 +1437,10 @@ where
             }
         };
         let mut span = first_span.clone();
-        let mut elements = vec![SassInterpolatedUrlElement::Static(
+        let mut elements = Vec::with_capacity_in(1, input.allocator.clone());
+        elements.push(SassInterpolatedUrlElement::Static(
             (first, first_span).into(),
-        )];
+        ));
 
         let mut is_parsing_static_part = false;
         loop {
@@ -1464,7 +1470,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SassList<'s>
+impl<'s, A> Parse<'s, A> for SassList<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1484,15 +1490,15 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SassMap<'s>
+impl<'s, A> Parse<'s, A> for SassMap<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let start = expect!(input, LParen).1.start;
 
-        let mut items = vec![];
-        let mut comma_spans = vec![];
+        let mut items = Vec::new_in(input.allocator.clone());
+        let mut comma_spans = Vec::new_in(input.allocator.clone());
         loop {
             match peek!(input).token {
                 Token::RParen(..) => break,
@@ -1524,7 +1530,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SassMapItem<'s>
+impl<'s, A> Parse<'s, A> for SassMapItem<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1545,7 +1551,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SassMixin<'s>
+impl<'s, A> Parse<'s, A> for SassMixin<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1557,7 +1563,7 @@ where
         let mut end = name.span.end;
 
         let parameters = if matches!(peek!(input).token, Token::LParen(..)) {
-            let parameters = input.parse::<SassParameters>()?;
+            let parameters = input.parse::<SassParameters<A>>()?;
             end = parameters.span.end;
             Some(parameters)
         } else {
@@ -1572,7 +1578,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SassParameters<'s>
+impl<'s, A> Parse<'s, A> for SassParameters<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1588,32 +1594,34 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SassNestingDeclaration<'s>
+impl<'s, A> Parse<'s, A> for SassNestingDeclaration<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        let block = input.parse::<SimpleBlock>()?;
+        let block = input.parse::<SimpleBlock<A>>()?;
         let span = block.span.clone();
 
         Ok(SassNestingDeclaration { block, span })
     }
 }
 
-impl<'s, A> Parse<'s, A> for SassParenthesizedExpression<'s>
+impl<'s, A> Parse<'s, A> for SassParenthesizedExpression<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let start = expect!(input, LParen).1.start;
         eat!(input, Indent);
-        let expr = Box::new(
+        let allocator = input.allocator.clone();
+        let expr = Box::new_in(
             input
                 .with_state(ParserState {
                     sass_ctx: input.state.sass_ctx | SASS_CTX_ALLOW_DIV | SASS_CTX_IN_PARENS,
                     ..input.state.clone()
                 })
                 .parse_maybe_sass_list(/* allow_comma */ true)?,
+            allocator,
         );
         let end = expect!(input, RParen).1.end;
         Ok(SassParenthesizedExpression {
@@ -1623,13 +1631,13 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SassPlaceholderSelector<'s>
+impl<'s, A> Parse<'s, A> for SassPlaceholderSelector<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (_, percent_span) = expect!(input, Percent);
-        let name = input.parse::<InterpolableIdent>()?;
+        let name = input.parse::<InterpolableIdent<A>>()?;
         let name_span = name.span();
         util::assert_no_trivias(&percent_span, name_span)?;
         let span = Span {
@@ -1640,12 +1648,12 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SassUse<'s>
+impl<'s, A> Parse<'s, A> for SassUse<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        let path = input.parse::<InterpolableStr>()?;
+        let path = input.parse::<InterpolableStr<A>>()?;
         let mut span = path.span().clone();
 
         let namespace = if let Token::Ident(ident) = &peek!(input).token
@@ -1750,7 +1758,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SassVariableDeclaration<'s>
+impl<'s, A> Parse<'s, A> for SassVariableDeclaration<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1806,7 +1814,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for UnknownSassAtRule<'s>
+impl<'s, A> Parse<'s, A> for UnknownSassAtRule<'s, A>
 where
     A: Allocator + Clone,
 {

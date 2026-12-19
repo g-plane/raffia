@@ -10,13 +10,13 @@ use crate::{
 use std::alloc::Allocator;
 
 // https://www.w3.org/TR/mediaqueries-5/#custom-mq
-impl<'s, A> Parse<'s, A> for CustomMedia<'s>
+impl<'s, A> Parse<'s, A> for CustomMedia<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let name = input.parse_dashed_ident()?;
-        let value = input.parse::<CustomMediaValue>()?;
+        let value = input.parse::<CustomMediaValue<A>>()?;
         let span = Span {
             start: name.span().start,
             end: value.span().end,
@@ -25,7 +25,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for CustomMediaValue<'s>
+impl<'s, A> Parse<'s, A> for CustomMediaValue<'s, A>
 where
     A: Allocator + Clone,
 {

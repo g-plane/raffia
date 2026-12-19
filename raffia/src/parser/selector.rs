@@ -450,7 +450,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for AttributeSelector<'s>
+impl<'s, A> Parse<'s, A> for AttributeSelector<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -462,10 +462,10 @@ where
                 token: Token::Ident(..) | Token::HashLBrace(..) | Token::AtLBraceVar(..),
                 ..
             } => {
-                let ident = input.parse::<InterpolableIdent>()?;
+                let ident = input.parse::<InterpolableIdent<A>>()?;
                 let ident_span = ident.span();
                 if let Some((_, bar_token_span)) = eat!(input, Bar) {
-                    let name = input.parse::<InterpolableIdent>()?;
+                    let name = input.parse::<InterpolableIdent<A>>()?;
                     let name_span = name.span();
 
                     let start = ident_span.start;
@@ -496,7 +496,7 @@ where
             } => {
                 let asterisk_span = bump!(input).span;
                 let bar_token_span = expect!(input, Bar).1;
-                let name = input.parse::<InterpolableIdent>()?;
+                let name = input.parse::<InterpolableIdent<A>>()?;
 
                 let start = asterisk_span.start;
                 let end = name.span().end;
@@ -519,7 +519,7 @@ where
                 ..
             } => {
                 let bar_token_span = bump!(input).span;
-                let name = input.parse::<InterpolableIdent>()?;
+                let name = input.parse::<InterpolableIdent<A>>()?;
 
                 let start = bar_token_span.start;
                 let end = name.span().end;
@@ -644,7 +644,7 @@ where
         let modifier = if value.is_some()
             && matches!(peek!(input).token, Token::Ident(..) | Token::HashLBrace(..))
         {
-            let ident = input.parse::<InterpolableIdent>()?;
+            let ident = input.parse::<InterpolableIdent<A>>()?;
             let span = ident.span().clone();
             Some(AttributeSelectorModifier { ident, span })
         } else {
@@ -662,7 +662,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for ClassSelector<'s>
+impl<'s, A> Parse<'s, A> for ClassSelector<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -675,7 +675,7 @@ where
             end = ident_span.end;
             InterpolableIdent::Literal((ident, ident_span).into())
         } else {
-            let ident = input.parse::<InterpolableIdent>()?;
+            let ident = input.parse::<InterpolableIdent<A>>()?;
             let ident_span = ident.span();
             util::assert_no_trivias(&dot_span, ident_span)?;
             end = ident_span.end;
@@ -689,12 +689,12 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for ComplexSelector<'s>
+impl<'s, A> Parse<'s, A> for ComplexSelector<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        let mut children = Vec::with_capacity(3);
+        let mut children = Vec::with_capacity_in(3, input.allocator.clone());
 
         let (span, first, mut is_previous_combinator) = if let Token::GreaterThan(..)
         | Token::Plus(..)
@@ -715,7 +715,7 @@ where
                 });
             }
         } else {
-            let compound_selector = input.parse::<CompoundSelector>()?;
+            let compound_selector = input.parse::<CompoundSelector<A>>()?;
             (
                 compound_selector.span.clone(),
                 ComplexSelectorChild::CompoundSelector(compound_selector),
@@ -731,7 +731,7 @@ where
             Token::LBrace(..) | Token::Indent(..) | Token::Linebreak(..)
         ) {
             if is_previous_combinator {
-                let compound_selector = input.parse::<CompoundSelector>()?;
+                let compound_selector = input.parse::<CompoundSelector<A>>()?;
                 end = compound_selector.span.end;
                 children.push(ComplexSelectorChild::CompoundSelector(compound_selector));
             } else if let Some(combinator) = input.parse_combinator(end)? {
@@ -756,17 +756,17 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for CompoundSelector<'s>
+impl<'s, A> Parse<'s, A> for CompoundSelector<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        let first = input.parse::<SimpleSelector>()?;
+        let first = input.parse::<SimpleSelector<A>>()?;
         let first_span = first.span();
         let start = first_span.start;
         let mut end = first_span.end;
 
-        let mut children = Vec::with_capacity(2);
+        let mut children = Vec::with_capacity_in(2, input.allocator.clone());
         children.push(first);
         loop {
             use token::*;
@@ -787,7 +787,7 @@ where
                         | Token::AtLBraceVar(..),
                     span,
                 } if !util::has_ws(input.source, end, span.start) => {
-                    let child = input.parse::<SimpleSelector>()?;
+                    let child = input.parse::<SimpleSelector<A>>()?;
                     end = child.span().end;
                     children.push(child);
                 }
@@ -797,7 +797,7 @@ where
                 } if matches!(input.syntax, Syntax::Scss | Syntax::Sass)
                     && !util::has_ws(input.source, end, span.start) =>
                 {
-                    let child = input.parse::<SimpleSelector>()?;
+                    let child = input.parse::<SimpleSelector<A>>()?;
                     end = child.span().end;
                     children.push(child);
                 }
@@ -812,16 +812,17 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for CompoundSelectorList<'s>
+impl<'s, A> Parse<'s, A> for CompoundSelectorList<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        let first = input.parse::<CompoundSelector>()?;
+        let first = input.parse::<CompoundSelector<A>>()?;
         let mut span = first.span.clone();
 
-        let mut selectors = vec![first];
-        let mut comma_spans = vec![];
+        let mut selectors = Vec::with_capacity_in(1, input.allocator.clone());
+        selectors.push(first);
+        let mut comma_spans = Vec::new_in(input.allocator.clone());
         while let Some((_, comma_span)) = eat!(input, Comma) {
             comma_spans.push(comma_span);
             selectors.push(input.parse()?);
@@ -840,7 +841,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for IdSelector<'s>
+impl<'s, A> Parse<'s, A> for IdSelector<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -906,7 +907,7 @@ where
                 token: Token::NumberSign(..),
                 span,
             } => {
-                let name = input.parse::<InterpolableIdent>()?;
+                let name = input.parse::<InterpolableIdent<A>>()?;
                 let span = Span {
                     start: span.start,
                     end: name.span().end,
@@ -921,7 +922,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for LanguageRange<'s>
+impl<'s, A> Parse<'s, A> for LanguageRange<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -934,16 +935,17 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for LanguageRangeList<'s>
+impl<'s, A> Parse<'s, A> for LanguageRangeList<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        let first = input.parse::<LanguageRange>()?;
+        let first = input.parse::<LanguageRange<A>>()?;
         let mut span = first.span().clone();
 
-        let mut ranges = vec![first];
-        let mut comma_spans = vec![];
+        let mut ranges = Vec::with_capacity_in(1, input.allocator.clone());
+        ranges.push(first);
+        let mut comma_spans = Vec::new_in(input.allocator.clone());
         while let Some((_, comma_span)) = eat!(input, Comma) {
             comma_spans.push(comma_span);
             ranges.push(input.parse()?);
@@ -961,7 +963,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for NestingSelector<'s>
+impl<'s, A> Parse<'s, A> for NestingSelector<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1008,7 +1010,7 @@ where
 }
 
 // https://drafts.csswg.org/selectors-4/#the-nth-child-pseudo
-impl<'s, A> Parse<'s, A> for Nth<'s>
+impl<'s, A> Parse<'s, A> for Nth<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1018,7 +1020,7 @@ where
         let matcher = if let Token::Ident(ident) = &peek!(input).token
             && ident.name().eq_ignore_ascii_case("of")
         {
-            let matcher = input.parse::<NthMatcher>()?;
+            let matcher = input.parse::<NthMatcher<A>>()?;
             span.end = matcher.span.end;
             Some(matcher)
         } else {
@@ -1065,7 +1067,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for NthMatcher<'s>
+impl<'s, A> Parse<'s, A> for NthMatcher<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1081,7 +1083,7 @@ where
         let selector = if matches!(&peek!(input).token, Token::RParen(..)) {
             None
         } else {
-            let selector = input.parse::<SelectorList>()?;
+            let selector = input.parse::<SelectorList<A>>()?;
             span.end = selector.span.end;
             Some(selector)
         };
@@ -1090,13 +1092,13 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for PseudoClassSelector<'s>
+impl<'s, A> Parse<'s, A> for PseudoClassSelector<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (_, colon_span) = expect!(input, Colon);
-        let name = input.parse::<InterpolableIdent>()?;
+        let name = input.parse::<InterpolableIdent<A>>()?;
         let name_span = name.span();
         util::assert_no_ws(input.source, &colon_span, name_span)?;
 
@@ -1233,7 +1235,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for PseudoElementSelector<'s>
+impl<'s, A> Parse<'s, A> for PseudoElementSelector<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1246,7 +1248,7 @@ where
             util::assert_no_ws(input.source, &colon_colon_span, &ident_span)?;
             InterpolableIdent::Literal((ident, ident_span).into())
         } else {
-            let name = input.parse::<InterpolableIdent>()?;
+            let name = input.parse::<InterpolableIdent<A>>()?;
             let name_span = name.span();
             end = name_span.end;
             util::assert_no_ws(input.source, &colon_colon_span, name_span)?;
@@ -1305,7 +1307,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for RelativeSelector<'s>
+impl<'s, A> Parse<'s, A> for RelativeSelector<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1318,7 +1320,7 @@ where
             }) => None,
             combinator => combinator,
         };
-        let complex_selector = input.parse::<ComplexSelector>()?;
+        let complex_selector = input.parse::<ComplexSelector<A>>()?;
         let mut span = complex_selector.span.clone();
         if let Some(combinator) = &combinator {
             span.start = combinator.span.start;
@@ -1331,16 +1333,17 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for RelativeSelectorList<'s>
+impl<'s, A> Parse<'s, A> for RelativeSelectorList<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        let first = input.parse::<RelativeSelector>()?;
+        let first = input.parse::<RelativeSelector<A>>()?;
         let mut span = first.span.clone();
 
-        let mut selectors = vec![first];
-        let mut comma_spans = vec![];
+        let mut selectors = Vec::with_capacity_in(1, input.allocator.clone());
+        selectors.push(first);
+        let mut comma_spans = Vec::new_in(input.allocator.clone());
         while let Some((_, comma_span)) = eat!(input, Comma) {
             comma_spans.push(comma_span);
             selectors.push(input.parse()?);
@@ -1359,17 +1362,17 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SelectorList<'s>
+impl<'s, A> Parse<'s, A> for SelectorList<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        let first = input.parse::<ComplexSelector>()?;
+        let first = input.parse::<ComplexSelector<A>>()?;
         let mut span = first.span.clone();
 
-        let mut selectors = Vec::with_capacity(2);
+        let mut selectors = Vec::with_capacity_in(2, input.allocator.clone());
         selectors.push(first);
-        let mut comma_spans = vec![];
+        let mut comma_spans = Vec::new_in(input.allocator.clone());
 
         let is_css = input.syntax == Syntax::Css;
         while let Some((_, comma_span)) = eat!(input, Comma) {
@@ -1384,7 +1387,7 @@ where
                 break;
             }
 
-            let selector = input.parse::<ComplexSelector>()?;
+            let selector = input.parse::<ComplexSelector<A>>()?;
             span.end = selector.span.end;
             selectors.push(selector);
         }
@@ -1404,7 +1407,7 @@ where
 }
 
 // https://www.w3.org/TR/selectors-4/#ref-for-typedef-simple-selector
-impl<'s, A> Parse<'s, A> for SimpleSelector<'s>
+impl<'s, A> Parse<'s, A> for SimpleSelector<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1457,13 +1460,16 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for TypeSelector<'s>
+impl<'s, A> Parse<'s, A> for TypeSelector<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        enum IdentOrAsterisk<'s> {
-            Ident(InterpolableIdent<'s>),
+        enum IdentOrAsterisk<'s, A>
+        where
+            A: Allocator,
+        {
+            Ident(InterpolableIdent<'s, A>),
             Asterisk(Span),
         }
 
@@ -1524,7 +1530,7 @@ where
                     token: Token::Ident(..) | Token::HashLBrace(..),
                     ..
                 } => {
-                    let name = input.parse::<InterpolableIdent>()?;
+                    let name = input.parse::<InterpolableIdent<A>>()?;
                     let name_span = name.span();
                     util::assert_no_ws(input.source, &prefix.span, name_span)?;
                     let span = Span {

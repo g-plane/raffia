@@ -2,7 +2,7 @@ use super::Parser;
 use crate::{Parse, ast::*, error::PResult, expect, peek, pos::Span, tokenizer::Token, util};
 use std::alloc::Allocator;
 
-impl<'s, A> Parse<'s, A> for CustomSelector<'s>
+impl<'s, A> Parse<'s, A> for CustomSelector<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -21,7 +21,7 @@ where
         util::assert_no_trivias(&colon_span, &name.span)?;
 
         let args = if matches!(peek!(input).token, Token::LParen(..)) {
-            Some(input.parse::<CustomSelectorArgs>()?)
+            Some(input.parse::<CustomSelectorArgs<A>>()?)
         } else {
             None
         };
@@ -65,15 +65,15 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for CustomSelectorArgs<'s>
+impl<'s, A> Parse<'s, A> for CustomSelectorArgs<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (_, Span { start, .. }) = expect!(input, LParen);
 
-        let mut args = vec![];
-        let mut comma_spans = vec![];
+        let mut args = Vec::new_in(input.allocator.clone());
+        let mut comma_spans = Vec::new_in(input.allocator.clone());
         while !matches!(peek!(input).token, Token::RParen(..)) {
             args.push(input.parse()?);
             if !matches!(peek!(input).token, Token::RParen(..)) {
@@ -91,13 +91,13 @@ where
 }
 
 // https://drafts.csswg.org/css-extensions/#custom-selectors
-impl<'s, A> Parse<'s, A> for CustomSelectorPrelude<'s>
+impl<'s, A> Parse<'s, A> for CustomSelectorPrelude<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        let custom_selector = input.parse::<CustomSelector>()?;
-        let selector = input.parse::<SelectorList>()?;
+        let custom_selector = input.parse::<CustomSelector<A>>()?;
+        let selector = input.parse::<SelectorList<A>>()?;
         let span = Span {
             start: custom_selector.span.start,
             end: selector.span.end,

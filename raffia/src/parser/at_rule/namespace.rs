@@ -3,7 +3,7 @@ use crate::{Parse, Spanned, ast::*, error::PResult, peek, tokenizer::Token};
 use std::alloc::Allocator;
 
 // https://www.w3.org/TR/css-namespaces-3/#syntax
-impl<'s, A> Parse<'s, A> for NamespacePrelude<'s>
+impl<'s, A> Parse<'s, A> for NamespacePrelude<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -17,7 +17,7 @@ where
                 }
             }
             Token::HashLBrace(..) | Token::AtLBraceVar(..) => {
-                input.parse::<InterpolableIdent>().map(Some)?
+                input.parse::<InterpolableIdent<A>>().map(Some)?
             }
             _ => None,
         };

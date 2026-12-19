@@ -13,17 +13,17 @@ use crate::{
 use std::alloc::Allocator;
 
 // https://drafts.csswg.org/css-animations/#keyframes
-impl<'s, A> Parse<'s, A> for KeyframeBlock<'s>
+impl<'s, A> Parse<'s, A> for KeyframeBlock<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        let first_selector = input.parse::<KeyframeSelector>()?;
+        let first_selector = input.parse::<KeyframeSelector<A>>()?;
         let start = first_selector.span().start;
 
-        let mut selectors = Vec::with_capacity(2);
+        let mut selectors = Vec::with_capacity_in(2, input.allocator.clone());
         selectors.push(first_selector);
-        let mut comma_spans = vec![];
+        let mut comma_spans = Vec::new_in(input.allocator.clone());
         while let Some((_, comma_span)) = eat!(input, Comma) {
             comma_spans.push(comma_span);
             selectors.push(input.parse()?);
@@ -35,7 +35,7 @@ where
                 in_keyframes_at_rule: false,
                 ..input.state.clone()
             })
-            .parse::<SimpleBlock>()?;
+            .parse::<SimpleBlock<A>>()?;
 
         let span = Span {
             start,
@@ -50,7 +50,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for KeyframeSelector<'s>
+impl<'s, A> Parse<'s, A> for KeyframeSelector<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -74,7 +74,7 @@ where
 }
 
 // https://drafts.csswg.org/css-animations/#keyframes
-impl<'s, A> Parse<'s, A> for KeyframesName<'s>
+impl<'s, A> Parse<'s, A> for KeyframesName<'s, A>
 where
     A: Allocator + Clone,
 {

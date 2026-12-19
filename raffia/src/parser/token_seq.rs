@@ -6,10 +6,10 @@ impl<'s, A> Parser<'s, A>
 where
     A: Allocator + Clone,
 {
-    pub(super) fn parse_tokens_in_parens(&mut self) -> PResult<TokenSeq<'s>> {
+    pub(super) fn parse_tokens_in_parens(&mut self) -> PResult<TokenSeq<'s, A>> {
         let start = self.tokenizer.current_offset();
-        let mut tokens = Vec::with_capacity(1);
-        let mut pairs = Vec::with_capacity(1);
+        let mut tokens = Vec::with_capacity_in(1, self.allocator.clone());
+        let mut pairs = Vec::with_capacity_in(1, self.allocator.clone());
         loop {
             match &peek!(self).token {
                 Token::LParen(..) => {

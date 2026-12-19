@@ -10,14 +10,14 @@ use crate::{
 };
 use std::alloc::Allocator;
 
-impl<'s, A> Parse<'s, A> for MediaAnd<'s>
+impl<'s, A> Parse<'s, A> for MediaAnd<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let keyword = input.parse::<Ident>()?;
         if keyword.name.eq_ignore_ascii_case("and") {
-            let media_in_parens = input.parse::<MediaInParens>()?;
+            let media_in_parens = input.parse::<MediaInParens<A>>()?;
             let span = Span {
                 start: keyword.span.start,
                 end: media_in_parens.span.end,
@@ -36,7 +36,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for MediaConditionAfterMediaType<'s>
+impl<'s, A> Parse<'s, A> for MediaConditionAfterMediaType<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -68,7 +68,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for MediaFeature<'s>
+impl<'s, A> Parse<'s, A> for MediaFeature<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -154,7 +154,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for MediaInParens<'s>
+impl<'s, A> Parse<'s, A> for MediaInParens<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -169,7 +169,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for MediaInParensKind<'s>
+impl<'s, A> Parse<'s, A> for MediaInParensKind<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -179,22 +179,21 @@ where
         {
             Ok(MediaInParensKind::MediaCondition(media_condition))
         } else {
-            input
-                .parse()
-                .map(Box::new)
-                .map(MediaInParensKind::MediaFeature)
+            input.parse().map(|feature| {
+                MediaInParensKind::MediaFeature(Box::new_in(feature, input.allocator.clone()))
+            })
         }
     }
 }
 
-impl<'s, A> Parse<'s, A> for MediaNot<'s>
+impl<'s, A> Parse<'s, A> for MediaNot<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let keyword = input.parse::<Ident>()?;
         if keyword.name.eq_ignore_ascii_case("not") {
-            let media_in_parens = input.parse::<MediaInParens>()?;
+            let media_in_parens = input.parse::<MediaInParens<A>>()?;
             let span = Span {
                 start: keyword.span.start,
                 end: media_in_parens.span.end,
@@ -213,14 +212,14 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for MediaOr<'s>
+impl<'s, A> Parse<'s, A> for MediaOr<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let keyword = input.parse::<Ident>()?;
         if keyword.name.eq_ignore_ascii_case("or") {
-            let media_in_parens = input.parse::<MediaInParens>()?;
+            let media_in_parens = input.parse::<MediaInParens<A>>()?;
             let span = Span {
                 start: keyword.span.start,
                 end: media_in_parens.span.end,
@@ -239,7 +238,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for MediaQuery<'s>
+impl<'s, A> Parse<'s, A> for MediaQuery<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -264,7 +263,10 @@ where
                         })
                 }
                 Token::Dot(..) | Token::Hash(..) => input.parse().map(|less_namespace_value| {
-                    MediaQuery::LessNamespaceValue(Box::new(less_namespace_value))
+                    MediaQuery::LessNamespaceValue(Box::new_in(
+                        less_namespace_value,
+                        input.allocator.clone(),
+                    ))
                 }),
                 _ => input.parse_media_query_with_type_or_function(),
             }
@@ -275,16 +277,17 @@ where
 }
 
 // https://www.w3.org/TR/mediaqueries-4/#mq-syntax
-impl<'s, A> Parse<'s, A> for MediaQueryList<'s>
+impl<'s, A> Parse<'s, A> for MediaQueryList<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        let first = input.parse::<MediaQuery>()?;
+        let first = input.parse::<MediaQuery<A>>()?;
         let mut span = first.span().clone();
 
-        let mut queries = vec![first];
-        let mut comma_spans = vec![];
+        let mut queries = Vec::with_capacity_in(1, input.allocator.clone());
+        queries.push(first);
+        let mut comma_spans = Vec::new_in(input.allocator.clone());
         while let Some((_, comma_span)) = eat!(input, Comma) {
             comma_spans.push(comma_span);
             queries.push(input.parse()?);
@@ -304,7 +307,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for MediaQueryWithType<'s>
+impl<'s, A> Parse<'s, A> for MediaQueryWithType<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -319,7 +322,7 @@ where
         } else {
             None
         };
-        let media_type = input.parse::<InterpolableIdent>()?;
+        let media_type = input.parse::<InterpolableIdent<A>>()?;
         if let InterpolableIdent::Literal(Ident { name, span, .. }) = &media_type
             && (name.eq_ignore_ascii_case("only")
                 || name.eq_ignore_ascii_case("not")
@@ -335,7 +338,7 @@ where
         let condition = if let Token::Ident(ident) = &peek!(input).token
             && ident.name().eq_ignore_ascii_case("and")
         {
-            input.parse::<MediaConditionAfterMediaType>().map(Some)?
+            input.parse::<MediaConditionAfterMediaType<A>>().map(Some)?
         } else {
             None
         };
@@ -360,20 +363,20 @@ impl<'s, A> Parser<'s, A>
 where
     A: Allocator + Clone,
 {
-    fn parse_media_condition(&mut self, allow_or: bool) -> PResult<MediaCondition<'s>> {
+    fn parse_media_condition(&mut self, allow_or: bool) -> PResult<MediaCondition<'s, A>> {
         if let Token::Ident(ident) = &peek!(self).token
             && ident.name().eq_ignore_ascii_case("not")
         {
-            let media_not = self.parse::<MediaNot>()?;
+            let media_not = self.parse::<MediaNot<A>>()?;
             let span = media_not.span.clone();
-            Ok(MediaCondition {
-                conditions: vec![MediaConditionKind::Not(media_not)],
-                span,
-            })
+            let mut conditions = Vec::with_capacity_in(1, self.allocator.clone());
+            conditions.push(MediaConditionKind::Not(media_not));
+            Ok(MediaCondition { conditions, span })
         } else {
-            let first = self.parse::<MediaInParens>()?;
+            let first = self.parse::<MediaInParens<A>>()?;
             let mut span = first.span.clone();
-            let mut conditions = vec![MediaConditionKind::MediaInParens(first)];
+            let mut conditions = Vec::with_capacity_in(1, self.allocator.clone());
+            conditions.push(MediaConditionKind::MediaInParens(first));
             if let Token::Ident(ident) = &peek!(self).token {
                 let name = ident.name();
                 if name.eq_ignore_ascii_case("and") {
@@ -408,8 +411,8 @@ where
 
     fn parse_media_feature_plain(
         &mut self,
-        ident: InterpolableIdent<'s>,
-    ) -> PResult<MediaFeaturePlain<'s>> {
+        ident: InterpolableIdent<'s, A>,
+    ) -> PResult<MediaFeaturePlain<'s, A>> {
         let (_, colon_span) = expect!(self, Colon);
         let value = self.parse_media_feature_value()?;
         let span = Span {
@@ -426,8 +429,8 @@ where
 
     fn parse_media_feature_range_or_range_interval(
         &mut self,
-        left: ComponentValue<'s>,
-    ) -> PResult<MediaFeature<'s>> {
+        left: ComponentValue<'s, A>,
+    ) -> PResult<MediaFeature<'s, A>> {
         let comparison = self.parse()?;
         let name_or_right = self.parse_media_feature_value()?;
         if let ComponentValue::InterpolableIdent(ident) = name_or_right {
@@ -487,7 +490,7 @@ where
         }
     }
 
-    fn parse_media_feature_value(&mut self) -> PResult<ComponentValue<'s>> {
+    fn parse_media_feature_value(&mut self) -> PResult<ComponentValue<'s, A>> {
         let value = match self.syntax {
             Syntax::Css => self.parse_component_value_atom()?,
             Syntax::Scss | Syntax::Sass => {
@@ -505,8 +508,8 @@ where
         }
     }
 
-    fn parse_media_query_with_type_or_function(&mut self) -> PResult<MediaQuery<'s>> {
-        let media_query_with_type = self.parse::<MediaQueryWithType>()?;
+    fn parse_media_query_with_type_or_function(&mut self) -> PResult<MediaQuery<'s, A>> {
+        let media_query_with_type = self.parse::<MediaQueryWithType<A>>()?;
         match (media_query_with_type, peek!(self)) {
             (
                 MediaQueryWithType {

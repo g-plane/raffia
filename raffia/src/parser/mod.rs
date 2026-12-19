@@ -38,6 +38,7 @@ where
     source: &'s str,
     syntax: Syntax,
     options: ParserOptions,
+    allocator: A,
     tokenizer: Tokenizer<'s, A>,
     state: ParserState,
     recoverable_errors: Vec<Error, A>,

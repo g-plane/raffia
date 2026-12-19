@@ -10,7 +10,7 @@ use crate::{
 use std::alloc::Allocator;
 
 // https://drafts.csswg.org/css-conditional-3/#at-supports
-impl<'s, A> Parse<'s, A> for SupportsCondition<'s>
+impl<'s, A> Parse<'s, A> for SupportsCondition<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -19,28 +19,28 @@ where
             && token.name().eq_ignore_ascii_case("not")
         {
             let keyword = input.parse::<Ident>()?;
-            let condition = input.parse::<SupportsInParens>()?;
+            let condition = input.parse::<SupportsInParens<A>>()?;
             let span = Span {
                 start: keyword.span.start,
                 end: condition.span().end,
             };
-            Ok(SupportsCondition {
-                conditions: vec![SupportsConditionKind::Not(SupportsNot {
-                    keyword,
-                    condition,
-                    span: span.clone(),
-                })],
-                span,
-            })
+            let mut conditions = Vec::with_capacity_in(1, input.allocator.clone());
+            conditions.push(SupportsConditionKind::Not(SupportsNot {
+                keyword,
+                condition,
+                span: span.clone(),
+            }));
+            Ok(SupportsCondition { conditions, span })
         } else {
-            let first = input.parse::<SupportsInParens>()?;
+            let first = input.parse::<SupportsInParens<A>>()?;
             let mut span = first.span().clone();
-            let mut conditions = vec![SupportsConditionKind::SupportsInParens(first)];
+            let mut conditions = Vec::with_capacity_in(1, input.allocator.clone());
+            conditions.push(SupportsConditionKind::SupportsInParens(first));
             while let Token::Ident(ident) = &peek!(input).token {
                 let name = ident.name();
                 if name.eq_ignore_ascii_case("and") {
                     let ident = input.parse::<Ident>()?;
-                    let condition = input.parse::<SupportsInParens>()?;
+                    let condition = input.parse::<SupportsInParens<A>>()?;
                     let span = Span {
                         start: ident.span.start,
                         end: condition.span().end,
@@ -52,7 +52,7 @@ where
                     }));
                 } else if name.eq_ignore_ascii_case("or") {
                     let ident = input.parse::<Ident>()?;
-                    let condition = input.parse::<SupportsInParens>()?;
+                    let condition = input.parse::<SupportsInParens<A>>()?;
                     let span = Span {
                         start: ident.span.start,
                         end: condition.span().end,
@@ -74,7 +74,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SupportsInParens<'s>
+impl<'s, A> Parse<'s, A> for SupportsInParens<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -85,10 +85,13 @@ where
                 ..
             } => input
                 .try_parse(|parser| {
-                    parser.parse::<SupportsDecl>().map(|supports_decl| {
+                    parser.parse::<SupportsDecl<A>>().map(|supports_decl| {
                         let span = supports_decl.span.clone();
                         SupportsInParens {
-                            kind: SupportsInParensKind::Feature(Box::new(supports_decl)),
+                            kind: SupportsInParensKind::Feature(Box::new_in(
+                                supports_decl,
+                                parser.allocator.clone(),
+                            )),
                             span,
                         }
                     })
@@ -109,7 +112,7 @@ where
                 let function_ident = input.parse::<Ident>()?;
                 if function_ident.name.eq_ignore_ascii_case("selector") {
                     expect!(input, LParen);
-                    let selector_list = input.parse::<SelectorList>()?;
+                    let selector_list = input.parse::<SelectorList<A>>()?;
                     expect!(input, RParen);
                     let span = selector_list.span.clone();
                     Ok(SupportsInParens {
@@ -134,7 +137,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SupportsDecl<'s>
+impl<'s, A> Parse<'s, A> for SupportsDecl<'s, A>
 where
     A: Allocator + Clone,
 {

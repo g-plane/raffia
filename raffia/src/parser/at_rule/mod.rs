@@ -27,7 +27,7 @@ mod page;
 mod scope;
 mod supports;
 
-impl<'s, A> Parse<'s, A> for AtRule<'s>
+impl<'s, A> Parse<'s, A> for AtRule<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -40,7 +40,7 @@ where
                 .try_parse(MediaQueryList::parse)
                 .ok()
                 .map(AtRulePrelude::Media);
-            let block = input.parse::<SimpleBlock>()?;
+            let block = input.parse::<SimpleBlock<A>>()?;
             let end = block.span.end;
             (prelude, Some(block), end)
         } else if at_rule_name.eq_ignore_ascii_case("keyframes")
@@ -55,31 +55,43 @@ where
                     in_keyframes_at_rule: true,
                     ..input.state.clone()
                 })
-                .parse::<SimpleBlock>()?;
+                .parse::<SimpleBlock<A>>()?;
             let end = block.span.end;
             (Some(prelude), Some(block), end)
         } else if at_rule_name.eq_ignore_ascii_case("import") {
             let (end, prelude) = match input.syntax {
                 Syntax::Css => {
-                    let prelude = input.parse::<ImportPrelude>()?;
-                    (prelude.span.end, AtRulePrelude::Import(Box::new(prelude)))
+                    let prelude = input.parse::<ImportPrelude<A>>()?;
+                    (
+                        prelude.span.end,
+                        AtRulePrelude::Import(Box::new_in(prelude, input.allocator.clone())),
+                    )
                 }
                 Syntax::Scss | Syntax::Sass => {
                     if let Ok(prelude) = input.try_parse(ImportPrelude::parse) {
-                        (prelude.span.end, AtRulePrelude::Import(Box::new(prelude)))
+                        (
+                            prelude.span.end,
+                            AtRulePrelude::Import(Box::new_in(prelude, input.allocator.clone())),
+                        )
                     } else {
-                        let prelude = input.parse::<SassImportPrelude>()?;
+                        let prelude = input.parse::<SassImportPrelude<A>>()?;
                         (prelude.span.end, AtRulePrelude::SassImport(prelude))
                     }
                 }
                 Syntax::Less => {
                     if let Ok(prelude) = input.try_parse(ImportPrelude::parse) {
-                        (prelude.span.end, AtRulePrelude::Import(Box::new(prelude)))
-                    } else {
-                        let prelude = input.parse::<LessImportPrelude>()?;
                         (
                             prelude.span.end,
-                            AtRulePrelude::LessImport(Box::new(prelude)),
+                            AtRulePrelude::Import(Box::new_in(prelude, input.allocator.clone())),
+                        )
+                    } else {
+                        let prelude = input.parse::<LessImportPrelude<A>>()?;
+                        (
+                            prelude.span.end,
+                            AtRulePrelude::LessImport(Box::new_in(
+                                prelude,
+                                input.allocator.clone(),
+                            )),
                         )
                     }
                 }
@@ -91,18 +103,18 @@ where
             let end = prelude.span.end;
             (Some(AtRulePrelude::Charset(prelude)), None, end)
         } else if at_rule_name.eq_ignore_ascii_case("font-face") {
-            let block = input.parse::<SimpleBlock>()?;
+            let block = input.parse::<SimpleBlock<A>>()?;
             let end = block.span.end;
             (None, Some(block), end)
         } else if at_rule_name.eq_ignore_ascii_case("supports") {
             let prelude = Some(AtRulePrelude::Supports(input.parse()?));
-            let block = input.parse::<SimpleBlock>()?;
+            let block = input.parse::<SimpleBlock<A>>()?;
             let end = block.span.end;
             (prelude, Some(block), end)
         } else if at_rule_name.eq_ignore_ascii_case("layer") {
             let prelude = input.try_parse(LayerNames::parse).ok();
             let block = if matches!(peek!(input).token, Token::LBrace(..) | Token::Indent(..)) {
-                Some(input.parse::<SimpleBlock>()?)
+                Some(input.parse::<SimpleBlock<A>>()?)
             } else {
                 None
             };
@@ -124,7 +136,7 @@ where
             (prelude.map(AtRulePrelude::Layer), block, end)
         } else if at_rule_name.eq_ignore_ascii_case("container") {
             let prelude = Some(AtRulePrelude::Container(input.parse()?));
-            let block = input.parse::<SimpleBlock>()?;
+            let block = input.parse::<SimpleBlock<A>>()?;
             let end = block.span.end;
             (prelude, Some(block), end)
         } else if at_rule_name.eq_ignore_ascii_case("page") {
@@ -133,7 +145,7 @@ where
                 .map(AtRulePrelude::Page)
                 .ok();
             let block = if matches!(peek!(input).token, Token::LBrace(..) | Token::Indent(..)) {
-                Some(input.parse::<SimpleBlock>()?)
+                Some(input.parse::<SimpleBlock<A>>()?)
             } else {
                 None
             };
@@ -144,21 +156,24 @@ where
                 .unwrap_or(at_keyword_span.end);
             (prelude, block, end)
         } else if at_rule_name.eq_ignore_ascii_case("namespace") {
-            let namespace = input.parse::<NamespacePrelude>()?;
+            let namespace = input.parse::<NamespacePrelude<A>>()?;
             let end = namespace.span.end;
             (
-                Some(AtRulePrelude::Namespace(Box::new(namespace))),
+                Some(AtRulePrelude::Namespace(Box::new_in(
+                    namespace,
+                    input.allocator.clone(),
+                ))),
                 None,
                 end,
             )
         } else if at_rule_name.eq_ignore_ascii_case("color-profile") {
             let prelude = Some(AtRulePrelude::ColorProfile(input.parse()?));
-            let block = input.parse::<SimpleBlock>()?;
+            let block = input.parse::<SimpleBlock<A>>()?;
             let end = block.span.end;
             (prelude, Some(block), end)
         } else if at_rule_name.eq_ignore_ascii_case("font-feature-values") {
             let prelude = Some(AtRulePrelude::FontFeatureValues(input.parse()?));
-            let block = input.parse::<SimpleBlock>()?;
+            let block = input.parse::<SimpleBlock<A>>()?;
             let end = block.span.end;
             (prelude, Some(block), end)
         } else if at_rule_name.eq_ignore_ascii_case("font-palette-values") {
@@ -166,30 +181,34 @@ where
             let prelude = Some(AtRulePrelude::FontPaletteValues(
                 input.parse_dashed_ident()?,
             ));
-            let block = input.parse::<SimpleBlock>()?;
+            let block = input.parse::<SimpleBlock<A>>()?;
             let end = block.span.end;
             (prelude, Some(block), end)
         } else if at_rule_name.eq_ignore_ascii_case("counter-style") {
             let prelude = Some(AtRulePrelude::CounterStyle(
                 input.parse_counter_style_prelude()?,
             ));
-            let block = input.parse::<SimpleBlock>()?;
+            let block = input.parse::<SimpleBlock<A>>()?;
             let end = block.span.end;
             (prelude, Some(block), end)
         } else if at_rule_name.eq_ignore_ascii_case("custom-media") {
-            let custom_media = input.parse::<CustomMedia>()?;
+            let custom_media = input.parse::<CustomMedia<A>>()?;
             let end = custom_media.span.end;
             (
-                Some(AtRulePrelude::CustomMedia(Box::new(custom_media))),
+                Some(AtRulePrelude::CustomMedia(Box::new_in(
+                    custom_media,
+                    input.allocator.clone(),
+                ))),
                 None,
                 end,
             )
         } else if at_rule_name.eq_ignore_ascii_case("custom-selector") {
-            let custom_selector_prelude = input.parse::<CustomSelectorPrelude>()?;
+            let custom_selector_prelude = input.parse::<CustomSelectorPrelude<A>>()?;
             let end = custom_selector_prelude.span.end;
             (
-                Some(AtRulePrelude::CustomSelector(Box::new(
+                Some(AtRulePrelude::CustomSelector(Box::new_in(
                     custom_selector_prelude,
+                    input.allocator.clone(),
                 ))),
                 None,
                 end,
@@ -197,49 +216,55 @@ where
         } else if at_rule_name.eq_ignore_ascii_case("position-try") {
             // https://drafts.csswg.org/css-anchor-position-1/#fallback-rule
             let prelude = Some(AtRulePrelude::PositionTry(input.parse_dashed_ident()?));
-            let block = input.parse::<SimpleBlock>()?;
+            let block = input.parse::<SimpleBlock<A>>()?;
             let end = block.span.end;
             (prelude, Some(block), end)
         } else if at_rule_name.eq_ignore_ascii_case("nest") {
             // https://www.w3.org/TR/css-nesting-1/#at-nest
             let prelude = Some(AtRulePrelude::Nest(input.parse()?));
-            let block = input.parse::<SimpleBlock>()?;
+            let block = input.parse::<SimpleBlock<A>>()?;
             let end = block.span.end;
             (prelude, Some(block), end)
         } else if at_rule_name.eq_ignore_ascii_case("property") {
             // https://drafts.css-houdini.org/css-properties-values-api/#at-property-rule
             let prelude = Some(AtRulePrelude::Property(input.parse_dashed_ident()?));
-            let block = input.parse::<SimpleBlock>()?;
+            let block = input.parse::<SimpleBlock<A>>()?;
             let end = block.span.end;
             (prelude, Some(block), end)
         } else if at_rule_name.eq_ignore_ascii_case("scope") {
             let prelude = if let Token::LParen(..) | Token::Ident(..) = peek!(input).token {
-                Some(AtRulePrelude::Scope(Box::new(input.parse()?)))
+                Some(AtRulePrelude::Scope(Box::new_in(
+                    input.parse()?,
+                    input.allocator.clone(),
+                )))
             } else {
                 None
             };
-            let block = input.parse::<SimpleBlock>()?;
+            let block = input.parse::<SimpleBlock<A>>()?;
             let end = block.span.end;
             (prelude, Some(block), end)
         } else if at_rule_name.eq_ignore_ascii_case("document")
             || at_rule_name.eq_ignore_ascii_case("-moz-document")
         {
             let prelude = Some(AtRulePrelude::Document(input.parse()?));
-            let block = input.parse::<SimpleBlock>()?;
+            let block = input.parse::<SimpleBlock<A>>()?;
             let end = block.span.end;
             (prelude, Some(block), end)
         } else if at_rule_name.eq_ignore_ascii_case("function")
             && !matches!(input.syntax, Syntax::Scss | Syntax::Sass)
         {
-            let prelude = Some(AtRulePrelude::Function(Box::new(input.parse()?)));
-            let block = input.parse::<SimpleBlock>()?;
+            let prelude = Some(AtRulePrelude::Function(Box::new_in(
+                input.parse()?,
+                input.allocator.clone(),
+            )));
+            let block = input.parse::<SimpleBlock<A>>()?;
             let end = block.span.end;
             (prelude, Some(block), end)
         } else if at_rule_name.eq_ignore_ascii_case("mixin")
             && !matches!(input.syntax, Syntax::Scss | Syntax::Sass)
         {
             let prelude = Some(AtRulePrelude::Mixin(input.parse()?));
-            let block = input.parse::<SimpleBlock>()?;
+            let block = input.parse::<SimpleBlock<A>>()?;
             let end = block.span.end;
             (prelude, Some(block), end)
         } else if at_rule_name.eq_ignore_ascii_case("apply") {
@@ -266,12 +291,12 @@ where
             }) {
                 Some(AtRulePrelude::Apply(apply))
             } else {
-                input
-                    .parse_unknown_at_rule_prelude()?
-                    .map(|unknown| AtRulePrelude::Unknown(Box::new(unknown)))
+                input.parse_unknown_at_rule_prelude()?.map(|unknown| {
+                    AtRulePrelude::Unknown(Box::new_in(unknown, input.allocator.clone()))
+                })
             };
             let block = if matches!(peek!(input).token, Token::LBrace(..) | Token::Indent(..)) {
-                Some(input.parse::<SimpleBlock>()?)
+                Some(input.parse::<SimpleBlock<A>>()?)
             } else {
                 None
             };
@@ -286,7 +311,7 @@ where
         {
             // https://drafts.csswg.org/css-mixins-1/#contents-rule
             let (end, block) = if matches!(peek!(input).token, Token::LBrace(..)) {
-                let block = input.parse::<SimpleBlock>()?;
+                let block = input.parse::<SimpleBlock<A>>()?;
                 (block.span.end, Some(block))
             } else {
                 (at_keyword_span.end, None)
@@ -321,14 +346,17 @@ where
             || at_rule_name.eq_ignore_ascii_case("view-transition")
             || at_rule_name.eq_ignore_ascii_case("private")
         {
-            let block = input.parse::<SimpleBlock>()?;
+            let block = input.parse::<SimpleBlock<A>>()?;
             let end = block.span.end;
             (None, Some(block), end)
         } else if at_rule_name == "plugin" && input.syntax == Syntax::Less {
-            let prelude = input.parse::<LessPlugin>()?;
+            let prelude = input.parse::<LessPlugin<A>>()?;
             let end = prelude.span.end;
             (
-                Some(AtRulePrelude::LessPlugin(Box::new(prelude))),
+                Some(AtRulePrelude::LessPlugin(Box::new_in(
+                    prelude,
+                    input.allocator.clone(),
+                ))),
                 None,
                 end,
             )
@@ -339,30 +367,39 @@ where
             match &*at_rule_name {
                 "each" => {
                     let prelude = input.parse()?;
-                    let block = input.parse::<SimpleBlock>()?;
+                    let block = input.parse::<SimpleBlock<A>>()?;
                     let end = block.span.end;
                     (
-                        Some(AtRulePrelude::SassEach(Box::new(prelude))),
+                        Some(AtRulePrelude::SassEach(Box::new_in(
+                            prelude,
+                            input.allocator.clone(),
+                        ))),
                         Some(block),
                         end,
                     )
                 }
                 "while" => {
                     let prelude = input.parse()?;
-                    let block = input.parse::<SimpleBlock>()?;
+                    let block = input.parse::<SimpleBlock<A>>()?;
                     let end = block.span.end;
                     (
-                        Some(AtRulePrelude::SassExpr(Box::new(prelude))),
+                        Some(AtRulePrelude::SassExpr(Box::new_in(
+                            prelude,
+                            input.allocator.clone(),
+                        ))),
                         Some(block),
                         end,
                     )
                 }
                 "for" => {
                     let prelude = input.parse()?;
-                    let block = input.parse::<SimpleBlock>()?;
+                    let block = input.parse::<SimpleBlock<A>>()?;
                     let end = block.span.end;
                     (
-                        Some(AtRulePrelude::SassFor(Box::new(prelude))),
+                        Some(AtRulePrelude::SassFor(Box::new_in(
+                            prelude,
+                            input.allocator.clone(),
+                        ))),
                         Some(block),
                         end,
                     )
@@ -374,16 +411,19 @@ where
                             sass_ctx: input.state.sass_ctx | SASS_CTX_ALLOW_KEYFRAME_BLOCK,
                             ..input.state.clone()
                         })
-                        .parse::<SimpleBlock>()?;
+                        .parse::<SimpleBlock<A>>()?;
                     let end = block.span.end;
                     (
-                        Some(AtRulePrelude::SassMixin(Box::new(prelude))),
+                        Some(AtRulePrelude::SassMixin(Box::new_in(
+                            prelude,
+                            input.allocator.clone(),
+                        ))),
                         Some(block),
                         end,
                     )
                 }
                 "include" => {
-                    let prelude = input.parse::<SassInclude>()?;
+                    let prelude = input.parse::<SassInclude<A>>()?;
                     let block =
                         if matches!(peek!(input).token, Token::LBrace(..) | Token::Indent(..)) {
                             Some(
@@ -393,7 +433,7 @@ where
                                             | SASS_CTX_ALLOW_KEYFRAME_BLOCK,
                                         ..input.state.clone()
                                     })
-                                    .parse::<SimpleBlock>()?,
+                                    .parse::<SimpleBlock<A>>()?,
                             )
                         } else {
                             None
@@ -403,14 +443,17 @@ where
                         .map(|block| block.span.end)
                         .unwrap_or(prelude.span.end);
                     (
-                        Some(AtRulePrelude::SassInclude(Box::new(prelude))),
+                        Some(AtRulePrelude::SassInclude(Box::new_in(
+                            prelude,
+                            input.allocator.clone(),
+                        ))),
                         block,
                         end,
                     )
                 }
                 "content" => {
                     if matches!(peek!(input).token, Token::LParen(..)) {
-                        let prelude = input.parse::<SassContent>()?;
+                        let prelude = input.parse::<SassContent<A>>()?;
                         let end = prelude.span.end;
                         (Some(AtRulePrelude::SassContent(prelude)), None, end)
                     } else {
@@ -418,21 +461,31 @@ where
                     }
                 }
                 "use" => {
-                    let prelude = input.parse::<SassUse>()?;
+                    let prelude = input.parse::<SassUse<A>>()?;
                     let end = prelude.span.end;
-                    (Some(AtRulePrelude::SassUse(Box::new(prelude))), None, end)
+                    (
+                        Some(AtRulePrelude::SassUse(Box::new_in(
+                            prelude,
+                            input.allocator.clone(),
+                        ))),
+                        None,
+                        end,
+                    )
                 }
                 "function" => {
-                    let prelude = input.parse::<SassFunction>()?;
+                    let prelude = input.parse::<SassFunction<A>>()?;
                     let block = input
                         .with_state(ParserState {
                             sass_ctx: input.state.sass_ctx | SASS_CTX_IN_FUNCTION,
                             ..input.state.clone()
                         })
-                        .parse::<SimpleBlock>()?;
+                        .parse::<SimpleBlock<A>>()?;
                     let end = block.span.end;
                     (
-                        Some(AtRulePrelude::SassFunction(Box::new(prelude))),
+                        Some(AtRulePrelude::SassFunction(Box::new_in(
+                            prelude,
+                            input.allocator.clone(),
+                        ))),
                         Some(block),
                         end,
                     )
@@ -454,13 +507,23 @@ where
                             },
                         });
                     }
-                    (Some(AtRulePrelude::SassExpr(Box::new(expr))), None, end)
+                    (
+                        Some(AtRulePrelude::SassExpr(Box::new_in(
+                            expr,
+                            input.allocator.clone(),
+                        ))),
+                        None,
+                        end,
+                    )
                 }
                 "extend" => {
-                    let prelude = input.parse::<SassExtend>()?;
+                    let prelude = input.parse::<SassExtend<A>>()?;
                     let end = prelude.span.end;
                     (
-                        Some(AtRulePrelude::SassExtend(Box::new(prelude))),
+                        Some(AtRulePrelude::SassExtend(Box::new_in(
+                            prelude,
+                            input.allocator.clone(),
+                        ))),
                         None,
                         end,
                     )
@@ -468,13 +531,23 @@ where
                 "warn" | "error" | "debug" => {
                     let expr = input.parse_maybe_sass_list(/* allow_comma */ true)?;
                     let end = expr.span().end;
-                    (Some(AtRulePrelude::SassExpr(Box::new(expr))), None, end)
+                    (
+                        Some(AtRulePrelude::SassExpr(Box::new_in(
+                            expr,
+                            input.allocator.clone(),
+                        ))),
+                        None,
+                        end,
+                    )
                 }
                 "forward" => {
-                    let prelude = input.parse::<SassForward>()?;
+                    let prelude = input.parse::<SassForward<A>>()?;
                     let end = prelude.span.end;
                     (
-                        Some(AtRulePrelude::SassForward(Box::new(prelude))),
+                        Some(AtRulePrelude::SassForward(Box::new_in(
+                            prelude,
+                            input.allocator.clone(),
+                        ))),
                         None,
                         end,
                     )
@@ -486,14 +559,16 @@ where
                         } else {
                             None
                         };
-                    let block = input.parse::<SimpleBlock>()?;
+                    let block = input.parse::<SimpleBlock<A>>()?;
                     let end = block.span.end;
                     (prelude, Some(block), end)
                 }
                 _ => {
                     let (prelude, block, end) = input.parse_unknown_at_rule()?;
                     (
-                        prelude.map(|prelude| AtRulePrelude::Unknown(Box::new(prelude))),
+                        prelude.map(|prelude| {
+                            AtRulePrelude::Unknown(Box::new_in(prelude, input.allocator.clone()))
+                        }),
                         block,
                         end.unwrap_or(at_keyword_span.end),
                     )
@@ -502,7 +577,9 @@ where
         } else {
             let (prelude, block, end) = input.parse_unknown_at_rule()?;
             (
-                prelude.map(|prelude| AtRulePrelude::Unknown(Box::new(prelude))),
+                prelude.map(|prelude| {
+                    AtRulePrelude::Unknown(Box::new_in(prelude, input.allocator.clone()))
+                }),
                 block,
                 end.unwrap_or(at_keyword_span.end),
             )
@@ -537,13 +614,13 @@ where
     pub(super) fn parse_unknown_at_rule(
         &mut self,
     ) -> PResult<(
-        Option<UnknownAtRulePrelude<'s>>,
-        Option<SimpleBlock<'s>>,
+        Option<UnknownAtRulePrelude<'s, A>>,
+        Option<SimpleBlock<'s, A>>,
         Option<usize>,
     )> {
         let prelude = self.parse_unknown_at_rule_prelude()?;
         let block = if matches!(peek!(self).token, Token::LBrace(..) | Token::Indent(..)) {
-            Some(self.parse::<SimpleBlock>()?)
+            Some(self.parse::<SimpleBlock<A>>()?)
         } else {
             None
         };
@@ -554,9 +631,9 @@ where
         Ok((prelude, block, end))
     }
 
-    fn parse_unknown_at_rule_prelude(&mut self) -> PResult<Option<UnknownAtRulePrelude<'s>>> {
+    fn parse_unknown_at_rule_prelude(&mut self) -> PResult<Option<UnknownAtRulePrelude<'s, A>>> {
         if let Ok(prelude) = self.try_parse(|parser| {
-            let mut tokens = vec![];
+            let mut tokens = Vec::new_in(parser.allocator.clone());
             loop {
                 match &peek!(parser).token {
                     Token::LBrace(..)

@@ -10,7 +10,7 @@ use crate::{
 };
 use std::alloc::Allocator;
 
-impl<'s, A> Parse<'s, A> for ContainerCondition<'s>
+impl<'s, A> Parse<'s, A> for ContainerCondition<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -18,16 +18,16 @@ where
         if let Token::Ident(ident) = &peek!(input).token
             && ident.name().eq_ignore_ascii_case("not")
         {
-            let container_condition_not = input.parse::<ContainerConditionNot>()?;
+            let container_condition_not = input.parse::<ContainerConditionNot<A>>()?;
             let span = container_condition_not.span.clone();
-            Ok(ContainerCondition {
-                conditions: vec![ContainerConditionKind::Not(container_condition_not)],
-                span,
-            })
+            let mut conditions = Vec::with_capacity_in(1, input.allocator.clone());
+            conditions.push(ContainerConditionKind::Not(container_condition_not));
+            Ok(ContainerCondition { conditions, span })
         } else {
-            let first = input.parse::<QueryInParens>()?;
+            let first = input.parse::<QueryInParens<A>>()?;
             let mut span = first.span.clone();
-            let mut conditions = vec![ContainerConditionKind::QueryInParens(first)];
+            let mut conditions = Vec::with_capacity_in(1, input.allocator.clone());
+            conditions.push(ContainerConditionKind::QueryInParens(first));
             if let Token::Ident(ident) = &peek!(input).token {
                 let name = ident.name();
                 if name.eq_ignore_ascii_case("and") {
@@ -61,14 +61,14 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for ContainerConditionAnd<'s>
+impl<'s, A> Parse<'s, A> for ContainerConditionAnd<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let keyword = input.parse::<Ident>()?;
         if keyword.name.eq_ignore_ascii_case("and") {
-            let query_in_parens = input.parse::<QueryInParens>()?;
+            let query_in_parens = input.parse::<QueryInParens<A>>()?;
             let span = Span {
                 start: keyword.span.start,
                 end: query_in_parens.span.end,
@@ -87,14 +87,14 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for ContainerConditionNot<'s>
+impl<'s, A> Parse<'s, A> for ContainerConditionNot<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let keyword = input.parse::<Ident>()?;
         if keyword.name.eq_ignore_ascii_case("not") {
-            let query_in_parens = input.parse::<QueryInParens>()?;
+            let query_in_parens = input.parse::<QueryInParens<A>>()?;
             let span = Span {
                 start: keyword.span.start,
                 end: query_in_parens.span.end,
@@ -113,14 +113,14 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for ContainerConditionOr<'s>
+impl<'s, A> Parse<'s, A> for ContainerConditionOr<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let keyword = input.parse::<Ident>()?;
         if keyword.name.eq_ignore_ascii_case("or") {
-            let query_in_parens = input.parse::<QueryInParens>()?;
+            let query_in_parens = input.parse::<QueryInParens<A>>()?;
             let span = Span {
                 start: keyword.span.start,
                 end: query_in_parens.span.end,
@@ -139,7 +139,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for QueryInParens<'s>
+impl<'s, A> Parse<'s, A> for QueryInParens<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -148,7 +148,7 @@ where
             let kind = if let Ok(container_condition) = input.try_parse(ContainerCondition::parse) {
                 QueryInParensKind::ContainerCondition(container_condition)
             } else {
-                QueryInParensKind::SizeFeature(Box::new(input.parse()?))
+                QueryInParensKind::SizeFeature(Box::new_in(input.parse()?, input.allocator.clone()))
             };
             let (_, Span { end, .. }) = expect!(input, RParen);
             Ok(QueryInParens {
@@ -172,9 +172,9 @@ where
             } else if keyword.eq_ignore_ascii_case("scroll-state") {
                 // https://drafts.csswg.org/css-conditional-5/#scroll-state-container
                 expect_without_trivias!(input, LParen);
-                let kind = input
-                    .parse()
-                    .map(|media| QueryInParensKind::ScrollState(Box::new(media)))?;
+                let kind = input.parse().map(|media| {
+                    QueryInParensKind::ScrollState(Box::new_in(media, input.allocator.clone()))
+                })?;
                 let (_, Span { end, .. }) = expect!(input, RParen);
                 Ok(QueryInParens {
                     kind,
@@ -206,7 +206,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for StyleCondition<'s>
+impl<'s, A> Parse<'s, A> for StyleCondition<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -214,16 +214,16 @@ where
         if let Token::Ident(ident) = &peek!(input).token
             && ident.name().eq_ignore_ascii_case("not")
         {
-            let style_condition_not = input.parse::<StyleConditionNot>()?;
+            let style_condition_not = input.parse::<StyleConditionNot<A>>()?;
             let span = style_condition_not.span.clone();
-            Ok(StyleCondition {
-                conditions: vec![StyleConditionKind::Not(style_condition_not)],
-                span,
-            })
+            let mut conditions = Vec::with_capacity_in(1, input.allocator.clone());
+            conditions.push(StyleConditionKind::Not(style_condition_not));
+            Ok(StyleCondition { conditions, span })
         } else {
-            let first = input.parse::<StyleInParens>()?;
+            let first = input.parse::<StyleInParens<A>>()?;
             let mut span = first.span.clone();
-            let mut conditions = vec![StyleConditionKind::StyleInParens(first)];
+            let mut conditions = Vec::with_capacity_in(1, input.allocator.clone());
+            conditions.push(StyleConditionKind::StyleInParens(first));
             if let Token::Ident(ident) = &peek!(input).token {
                 let name = ident.name();
                 if name.eq_ignore_ascii_case("and") {
@@ -257,14 +257,14 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for StyleConditionAnd<'s>
+impl<'s, A> Parse<'s, A> for StyleConditionAnd<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let ident = input.parse::<Ident>()?;
         if ident.name.eq_ignore_ascii_case("and") {
-            let style_in_parens = input.parse::<StyleInParens>()?;
+            let style_in_parens = input.parse::<StyleInParens<A>>()?;
             let span = Span {
                 start: ident.span.start,
                 end: style_in_parens.span.end,
@@ -283,14 +283,14 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for StyleConditionNot<'s>
+impl<'s, A> Parse<'s, A> for StyleConditionNot<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let keyword = input.parse::<Ident>()?;
         if keyword.name.eq_ignore_ascii_case("not") {
-            let style_in_parens = input.parse::<StyleInParens>()?;
+            let style_in_parens = input.parse::<StyleInParens<A>>()?;
             let span = Span {
                 start: keyword.span.start,
                 end: style_in_parens.span.end,
@@ -309,14 +309,14 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for StyleConditionOr<'s>
+impl<'s, A> Parse<'s, A> for StyleConditionOr<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let keyword = input.parse::<Ident>()?;
         if keyword.name.eq_ignore_ascii_case("or") {
-            let style_in_parens = input.parse::<StyleInParens>()?;
+            let style_in_parens = input.parse::<StyleInParens<A>>()?;
             let span = Span {
                 start: keyword.span.start,
                 end: style_in_parens.span.end,
@@ -335,7 +335,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for StyleInParens<'s>
+impl<'s, A> Parse<'s, A> for StyleInParens<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -350,7 +350,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for StyleInParensKind<'s>
+impl<'s, A> Parse<'s, A> for StyleInParensKind<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -363,7 +363,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for StyleQuery<'s>
+impl<'s, A> Parse<'s, A> for StyleQuery<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -379,7 +379,7 @@ where
 }
 
 // https://drafts.csswg.org/css-contain-3/#container-rule
-impl<'s, A> Parse<'s, A> for ContainerPrelude<'s>
+impl<'s, A> Parse<'s, A> for ContainerPrelude<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -412,7 +412,7 @@ where
             }
             ident => Ok(ident),
         });
-        let condition = input.parse::<ContainerCondition>()?;
+        let condition = input.parse::<ContainerCondition<A>>()?;
         let mut span = condition.span().clone();
         if let Ok(name) = &name {
             span.start = name.span().start;

@@ -11,7 +11,7 @@ use crate::{
 use std::alloc::Allocator;
 
 // https://www.w3.org/TR/css-cascade-5/#at-import
-impl<'s, A> Parse<'s, A> for ImportPrelude<'s>
+impl<'s, A> Parse<'s, A> for ImportPrelude<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -34,7 +34,8 @@ where
                 && span.start == ident.span.end
             {
                 bump!(input);
-                let args = vec![input.parse().map(ComponentValue::LayerName)?];
+                let mut args = Vec::with_capacity_in(1, input.allocator.clone());
+                args.push(input.parse().map(ComponentValue::LayerName)?);
                 let end = expect!(input, RParen).1.end;
                 let span = Span {
                     start: ident.span.start,
@@ -86,7 +87,7 @@ where
         let media = if matches!(peek!(input).token, Token::Semicolon(..)) {
             None
         } else {
-            let media = input.parse::<MediaQueryList>()?;
+            let media = input.parse::<MediaQueryList<A>>()?;
             span.end = media.span.end;
             Some(media)
         };

@@ -6,11 +6,11 @@ use syn::{Data, DeriveInput, Fields};
 pub fn spanned_derive(input: TokenStream) -> TokenStream {
     let ast: DeriveInput = syn::parse(input).unwrap();
     let name = &ast.ident;
-    let generics = &ast.generics;
+    let (impl_generics, ty_generics, where_clause) = ast.generics.split_for_impl();
 
     let generated = match &ast.data {
         Data::Struct(..) => quote! {
-            impl #generics crate::pos::Spanned for #name #generics {
+            impl #impl_generics crate::pos::Spanned for #name #ty_generics #where_clause {
                 #[inline]
                 fn span(&self) -> &Span {
                     &self.span
@@ -32,7 +32,7 @@ pub fn spanned_derive(input: TokenStream) -> TokenStream {
                 }
             });
             quote! {
-                impl #generics crate::pos::Spanned for #name #generics {
+                impl #impl_generics crate::pos::Spanned for #name #ty_generics #where_clause {
                     fn span(&self) -> &Span {
                         match self {
                             #(#variants)*
@@ -54,7 +54,7 @@ pub fn span_ignored_eq_derive(input: TokenStream) -> TokenStream {
 
     let ast: DeriveInput = syn::parse(input).unwrap();
     let name = &ast.ident;
-    let generics = &ast.generics;
+    let (impl_generics, ty_generics, where_clause) = ast.generics.split_for_impl();
 
     let generated = match &ast.data {
         Data::Struct(DataStruct {
@@ -68,7 +68,7 @@ pub fn span_ignored_eq_derive(input: TokenStream) -> TokenStream {
                 .filter(|ident| *ident != "span")
                 .map(|ident| quote! { && self.#ident.span_ignored_eq(&other.#ident) });
             quote! {
-                impl #generics crate::SpanIgnoredEq for #name #generics {
+                impl #impl_generics crate::SpanIgnoredEq for #name #ty_generics #where_clause {
                     #[must_use]
                     fn span_ignored_eq(&self, other: &Self) -> bool {
                         true #(#comparions)*
@@ -91,7 +91,7 @@ pub fn span_ignored_eq_derive(input: TokenStream) -> TokenStream {
                 }
             });
             quote! {
-                impl #generics crate::SpanIgnoredEq for #name #generics {
+                impl #impl_generics crate::SpanIgnoredEq for #name #ty_generics #where_clause {
                     #[must_use]
                     fn span_ignored_eq(&self, other: &Self) -> bool {
                         match (self, other) {
@@ -116,7 +116,7 @@ pub fn enum_as_is_derive(input: TokenStream) -> TokenStream {
 
     let ast: DeriveInput = syn::parse(input).unwrap();
     let name = &ast.ident;
-    let generics = &ast.generics;
+    let (impl_generics, ty_generics, where_clause) = ast.generics.split_for_impl();
 
     let generated = match &ast.data {
         Data::Enum(data_enum) => {
@@ -167,7 +167,7 @@ pub fn enum_as_is_derive(input: TokenStream) -> TokenStream {
             });
 
             quote! {
-                impl #generics #name #generics {
+                impl #impl_generics #name #ty_generics #where_clause {
                     #(#variants)*
                 }
             }

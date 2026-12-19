@@ -12,16 +12,17 @@ use crate::{
 use std::alloc::Allocator;
 
 // https://drafts.csswg.org/css-cascade-5/#layering
-impl<'s, A> Parse<'s, A> for LayerNames<'s>
+impl<'s, A> Parse<'s, A> for LayerNames<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        let first = input.parse::<LayerName>()?;
+        let first = input.parse::<LayerName<A>>()?;
         let mut span = first.span.clone();
 
-        let mut names = vec![first];
-        let mut comma_spans = vec![];
+        let mut names = Vec::with_capacity_in(1, input.allocator.clone());
+        names.push(first);
+        let mut comma_spans = Vec::new_in(input.allocator.clone());
         while let Some((_, comma_span)) = eat!(input, Comma) {
             comma_spans.push(comma_span);
             names.push(input.parse()?);
@@ -39,16 +40,17 @@ where
 }
 
 // https://drafts.csswg.org/css-cascade-5/#layer-names
-impl<'s, A> Parse<'s, A> for LayerName<'s>
+impl<'s, A> Parse<'s, A> for LayerName<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        let first = input.parse::<InterpolableIdent>()?;
+        let first = input.parse::<InterpolableIdent<A>>()?;
         let start = first.span().start;
         let mut end = first.span().end;
 
-        let mut idents = vec![first];
+        let mut idents = Vec::with_capacity_in(1, input.allocator.clone());
+        idents.push(first);
         while let TokenWithSpan {
             token: Token::Dot(..),
             span,
@@ -56,7 +58,7 @@ where
         {
             if span.start == end {
                 let span = bump!(input).span;
-                let ident = input.parse::<InterpolableIdent>()?;
+                let ident = input.parse::<InterpolableIdent<A>>()?;
                 util::assert_no_trivias(&span, ident.span())?;
                 end = ident.span().end;
                 idents.push(ident);

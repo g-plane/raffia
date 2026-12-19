@@ -14,7 +14,7 @@ use crate::{
 };
 use std::alloc::Allocator;
 
-impl<'s, A> Parse<'s, A> for Declaration<'s>
+impl<'s, A> Parse<'s, A> for Declaration<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -26,7 +26,7 @@ where
                 qualified_rule_ctx: Some(QualifiedRuleContext::DeclarationName),
                 ..input.state
             })
-            .parse::<InterpolableIdent>()?;
+            .parse::<InterpolableIdent<A>>()?;
 
         let name_prefix = if let Some((_, span)) = prefix_token {
             util::assert_no_trivias(&span, name.span())?;
@@ -76,8 +76,8 @@ where
                 {
                     values
                 } else {
-                    let mut values = Vec::with_capacity(3);
-                    let mut pairs = Vec::with_capacity(1);
+                    let mut values = Vec::with_capacity_in(3, parser.allocator.clone());
+                    let mut pairs = Vec::with_capacity_in(1, parser.allocator.clone());
                     loop {
                         match &peek!(parser).token {
                             Token::Dedent(..) | Token::Linebreak(..) | Token::Eof(..) => break,
@@ -173,7 +173,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for QualifiedRule<'s>
+impl<'s, A> Parse<'s, A> for QualifiedRule<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -183,8 +183,8 @@ where
                 qualified_rule_ctx: Some(QualifiedRuleContext::Selector),
                 ..input.state
             })
-            .parse::<SelectorList>()?;
-        let block = input.parse::<SimpleBlock>()?;
+            .parse::<SelectorList<A>>()?;
+        let block = input.parse::<SimpleBlock<A>>()?;
         let span = Span {
             start: selector_list.span.start,
             end: block.span.end,
@@ -197,7 +197,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for SimpleBlock<'s>
+impl<'s, A> Parse<'s, A> for SimpleBlock<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -209,7 +209,7 @@ where
             } else {
                 let offset = peek!(input).span.start;
                 return Ok(SimpleBlock {
-                    statements: vec![],
+                    statements: Vec::new_in(input.allocator.clone()),
                     span: Span {
                         start: offset,
                         end: offset,
@@ -249,7 +249,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for Stylesheet<'s>
+impl<'s, A> Parse<'s, A> for Stylesheet<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -270,8 +270,8 @@ impl<'s, A> Parser<'s, A>
 where
     A: Allocator + Clone,
 {
-    fn parse_declaration_value(&mut self) -> PResult<Vec<ComponentValue<'s>>> {
-        let mut values = Vec::with_capacity(3);
+    fn parse_declaration_value(&mut self) -> PResult<Vec<ComponentValue<'s, A>, A>> {
+        let mut values = Vec::with_capacity_in(3, self.allocator.clone());
         loop {
             if matches!(
                 peek!(self).token,
@@ -285,7 +285,7 @@ where
             ) {
                 break;
             } else {
-                let value = self.parse::<ComponentValue>()?;
+                let value = self.parse::<ComponentValue<A>>()?;
                 if let ComponentValue::SassNestingDeclaration(..) = &value
                     && matches!(self.syntax, Syntax::Scss | Syntax::Sass)
                 {
@@ -299,8 +299,8 @@ where
         Ok(values)
     }
 
-    fn parse_statements(&mut self, is_top_level: bool) -> PResult<Vec<Statement<'s>>> {
-        let mut statements = Vec::with_capacity(1);
+    fn parse_statements(&mut self, is_top_level: bool) -> PResult<Vec<Statement<'s, A>, A>> {
+        let mut statements = Vec::with_capacity_in(1, self.allocator.clone());
         loop {
             let mut is_block_element = false;
             let TokenWithSpan { token, span } = peek!(self);
@@ -317,7 +317,7 @@ where
                                         statements.push(Statement::QualifiedRule(rule));
                                         is_block_element = true;
                                     }
-                                    Err(error_rule) => match self.parse::<Declaration>() {
+                                    Err(error_rule) => match self.parse::<Declaration<A>>() {
                                         Ok(decl) => {
                                             if is_top_level {
                                                 self.recoverable_errors.push(Error {
@@ -352,7 +352,7 @@ where
                                         statements.push(Statement::QualifiedRule(rule));
                                         is_block_element = true;
                                     }
-                                    Err(error_rule) => match self.parse::<Declaration>() {
+                                    Err(error_rule) => match self.parse::<Declaration<A>>() {
                                         Ok(decl) => {
                                             is_block_element = matches!(
                                                 decl.value.last(),
@@ -396,7 +396,7 @@ where
                                 statements.push(Statement::KeyframeBlock(self.parse()?));
                                 is_block_element = true;
                             } else {
-                                let fn_call = self.parse::<Function>()?;
+                                let fn_call = self.parse::<Function<A>>()?;
                                 is_block_element = matches!(
                                     fn_call.args.last(),
                                     Some(ComponentValue::LessDetachedRuleset(..))
@@ -455,7 +455,7 @@ where
                 }
                 Token::AtKeyword(at_keyword) => match self.syntax {
                     Syntax::Css => {
-                        let at_rule = self.parse::<AtRule>()?;
+                        let at_rule = self.parse::<AtRule<A>>()?;
                         is_block_element = at_rule.block.is_some();
                         statements.push(Statement::AtRule(at_rule));
                     }
@@ -473,7 +473,7 @@ where
                                 });
                             }
                             _ => {
-                                let at_rule = self.parse::<AtRule>()?;
+                                let at_rule = self.parse::<AtRule<A>>()?;
                                 is_block_element = at_rule.block.is_some();
                                 statements.push(Statement::AtRule(at_rule));
                             }
@@ -493,7 +493,7 @@ where
                         } else if let Ok(variable_call) = self.try_parse(LessVariableCall::parse) {
                             statements.push(Statement::LessVariableCall(variable_call));
                         } else {
-                            let at_rule = self.parse::<AtRule>()?;
+                            let at_rule = self.parse::<AtRule<A>>()?;
                             is_block_element = at_rule.block.is_some();
                             statements.push(Statement::AtRule(at_rule));
                         }
@@ -522,9 +522,12 @@ where
                     continue;
                 }
                 Token::At(..) if matches!(self.syntax, Syntax::Scss | Syntax::Sass) => {
-                    let unknown_sass_at_rule = self.parse::<UnknownSassAtRule>()?;
+                    let unknown_sass_at_rule = self.parse::<UnknownSassAtRule<A>>()?;
                     is_block_element = unknown_sass_at_rule.block.is_some();
-                    statements.push(Statement::UnknownSassAtRule(Box::new(unknown_sass_at_rule)));
+                    statements.push(Statement::UnknownSassAtRule(Box::new_in(
+                        unknown_sass_at_rule,
+                        self.allocator.clone(),
+                    )));
                 }
                 Token::Percentage(..)
                     if self.state.in_keyframes_at_rule

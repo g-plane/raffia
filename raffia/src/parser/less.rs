@@ -29,11 +29,11 @@ where
     pub(super) fn parse_less_condition(
         &mut self,
         needs_parens: bool,
-    ) -> PResult<LessCondition<'s>> {
+    ) -> PResult<LessCondition<'s, A>> {
         self.parse_less_condition_recursively(needs_parens, 0)
     }
 
-    fn parse_less_condition_atom(&mut self) -> PResult<LessCondition<'s>> {
+    fn parse_less_condition_atom(&mut self) -> PResult<LessCondition<'s, A>> {
         let left = self
             .parse_less_operation(/* allow_mixin_call */ false)
             .map(LessCondition::Value)?;
@@ -96,9 +96,9 @@ where
             end: right.span().end,
         };
         Ok(LessCondition::Binary(LessBinaryCondition {
-            left: Box::new(left),
+            left: Box::new_in(left, self.allocator.clone()),
             op,
-            right: Box::new(right),
+            right: Box::new_in(right, self.allocator.clone()),
             span,
         }))
     }
@@ -106,7 +106,7 @@ where
     fn parse_less_condition_inside_parens(
         &mut self,
         needs_parens: bool,
-    ) -> PResult<LessCondition<'s>> {
+    ) -> PResult<LessCondition<'s, A>> {
         self.try_parse(|parser| {
             let condition = parser.parse_less_condition(needs_parens);
             if let Ok(LessCondition::Parenthesized(LessParenthesizedCondition {
@@ -146,7 +146,7 @@ where
         &mut self,
         needs_parens: bool,
         precedence: u8,
-    ) -> PResult<LessCondition<'s>> {
+    ) -> PResult<LessCondition<'s, A>> {
         let mut left = if precedence >= PRECEDENCE_AND {
             match &peek!(self).token {
                 Token::LParen(..) => {
@@ -154,7 +154,7 @@ where
                     let condition = self.parse_less_condition_inside_parens(needs_parens)?;
                     let (_, Span { end, .. }) = expect!(self, RParen);
                     LessCondition::Parenthesized(LessParenthesizedCondition {
-                        condition: Box::new(condition),
+                        condition: Box::new_in(condition, self.allocator.clone()),
                         span: Span { start, end },
                     })
                 }
@@ -164,7 +164,7 @@ where
                     let condition = self.parse_less_condition_inside_parens(needs_parens)?;
                     let (_, Span { end, .. }) = expect!(self, RParen);
                     LessCondition::Negated(LessNegatedCondition {
-                        condition: Box::new(condition),
+                        condition: Box::new_in(condition, self.allocator.clone()),
                         span: Span { start, end },
                     })
                 }
@@ -210,9 +210,9 @@ where
                 end: right.span().end,
             };
             left = LessCondition::Binary(LessBinaryCondition {
-                left: Box::new(left),
+                left: Box::new_in(left, self.allocator.clone()),
                 op,
-                right: Box::new(right),
+                right: Box::new_in(right, self.allocator.clone()),
                 span,
             });
         }
@@ -220,7 +220,7 @@ where
         Ok(left)
     }
 
-    pub(super) fn parse_less_interpolated_ident(&mut self) -> PResult<InterpolableIdent<'s>> {
+    pub(super) fn parse_less_interpolated_ident(&mut self) -> PResult<InterpolableIdent<'s, A>> {
         debug_assert_eq!(self.syntax, Syntax::Less);
 
         let (first, Span { start, mut end }) = match peek!(self) {
@@ -290,8 +290,8 @@ where
     pub(super) fn parse_less_interpolated_ident_rest(
         &mut self,
         end: &mut usize,
-    ) -> PResult<Vec<LessInterpolatedIdentElement<'s>>> {
-        let mut elements = vec![];
+    ) -> PResult<Vec<LessInterpolatedIdentElement<'s>, A>> {
+        let mut elements = Vec::new_in(self.allocator.clone());
         loop {
             if let Some((token, span)) = self.tokenizer.scan_ident_template()? {
                 *end = span.end;
@@ -326,20 +326,21 @@ where
 
     pub(super) fn parse_less_maybe_mixin_call_or_with_lookups(
         &mut self,
-    ) -> PResult<ComponentValue<'s>> {
-        let mixin_call = self.parse::<LessMixinCall>()?;
+    ) -> PResult<ComponentValue<'s, A>> {
+        let mixin_call = self.parse::<LessMixinCall<A>>()?;
         if matches!(peek!(self).token, Token::LBracket(..)) {
-            let lookups = self.parse::<LessLookups>()?;
+            let lookups = self.parse::<LessLookups<A>>()?;
             let span = Span {
                 start: mixin_call.span.start,
                 end: lookups.span.end,
             };
-            Ok(ComponentValue::LessNamespaceValue(Box::new(
+            Ok(ComponentValue::LessNamespaceValue(Box::new_in(
                 LessNamespaceValue {
                     callee: LessNamespaceValueCallee::LessMixinCall(mixin_call),
                     lookups,
                     span,
                 },
+                self.allocator.clone(),
             )))
         } else {
             Ok(ComponentValue::LessMixinCall(mixin_call))
@@ -348,7 +349,7 @@ where
 
     pub(super) fn parse_less_maybe_variable_or_with_lookups(
         &mut self,
-    ) -> PResult<ComponentValue<'s>> {
+    ) -> PResult<ComponentValue<'s, A>> {
         let variable = self.parse::<LessVariable>()?;
         if let TokenWithSpan {
             token: Token::LBracket(..),
@@ -356,17 +357,18 @@ where
         } = peek!(self)
             && variable.span.end == span.start
         {
-            let lookups = self.parse::<LessLookups>()?;
+            let lookups = self.parse::<LessLookups<A>>()?;
             let span = Span {
                 start: variable.span.start,
                 end: lookups.span.end,
             };
-            Ok(ComponentValue::LessNamespaceValue(Box::new(
+            Ok(ComponentValue::LessNamespaceValue(Box::new_in(
                 LessNamespaceValue {
                     callee: LessNamespaceValueCallee::LessVariable(variable),
                     lookups,
                     span,
                 },
+                self.allocator.clone(),
             )))
         } else {
             Ok(ComponentValue::LessVariable(variable))
@@ -376,7 +378,7 @@ where
     pub(super) fn parse_less_operation(
         &mut self,
         allow_mixin_call: bool,
-    ) -> PResult<ComponentValue<'s>> {
+    ) -> PResult<ComponentValue<'s, A>> {
         self.parse_less_operation_recursively(allow_mixin_call, 0)
     }
 
@@ -384,14 +386,14 @@ where
         &mut self,
         allow_mixin_call: bool,
         precedence: u8,
-    ) -> PResult<ComponentValue<'s>> {
+    ) -> PResult<ComponentValue<'s, A>> {
         let mut left = if precedence >= PRECEDENCE_MULTIPLY {
             match peek!(self).token {
                 Token::LParen(..) => self
                     .parse_less_parenthesized_operation(allow_mixin_call)
                     .map(ComponentValue::LessParenthesizedOperation)?,
                 Token::Minus(..) => self
-                    .parse::<LessNegativeValue>()
+                    .parse::<LessNegativeValue<A>>()
                     .map(ComponentValue::LessNegativeValue)?,
                 _ => {
                     let value = self.parse_component_value_atom()?;
@@ -530,9 +532,9 @@ where
                             .map(|value| ComponentValue::Number(Number { value, raw, span }))?
                     };
                     left = ComponentValue::LessBinaryOperation(LessBinaryOperation {
-                        left: Box::new(left),
+                        left: Box::new_in(left, self.allocator.clone()),
                         op,
-                        right: Box::new(right),
+                        right: Box::new_in(right, self.allocator.clone()),
                         span,
                     });
                     continue;
@@ -582,9 +584,9 @@ where
                             .map(ComponentValue::Dimension)?
                     };
                     left = ComponentValue::LessBinaryOperation(LessBinaryOperation {
-                        left: Box::new(left),
+                        left: Box::new_in(left, self.allocator.clone()),
                         op,
-                        right: Box::new(right),
+                        right: Box::new_in(right, self.allocator.clone()),
                         span,
                     });
                     continue;
@@ -598,9 +600,9 @@ where
                 end: right.span().end,
             };
             left = ComponentValue::LessBinaryOperation(LessBinaryOperation {
-                left: Box::new(left),
+                left: Box::new_in(left, self.allocator.clone()),
                 op,
-                right: Box::new(right),
+                right: Box::new_in(right, self.allocator.clone()),
                 span,
             });
         }
@@ -611,7 +613,7 @@ where
     fn parse_less_parenthesized_operation(
         &mut self,
         allow_mixin_call: bool,
-    ) -> PResult<LessParenthesizedOperation<'s>> {
+    ) -> PResult<LessParenthesizedOperation<'s, A>> {
         let (_, Span { start, .. }) = expect!(self, LParen);
         let operation = self
             .with_state(ParserState {
@@ -621,12 +623,12 @@ where
             .parse_less_operation(allow_mixin_call)?;
         let (_, Span { end, .. }) = expect!(self, RParen);
         Ok(LessParenthesizedOperation {
-            operation: Box::new(operation),
+            operation: Box::new_in(operation, self.allocator.clone()),
             span: Span { start, end },
         })
     }
 
-    pub(super) fn parse_less_qualified_rule(&mut self) -> PResult<Statement<'s>> {
+    pub(super) fn parse_less_qualified_rule(&mut self) -> PResult<Statement<'s, A>> {
         debug_assert_eq!(self.syntax, Syntax::Less);
 
         let selector_list = self
@@ -634,13 +636,13 @@ where
                 qualified_rule_ctx: Some(QualifiedRuleContext::Selector),
                 ..self.state
             })
-            .parse::<SelectorList>()?;
+            .parse::<SelectorList<A>>()?;
 
         if let Token::Ident(ident) = &peek!(self).token
             && ident.raw == "when"
         {
-            let guard = self.parse::<LessConditions>()?;
-            let block = self.parse::<SimpleBlock>()?;
+            let guard = self.parse::<LessConditions<A>>()?;
+            let block = self.parse::<SimpleBlock<A>>()?;
             let span = Span {
                 start: selector_list.span.start,
                 end: block.span.end,
@@ -661,7 +663,7 @@ where
             ));
         }
 
-        let block = self.parse::<SimpleBlock>()?;
+        let block = self.parse::<SimpleBlock<A>>()?;
         let span = Span {
             start: selector_list.span.start,
             end: block.span.end,
@@ -675,7 +677,7 @@ where
 
     pub(super) fn parse_maybe_hex_color_or_less_mixin_call(
         &mut self,
-    ) -> PResult<ComponentValue<'s>> {
+    ) -> PResult<ComponentValue<'s, A>> {
         debug_assert_eq!(self.syntax, Syntax::Less);
 
         let attempt = self.try_parse(|parser| {
@@ -710,7 +712,7 @@ where
     pub(super) fn parse_maybe_less_list(
         &mut self,
         allow_comma: bool,
-    ) -> PResult<ComponentValue<'s>> {
+    ) -> PResult<ComponentValue<'s, A>> {
         use util::ListSeparatorKind;
 
         let single_value = if allow_comma {
@@ -721,8 +723,8 @@ where
             self.parse_less_operation(/* allow_mixin_call */ true)?
         };
 
-        let mut elements = vec![];
-        let mut comma_spans: Option<Vec<_>> = None;
+        let mut elements = Vec::new_in(self.allocator.clone());
+        let mut comma_spans = None;
         let mut separator = ListSeparatorKind::Unknown;
         let mut end = single_value.span().end;
         loop {
@@ -746,11 +748,9 @@ where
                         }
                         let TokenWithSpan { span, .. } = bump!(self);
                         end = span.end;
-                        if let Some(spans) = &mut comma_spans {
-                            spans.push(span);
-                        } else {
-                            comma_spans = Some(vec![span]);
-                        }
+                        comma_spans
+                            .get_or_insert_with(|| Vec::with_capacity_in(1, self.allocator.clone()))
+                            .push(span);
                     }
                 }
                 Token::Exclamation(..) => {
@@ -802,7 +802,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for LessConditions<'s>
+impl<'s, A> Parse<'s, A> for LessConditions<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -823,8 +823,9 @@ where
         let first = input.parse_less_condition(true)?;
         let mut span = first.span().clone();
 
-        let mut conditions = vec![first];
-        let mut comma_spans = vec![];
+        let mut conditions = Vec::with_capacity_in(1, input.allocator.clone());
+        conditions.push(first);
+        let mut comma_spans = Vec::new_in(input.allocator.clone());
         while let Some((_, comma_span)) = eat!(input, Comma) {
             comma_spans.push(comma_span);
             conditions.push(input.parse_less_condition(true)?);
@@ -843,12 +844,12 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for LessDetachedRuleset<'s>
+impl<'s, A> Parse<'s, A> for LessDetachedRuleset<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        let block = input.parse::<SimpleBlock>()?;
+        let block = input.parse::<SimpleBlock<A>>()?;
         let span = block.span.clone();
         Ok(LessDetachedRuleset { block, span })
     }
@@ -869,12 +870,12 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for LessExtend<'s>
+impl<'s, A> Parse<'s, A> for LessExtend<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        let mut selector = input.parse::<ComplexSelector>()?;
+        let mut selector = input.parse::<ComplexSelector<A>>()?;
 
         let span = selector.span.clone();
         let mut all = None;
@@ -913,18 +914,19 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for LessExtendList<'s>
+impl<'s, A> Parse<'s, A> for LessExtendList<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         debug_assert_eq!(input.syntax, Syntax::Less);
 
-        let first = input.parse::<LessExtend>()?;
+        let first = input.parse::<LessExtend<A>>()?;
         let mut span = first.span.clone();
 
-        let mut elements = vec![first];
-        let mut comma_spans = vec![];
+        let mut elements = Vec::with_capacity_in(1, input.allocator.clone());
+        elements.push(first);
+        let mut comma_spans = Vec::new_in(input.allocator.clone());
         while let Some((_, comma_span)) = eat!(input, Comma) {
             comma_spans.push(comma_span);
             elements.push(input.parse()?);
@@ -942,12 +944,12 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for LessExtendRule<'s>
+impl<'s, A> Parse<'s, A> for LessExtendRule<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        let nesting_selector = input.parse::<NestingSelector>()?;
+        let nesting_selector = input.parse::<NestingSelector<A>>()?;
         if nesting_selector.suffix.is_some() {
             return Err(Error {
                 kind: ErrorKind::ExpectLessExtendRule,
@@ -955,7 +957,7 @@ where
             });
         }
 
-        let pseudo_class_selector = input.parse::<PseudoClassSelector>()?;
+        let pseudo_class_selector = input.parse::<PseudoClassSelector<A>>()?;
         util::assert_no_trivias(&nesting_selector.span, &pseudo_class_selector.span)?;
         let span = Span {
             start: nesting_selector.span.start,
@@ -1000,15 +1002,15 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for LessImportOptions<'s>
+impl<'s, A> Parse<'s, A> for LessImportOptions<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (_, Span { start, .. }) = expect!(input, LParen);
 
-        let mut names = Vec::with_capacity(1);
-        let mut comma_spans = vec![];
+        let mut names = Vec::with_capacity_in(1, input.allocator.clone());
+        let mut comma_spans = Vec::new_in(input.allocator.clone());
         while let Token::Ident(crate::token::Ident {
             raw: "less" | "css" | "multiple" | "once" | "inline" | "reference" | "optional",
             ..
@@ -1031,12 +1033,12 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for LessImportPrelude<'s>
+impl<'s, A> Parse<'s, A> for LessImportPrelude<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        let options = input.parse::<LessImportOptions>()?;
+        let options = input.parse::<LessImportOptions<A>>()?;
         let start = options.span.start;
 
         let href = if matches!(peek!(input).token, Token::Str(..) | Token::StrTemplate(..)) {
@@ -1049,7 +1051,7 @@ where
         let media = if matches!(peek!(input).token, Token::Semicolon(..)) {
             None
         } else {
-            let media = input.parse::<MediaQueryList>()?;
+            let media = input.parse::<MediaQueryList<A>>()?;
             end = media.span.end;
             Some(media)
         };
@@ -1063,7 +1065,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for LessInterpolatedStr<'s>
+impl<'s, A> Parse<'s, A> for LessInterpolatedStr<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1072,9 +1074,10 @@ where
         let quote = first.raw.chars().next().unwrap();
         debug_assert!(quote == '\'' || quote == '"');
         let mut span = first_span.clone();
-        let mut elements = vec![LessInterpolatedStrElement::Static(
+        let mut elements = Vec::with_capacity_in(1, input.allocator.clone());
+        elements.push(LessInterpolatedStrElement::Static(
             (first, first_span).into(),
-        )];
+        ));
 
         let mut is_parsing_static_part = false;
         loop {
@@ -1181,7 +1184,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for LessLookups<'s>
+impl<'s, A> Parse<'s, A> for LessLookups<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1191,7 +1194,8 @@ where
         let first = input.parse::<LessLookup>()?;
         let mut span = first.span.clone();
 
-        let mut lookups = vec![first];
+        let mut lookups = Vec::with_capacity_in(1, input.allocator.clone());
+        lookups.push(first);
         while let Token::LBracket(..) = peek!(input).token {
             lookups.push(input.parse()?);
         }
@@ -1203,21 +1207,21 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for LessMixinCall<'s>
+impl<'s, A> Parse<'s, A> for LessMixinCall<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         debug_assert_eq!(input.syntax, Syntax::Less);
 
-        let callee = input.parse::<LessMixinCallee>()?;
+        let callee = input.parse::<LessMixinCallee<A>>()?;
 
         let mut end = callee.span.end;
         let args = if let Some((_, lparen_span)) = eat!(input, LParen) {
             let mut semicolon_comes_at = 0;
-            let mut args = vec![];
-            let mut comma_spans = vec![];
-            let mut semicolon_spans = vec![];
+            let mut args = Vec::new_in(input.allocator.clone());
+            let mut comma_spans = Vec::new_in(input.allocator.clone());
+            let mut semicolon_spans = Vec::new_in(input.allocator.clone());
             'args: loop {
                 match peek!(input).token {
                     Token::RParen(..) => {
@@ -1225,7 +1229,10 @@ where
                         if semicolon_comes_at > 0 {
                             wrap_less_mixin_args_into_less_list(
                                 &mut args,
-                                mem::take(&mut comma_spans),
+                                mem::replace(
+                                    &mut comma_spans,
+                                    Vec::new_in(input.allocator.clone()),
+                                ),
                                 semicolon_comes_at,
                             )
                             .map_err(|kind| Error {
@@ -1320,7 +1327,7 @@ where
                         let TokenWithSpan { span, .. } = bump!(input);
                         wrap_less_mixin_args_into_less_list(
                             &mut args,
-                            mem::take(&mut comma_spans),
+                            mem::replace(&mut comma_spans, Vec::new_in(input.allocator.clone())),
                             semicolon_comes_at,
                         )
                         .map_err(|kind| Error {
@@ -1386,26 +1393,27 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for LessMixinCallee<'s>
+impl<'s, A> Parse<'s, A> for LessMixinCallee<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        let first_name = input.parse::<LessMixinName>()?;
+        let first_name = input.parse::<LessMixinName<A>>()?;
         let mut span = first_name.span().clone();
 
-        let mut children = vec![LessMixinCalleeChild {
+        let mut children = Vec::with_capacity_in(1, input.allocator.clone());
+        children.push(LessMixinCalleeChild {
             name: first_name,
             combinator: None,
             span: span.clone(),
-        }];
+        });
         loop {
             let combinator = eat!(input, GreaterThan).map(|(_, span)| Combinator {
                 kind: CombinatorKind::Child,
                 span,
             });
             if let Token::Dot(..) | Token::Hash(..) = peek!(input).token {
-                let name = input.parse::<LessMixinName>()?;
+                let name = input.parse::<LessMixinName<A>>()?;
                 let name_span = name.span();
                 let span = Span {
                     start: combinator
@@ -1431,21 +1439,21 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for LessMixinDefinition<'s>
+impl<'s, A> Parse<'s, A> for LessMixinDefinition<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         debug_assert_eq!(input.syntax, Syntax::Less);
 
-        let name = input.parse::<LessMixinName>()?;
+        let name = input.parse::<LessMixinName<A>>()?;
 
         let (_, lparen_span) = expect!(input, LParen);
         let rparen_span;
         let mut semicolon_comes_at = 0;
-        let mut params = vec![];
-        let mut comma_spans = vec![];
-        let mut semicolon_spans = vec![];
+        let mut params = Vec::new_in(input.allocator.clone());
+        let mut comma_spans = Vec::new_in(input.allocator.clone());
+        let mut semicolon_spans = Vec::new_in(input.allocator.clone());
         'params: loop {
             match peek!(input).token {
                 Token::RParen(..) => {
@@ -1474,7 +1482,7 @@ where
                             less_ctx: input.state.less_ctx | LESS_CTX_ALLOW_DIV,
                             ..input.state.clone()
                         })
-                        .parse::<ComponentValue>()?;
+                        .parse::<ComponentValue<A>>()?;
                     let name = {
                         match value {
                             ComponentValue::LessVariable(variable) => {
@@ -1558,7 +1566,7 @@ where
                     if semicolon_comes_at > 0 {
                         wrap_less_mixin_params_into_less_list(
                             &mut params,
-                            mem::take(&mut comma_spans),
+                            mem::replace(&mut comma_spans, Vec::new_in(input.allocator.clone())),
                             semicolon_comes_at,
                         )
                         .map_err(|kind| Error {
@@ -1586,7 +1594,7 @@ where
                 } => {
                     wrap_less_mixin_params_into_less_list(
                         &mut params,
-                        mem::take(&mut comma_spans),
+                        mem::replace(&mut comma_spans, Vec::new_in(input.allocator.clone())),
                         semicolon_comes_at,
                     )
                     .map_err(|kind| Error {
@@ -1635,7 +1643,7 @@ where
                 less_ctx: input.state.less_ctx | LESS_CTX_ALLOW_KEYFRAME_BLOCK,
                 ..input.state.clone()
             })
-            .parse::<SimpleBlock>()?;
+            .parse::<SimpleBlock<A>>()?;
 
         let span = Span {
             start: name.span().start,
@@ -1652,7 +1660,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for LessMixinName<'s>
+impl<'s, A> Parse<'s, A> for LessMixinName<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1736,15 +1744,15 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for LessNamespaceValue<'s>
+impl<'s, A> Parse<'s, A> for LessNamespaceValue<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        let callee = input.parse::<LessNamespaceValueCallee>()?;
+        let callee = input.parse::<LessNamespaceValueCallee<A>>()?;
         let callee_span = callee.span();
 
-        let lookups = input.parse::<LessLookups>()?;
+        let lookups = input.parse::<LessLookups<A>>()?;
         util::assert_no_trivias(callee_span, &lookups.span)?;
 
         let span = Span {
@@ -1759,7 +1767,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for LessNamespaceValueCallee<'s>
+impl<'s, A> Parse<'s, A> for LessNamespaceValueCallee<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1772,7 +1780,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for LessNegativeValue<'s>
+impl<'s, A> Parse<'s, A> for LessNegativeValue<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1782,14 +1790,20 @@ where
             TokenWithSpan {
                 token: Token::AtKeyword(..) | Token::At(..) | Token::DollarVar(..),
                 span,
-            } if minus_span.end == span.start => Box::new(input.parse_component_value_atom()?),
+            } if minus_span.end == span.start => {
+                Box::new_in(input.parse_component_value_atom()?, input.allocator.clone())
+            }
             TokenWithSpan {
                 token: Token::LParen(..),
                 span,
             } if minus_span.end == span.start => {
-                Box::new(ComponentValue::LessParenthesizedOperation(
-                    input.parse_less_parenthesized_operation(/* allow_mixin_call */ true)?,
-                ))
+                Box::new_in(
+                    ComponentValue::LessParenthesizedOperation(
+                        input
+                            .parse_less_parenthesized_operation(/* allow_mixin_call */ true)?,
+                    ),
+                    input.allocator.clone(),
+                )
             }
             TokenWithSpan { token, span } => {
                 use crate::{
@@ -1824,7 +1838,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for LessPlugin<'s>
+impl<'s, A> Parse<'s, A> for LessPlugin<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1842,7 +1856,7 @@ where
             None
         };
 
-        let path = input.parse::<LessPluginPath>()?;
+        let path = input.parse::<LessPluginPath<A>>()?;
         let path_span = path.span();
 
         let span = Span {
@@ -1853,7 +1867,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for LessPluginPath<'s>
+impl<'s, A> Parse<'s, A> for LessPluginPath<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1963,7 +1977,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for LessVariableDeclaration<'s>
+impl<'s, A> Parse<'s, A> for LessVariableDeclaration<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -2033,30 +2047,33 @@ where
     }
 }
 
-fn wrap_less_mixin_params_into_less_list(
-    params: &mut Vec<LessMixinParameter<'_>>,
-    comma_spans: Vec<Span>,
+fn wrap_less_mixin_params_into_less_list<A>(
+    params: &mut Vec<LessMixinParameter<'_, A>, A>,
+    comma_spans: Vec<Span, A>,
     index: usize,
-) -> Result<(), ErrorKind> {
+) -> Result<(), ErrorKind>
+where
+    A: Allocator + Clone,
+{
     if let [first, .., last] = &params[index..] {
         let span = Span {
             start: first.span().start,
             end: last.span().end,
         };
-        let elements = params
-            .drain(index..)
-            .map(|param| {
-                if let LessMixinParameter::Unnamed(LessMixinUnnamedParameter { value, .. }) = param
-                {
-                    Ok(value)
-                } else {
-                    // reject code like this:
-                    // .mixin(@a: 5, @b: 6; @c: 7) {}
-                    // .mixin(@a: 5; @b: 6, @c: 7) {}
-                    Err(ErrorKind::MixedDelimiterKindInLessMixin)
-                }
-            })
-            .collect::<Result<Vec<_>, _>>()?;
+        let mut elements = Vec::with_capacity_in(params.len() - index, params.allocator().clone());
+        while params.len() > index
+            && let Some(param) = params.pop()
+        {
+            if let LessMixinParameter::Unnamed(LessMixinUnnamedParameter { value, .. }) = param {
+                elements.push(value);
+            } else {
+                // reject code like this:
+                // .mixin(@a: 5, @b: 6; @c: 7) {}
+                // .mixin(@a: 5; @b: 6, @c: 7) {}
+                return Err(ErrorKind::MixedDelimiterKindInLessMixin);
+            }
+        }
+        elements.reverse();
         debug_assert!(elements.len() - comma_spans.len() <= 1);
         params.push(LessMixinParameter::Unnamed(LessMixinUnnamedParameter {
             value: ComponentValue::LessList(LessList {
@@ -2070,29 +2087,33 @@ fn wrap_less_mixin_params_into_less_list(
     Ok(())
 }
 
-fn wrap_less_mixin_args_into_less_list(
-    args: &mut Vec<LessMixinArgument<'_>>,
-    comma_spans: Vec<Span>,
+fn wrap_less_mixin_args_into_less_list<A>(
+    args: &mut Vec<LessMixinArgument<'_, A>, A>,
+    comma_spans: Vec<Span, A>,
     index: usize,
-) -> Result<(), ErrorKind> {
+) -> Result<(), ErrorKind>
+where
+    A: Allocator + Clone,
+{
     if let [first, .., last] = &args[index..] {
         let span = Span {
             start: first.span().start,
             end: last.span().end,
         };
-        let elements = args
-            .drain(index..)
-            .map(|param| {
-                if let LessMixinArgument::Value(value) = param {
-                    Ok(value)
-                } else {
-                    // reject code like this:
-                    // .mixin(@a: 5, @b: 6; @c: 7) {}
-                    // .mixin(@a: 5; @b: 6, @c: 7) {}
-                    Err(ErrorKind::MixedDelimiterKindInLessMixin)
-                }
-            })
-            .collect::<Result<Vec<_>, _>>()?;
+        let mut elements = Vec::with_capacity_in(args.len() - index, args.allocator().clone());
+        while args.len() > index
+            && let Some(arg) = args.pop()
+        {
+            if let LessMixinArgument::Value(value) = arg {
+                elements.push(value);
+            } else {
+                // reject code like this:
+                // .mixin(@a: 5, @b: 6; @c: 7) {}
+                // .mixin(@a: 5; @b: 6, @c: 7) {}
+                return Err(ErrorKind::MixedDelimiterKindInLessMixin);
+            }
+        }
+        elements.reverse();
         debug_assert!(elements.len() - comma_spans.len() <= 1);
         args.push(LessMixinArgument::Value(ComponentValue::LessList(
             LessList {
@@ -2105,7 +2126,10 @@ fn wrap_less_mixin_args_into_less_list(
     Ok(())
 }
 
-fn can_be_division_operand(left: &ComponentValue) -> bool {
+fn can_be_division_operand<A>(left: &ComponentValue<A>) -> bool
+where
+    A: Allocator,
+{
     matches!(
         left,
         ComponentValue::LessVariable(..)

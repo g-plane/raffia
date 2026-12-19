@@ -58,6 +58,7 @@ where
             source: self.source,
             syntax: self.syntax,
             options: self.options,
+            allocator: self.allocator.clone(),
             tokenizer: Tokenizer::new(self.source, self.syntax, self.allocator.clone()),
             state: Default::default(),
             recoverable_errors: Vec::new_in(self.allocator),

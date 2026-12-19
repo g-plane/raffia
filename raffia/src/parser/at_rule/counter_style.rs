@@ -11,7 +11,7 @@ impl<'s, A> Parser<'s, A>
 where
     A: Allocator + Clone,
 {
-    pub(super) fn parse_counter_style_prelude(&mut self) -> PResult<InterpolableIdent<'s>> {
+    pub(super) fn parse_counter_style_prelude(&mut self) -> PResult<InterpolableIdent<'s, A>> {
         let ident = self.parse()?;
         if let InterpolableIdent::Literal(ident) = &ident
             && (util::is_css_wide_keyword(&ident.name) || ident.name.eq_ignore_ascii_case("none"))

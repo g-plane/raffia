@@ -18,11 +18,11 @@ impl<'s, A> Parser<'s, A>
 where
     A: Allocator + Clone,
 {
-    pub(in crate::parser) fn parse_calc_expr(&mut self) -> PResult<ComponentValue<'s>> {
+    pub(in crate::parser) fn parse_calc_expr(&mut self) -> PResult<ComponentValue<'s, A>> {
         self.parse_calc_expr_recursively(0)
     }
 
-    fn parse_calc_expr_recursively(&mut self, precedence: u8) -> PResult<ComponentValue<'s>> {
+    fn parse_calc_expr_recursively(&mut self, precedence: u8) -> PResult<ComponentValue<'s, A>> {
         let mut left = if precedence >= PRECEDENCE_MULTIPLY {
             if eat!(self, LParen).is_some() {
                 let expr = self.parse_calc_expr()?;
@@ -68,9 +68,9 @@ where
                 end: right.span().end,
             };
             left = ComponentValue::Calc(Calc {
-                left: Box::new(left),
+                left: Box::new_in(left, self.allocator.clone()),
                 op: operator,
-                right: Box::new(right),
+                right: Box::new_in(right, self.allocator.clone()),
                 span,
             });
         }
@@ -78,7 +78,7 @@ where
         Ok(left)
     }
 
-    pub(super) fn parse_component_value_atom(&mut self) -> PResult<ComponentValue<'s>> {
+    pub(super) fn parse_component_value_atom(&mut self) -> PResult<ComponentValue<'s, A>> {
         let token_with_span = peek!(self);
         match &token_with_span.token {
             Token::Ident(token) => {
@@ -101,7 +101,7 @@ where
                         }
                     }
                 }
-                let ident = self.parse::<InterpolableIdent>()?;
+                let ident = self.parse::<InterpolableIdent<A>>()?;
                 let ident_end = ident.span().end;
                 match peek!(self) {
                     TokenWithSpan {
@@ -139,7 +139,10 @@ where
                                     end,
                                 };
                                 Ok(ComponentValue::Function(Function {
-                                    name: FunctionName::SassQualifiedName(Box::new(name)),
+                                    name: FunctionName::SassQualifiedName(Box::new_in(
+                                        name,
+                                        self.allocator.clone(),
+                                    )),
                                     args,
                                     span,
                                 }))
@@ -294,7 +297,7 @@ where
         }
     }
 
-    pub(super) fn parse_dashed_ident(&mut self) -> PResult<InterpolableIdent<'s>> {
+    pub(super) fn parse_dashed_ident(&mut self) -> PResult<InterpolableIdent<'s, A>> {
         let ident = self.parse()?;
         if let InterpolableIdent::Literal(ident) = &ident
             && !ident.name.starts_with("--")
@@ -307,10 +310,13 @@ where
         Ok(ident)
     }
 
-    pub(super) fn parse_function(&mut self, name: InterpolableIdent<'s>) -> PResult<Function<'s>> {
+    pub(super) fn parse_function(
+        &mut self,
+        name: InterpolableIdent<'s, A>,
+    ) -> PResult<Function<'s, A>> {
         expect!(self, LParen);
         let args = if let Token::RParen(..) = &peek!(self).token {
-            vec![]
+            Vec::new_in(self.allocator.clone())
         } else if let InterpolableIdent::Literal(ident) = &name {
             if ident.name.eq_ignore_ascii_case("calc")
                 || ident.name.eq_ignore_ascii_case("-webkit-calc")
@@ -336,7 +342,7 @@ where
                 || ident.name.eq_ignore_ascii_case("pow")
                 || ident.name.eq_ignore_ascii_case("log")
             {
-                let mut values = Vec::with_capacity(1);
+                let mut values = Vec::with_capacity_in(1, self.allocator.clone());
                 loop {
                     match peek!(self) {
                         TokenWithSpan {
@@ -366,7 +372,7 @@ where
                             };
                             values.push(ComponentValue::SassArbitraryArgument(
                                 SassArbitraryArgument {
-                                    value: Box::new(value),
+                                    value: Box::new_in(value, self.allocator.clone()),
                                     span,
                                 },
                             ));
@@ -377,12 +383,18 @@ where
                 }
                 values
             } else if ident.name.eq_ignore_ascii_case("element") {
-                vec![self.parse().map(ComponentValue::IdSelector)?]
+                let mut args = Vec::with_capacity_in(1, self.allocator.clone());
+                args.push(self.parse().map(ComponentValue::IdSelector)?);
+                args
             } else if ident.name.eq_ignore_ascii_case("type") {
-                vec![self.parse().map(ComponentValue::Syntax)?]
+                let mut args = Vec::with_capacity_in(1, self.allocator.clone());
+                args.push(self.parse().map(ComponentValue::Syntax)?);
+                args
             } else if self.syntax == Syntax::Less && matches!(ident.raw, "boolean" | "if") {
-                let condition =
-                    ComponentValue::LessCondition(Box::new(self.parse_less_condition(false)?));
+                let condition = ComponentValue::LessCondition(Box::new_in(
+                    self.parse_less_condition(false)?,
+                    self.allocator.clone(),
+                ));
                 let mut args = self.parse_function_args()?;
                 args.insert(0, condition);
                 args
@@ -404,8 +416,8 @@ where
         })
     }
 
-    pub(super) fn parse_function_args(&mut self) -> PResult<Vec<ComponentValue<'s>>> {
-        let mut values = Vec::with_capacity(4);
+    pub(super) fn parse_function_args(&mut self) -> PResult<Vec<ComponentValue<'s, A>, A>> {
+        let mut values = Vec::with_capacity_in(4, self.allocator.clone());
         loop {
             match &peek!(self).token {
                 Token::RParen(..) | Token::Eof(..) => break,
@@ -441,13 +453,13 @@ where
                             span.start = value.span().start;
                             values.push(ComponentValue::SassArbitraryArgument(
                                 SassArbitraryArgument {
-                                    value: Box::new(value),
+                                    value: Box::new_in(value, self.allocator.clone()),
                                     span,
                                 },
                             ));
                         } else if let ComponentValue::SassVariable(sass_var) = value {
                             if let Some((_, colon_span)) = eat!(self, Colon) {
-                                let value = self.parse::<ComponentValue>()?;
+                                let value = self.parse::<ComponentValue<A>>()?;
                                 let span = Span {
                                     start: sass_var.span.start,
                                     end: value.span().end,
@@ -456,7 +468,7 @@ where
                                     SassKeywordArgument {
                                         name: sass_var,
                                         colon_span,
-                                        value: Box::new(value),
+                                        value: Box::new_in(value, self.allocator.clone()),
                                         span,
                                     },
                                 ));
@@ -497,11 +509,11 @@ where
         })
     }
 
-    fn parse_src_url(&mut self, name: Ident<'s>) -> PResult<Url<'s>> {
+    fn parse_src_url(&mut self, name: Ident<'s>) -> PResult<Url<'s, A>> {
         // caller of `parse_src_url` should make sure there're no whitespaces before paren
         expect!(self, LParen);
         let value = if matches!(peek!(self).token, Token::Str(..) | Token::StrTemplate(..)) {
-            Some(UrlValue::Str(self.parse::<InterpolableStr>()?))
+            Some(UrlValue::Str(self.parse::<InterpolableStr<A>>()?))
         } else {
             None
         };
@@ -509,7 +521,7 @@ where
             peek!(self).token,
             Token::Ident(..) | Token::HashLBrace(..) | Token::AtLBraceVar(..)
         ) {
-            let mut modifiers = Vec::with_capacity(1);
+            let mut modifiers = Vec::with_capacity_in(1, self.allocator.clone());
             loop {
                 modifiers.push(self.parse()?);
                 if let Token::RParen(..) = &peek!(self).token {
@@ -518,7 +530,7 @@ where
             }
             modifiers
         } else {
-            Vec::new()
+            Vec::new_in(self.allocator.clone())
         };
         let end = expect!(self, RParen).1.end;
         let span = Span {
@@ -714,13 +726,13 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for BracketBlock<'s>
+impl<'s, A> Parse<'s, A> for BracketBlock<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let start = expect!(input, LBracket).1.start;
-        let mut value = Vec::with_capacity(3);
+        let mut value = Vec::with_capacity_in(3, input.allocator.clone());
         while !matches!(peek!(input).token, Token::RBracket(..)) {
             value.push(input.parse()?);
         }
@@ -732,7 +744,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for ComponentValue<'s>
+impl<'s, A> Parse<'s, A> for ComponentValue<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -747,16 +759,16 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for ComponentValues<'s>
+impl<'s, A> Parse<'s, A> for ComponentValues<'s, A>
 where
     A: Allocator + Clone,
 {
     /// This is for public-use only. For internal code of Raffia, **DO NOT** use.
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        let first = input.parse::<ComponentValue>()?;
+        let first = input.parse::<ComponentValue<A>>()?;
         let mut span = first.span().clone();
 
-        let mut values = Vec::with_capacity(4);
+        let mut values = Vec::with_capacity_in(4, input.allocator.clone());
         values.push(first);
         loop {
             match &peek!(input).token {
@@ -817,12 +829,12 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for Function<'s>
+impl<'s, A> Parse<'s, A> for Function<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        let name = input.parse::<FunctionName>()?;
+        let name = input.parse::<FunctionName<A>>()?;
         match peek!(input) {
             TokenWithSpan {
                 token: Token::LParen(..),
@@ -854,7 +866,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for FunctionName<'s>
+impl<'s, A> Parse<'s, A> for FunctionName<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -871,12 +883,13 @@ where
                         start: ident.span.start,
                         end: member.span.end,
                     };
-                    Ok(FunctionName::SassQualifiedName(Box::new(
+                    Ok(FunctionName::SassQualifiedName(Box::new_in(
                         SassQualifiedName {
                             module: ident,
                             member: SassModuleMemberName::Ident(member),
                             span,
                         },
+                        input.allocator.clone(),
                     )))
                 } else {
                     Ok(FunctionName::Ident(InterpolableIdent::Literal(ident)))
@@ -925,7 +938,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for InterpolableIdent<'s>
+impl<'s, A> Parse<'s, A> for InterpolableIdent<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -948,7 +961,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for InterpolableStr<'s>
+impl<'s, A> Parse<'s, A> for InterpolableStr<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1027,7 +1040,7 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for Url<'s>
+impl<'s, A> Parse<'s, A> for Url<'s, A>
 where
     A: Allocator + Clone,
 {
@@ -1061,7 +1074,7 @@ where
                 peek!(input).token,
                 Token::Ident(..) | Token::HashLBrace(..) | Token::AtLBraceVar(..)
             ) {
-                let mut modifiers = Vec::with_capacity(1);
+                let mut modifiers = Vec::with_capacity_in(1, input.allocator.clone());
                 loop {
                     modifiers.push(input.parse()?);
                     if let Token::RParen(..) = &peek!(input).token {
@@ -1070,7 +1083,7 @@ where
                 }
                 modifiers
             } else {
-                Vec::new()
+                Vec::new_in(input.allocator.clone())
             };
             let end = expect!(input, RParen).1.end;
             let span = Span {
@@ -1091,7 +1104,7 @@ where
             Ok(Url {
                 name: (prefix, prefix_span).into(),
                 value: Some(UrlValue::Raw(value)),
-                modifiers: vec![],
+                modifiers: Vec::new_in(input.allocator.clone()),
                 span,
             })
         } else {
@@ -1101,7 +1114,7 @@ where
                     span: bump!(input).span,
                 }),
                 Syntax::Scss | Syntax::Sass => {
-                    let value = input.parse::<SassInterpolatedUrl>()?;
+                    let value = input.parse::<SassInterpolatedUrl<A>>()?;
                     let span = Span {
                         start: prefix_span.start,
                         end: value.span.end + 1, // `)` is consumed, but span excludes it
@@ -1109,7 +1122,7 @@ where
                     Ok(Url {
                         name: (prefix, prefix_span).into(),
                         value: Some(UrlValue::SassInterpolated(value)),
-                        modifiers: vec![],
+                        modifiers: Vec::new_in(input.allocator.clone()),
                         span,
                     })
                 }
@@ -1123,7 +1136,7 @@ where
                     Ok(Url {
                         name: (prefix, prefix_span).into(),
                         value: Some(value),
-                        modifiers: vec![],
+                        modifiers: Vec::new_in(input.allocator.clone()),
                         span,
                     })
                 }
@@ -1132,12 +1145,12 @@ where
     }
 }
 
-impl<'s, A> Parse<'s, A> for UrlModifier<'s>
+impl<'s, A> Parse<'s, A> for UrlModifier<'s, A>
 where
     A: Allocator + Clone,
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
-        let ident = input.parse::<InterpolableIdent>()?;
+        let ident = input.parse::<InterpolableIdent<A>>()?;
         if let TokenWithSpan {
             token: Token::LParen(..),
             span,

@@ -3,7 +3,7 @@ use crate::{Parse, ast::*, error::PResult};
 use std::alloc::Allocator;
 
 // https://www.w3.org/TR/css-color-5/#at-profile
-impl<'s, A> Parse<'s, A> for ColorProfilePrelude<'s>
+impl<'s, A> Parse<'s, A> for ColorProfilePrelude<'s, A>
 where
     A: Allocator + Clone,
 {
