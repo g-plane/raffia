@@ -29,6 +29,13 @@ type SassParams<'s, A> = (
     Vec<Span, A>, // comma spans
     usize,        // end pos
 );
+struct SassArgs<'s, A>
+where
+    A: Allocator,
+{
+    args: Vec<ComponentValue<'s, A>, A>,
+    comma_spans: Vec<Span, A>,
+}
 
 impl<'s, A> Parser<'s, A>
 where
@@ -535,12 +542,10 @@ where
         ))
     }
 
-    fn parse_sass_invocation_args(
-        &mut self,
-    ) -> PResult<(Vec<ComponentValue<'s, A>, A>, Vec<Span, A>)> {
+    fn parse_sass_invocation_args(&mut self) -> PResult<SassArgs<'s, A>> {
         debug_assert!(matches!(self.syntax, Syntax::Scss | Syntax::Sass));
 
-        let mut values = Vec::with_capacity_in(4, self.allocator.clone());
+        let mut args = Vec::with_capacity_in(4, self.allocator.clone());
         let mut comma_spans = Vec::new_in(self.allocator.clone());
         while !matches!(peek!(self).token, Token::RParen(..) | Token::Eof(..)) {
             if matches!(peek!(self).token, Token::Comma(..)) {
@@ -557,7 +562,7 @@ where
                         start: value.span().start,
                         end: span.end,
                     };
-                    values.push(ComponentValue::SassArbitraryArgument(
+                    args.push(ComponentValue::SassArbitraryArgument(
                         SassArbitraryArgument {
                             value: Box::new_in(value, self.allocator.clone()),
                             span,
@@ -570,25 +575,25 @@ where
                             start: sass_var.span.start,
                             end: value.span().end,
                         };
-                        values.push(ComponentValue::SassKeywordArgument(SassKeywordArgument {
+                        args.push(ComponentValue::SassKeywordArgument(SassKeywordArgument {
                             name: sass_var,
                             colon_span,
                             value: Box::new_in(value, self.allocator.clone()),
                             span,
                         }));
                     } else {
-                        values.push(ComponentValue::SassVariable(sass_var));
+                        args.push(ComponentValue::SassVariable(sass_var));
                     }
                 } else {
-                    values.push(value);
+                    args.push(value);
                 }
             }
             if !matches!(peek!(self).token, Token::RParen(..) | Token::Eof(..)) {
                 comma_spans.push(expect!(self, Comma).1);
             }
         }
-        debug_assert!(values.len() - comma_spans.len() <= 1);
-        Ok((values, comma_spans))
+        debug_assert!(args.len() - comma_spans.len() <= 1);
+        Ok(SassArgs { args, comma_spans })
     }
 
     fn parse_sass_module_config(
@@ -908,7 +913,7 @@ where
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (_, Span { start, .. }) = expect!(input, LParen);
-        let (args, comma_spans) = input.parse_sass_invocation_args()?;
+        let SassArgs { args, comma_spans } = input.parse_sass_invocation_args()?;
         let (_, Span { end, .. }) = expect!(input, RParen);
         Ok(SassContent {
             args,
@@ -1336,7 +1341,7 @@ where
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (_, Span { start, .. }) = expect!(input, LParen);
-        let (args, comma_spans) = input.parse_sass_invocation_args()?;
+        let SassArgs { args, comma_spans } = input.parse_sass_invocation_args()?;
         let (_, Span { end, .. }) = expect!(input, RParen);
         Ok(SassIncludeArgs {
             args,

@@ -611,6 +611,7 @@ impl<'s, A> Parser<'s, A>
 where
     A: Allocator + Clone,
 {
+    #[expect(clippy::type_complexity)]
     pub(super) fn parse_unknown_at_rule(
         &mut self,
     ) -> PResult<(

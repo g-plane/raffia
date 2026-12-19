@@ -11,6 +11,15 @@ use crate::{
 };
 use std::alloc::Allocator;
 
+struct Params<'s, A>
+where
+    A: Allocator,
+{
+    params: Vec<FunctionParam<'s, A>, A>,
+    comma_spans: Vec<Span, A>,
+    close_paren_span: Span,
+}
+
 // https://drafts.csswg.org/css-mixins-1/#apply-rule
 impl<'s, A> Parse<'s, A> for Apply<'s, A>
 where
@@ -156,7 +165,11 @@ where
         let mut span = name.span.clone();
         let (_, open_paren_span) = expect_without_trivias!(input, LParen);
 
-        let (params, param_comma_spans, close_paren_span) = input.parse_params(&mut span)?;
+        let Params {
+            params,
+            comma_spans: param_comma_spans,
+            close_paren_span,
+        } = input.parse_params(&mut span)?;
 
         let returns = if let Token::Ident(ident) = &peek!(input).token
             && ident.raw.eq_ignore_ascii_case("returns")
@@ -201,7 +214,11 @@ where
         };
         let mut span = name.span.clone();
 
-        let (params, param_comma_spans, close_paren_span) = input.parse_params(&mut span)?;
+        let Params {
+            params,
+            comma_spans: param_comma_spans,
+            close_paren_span,
+        } = input.parse_params(&mut span)?;
 
         Ok(Mixin::FunctionSignature(Box::new_in(
             FunctionSignature {
@@ -314,10 +331,7 @@ impl<'s, A> Parser<'s, A>
 where
     A: Allocator + Clone,
 {
-    fn parse_params(
-        &mut self,
-        outer_span: &mut Span,
-    ) -> PResult<(Vec<FunctionParam<'s, A>, A>, Vec<Span, A>, Span)> {
+    fn parse_params(&mut self, outer_span: &mut Span) -> PResult<Params<'s, A>> {
         let mut params = Vec::new_in(self.allocator.clone());
         let mut comma_spans = Vec::new_in(self.allocator.clone());
         let close_paren_span = loop {
@@ -333,6 +347,10 @@ where
                 comma_spans.push(expect!(self, Comma).1);
             }
         };
-        Ok((params, comma_spans, close_paren_span))
+        Ok(Params {
+            params,
+            comma_spans,
+            close_paren_span,
+        })
     }
 }
