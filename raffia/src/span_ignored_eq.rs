@@ -1,5 +1,5 @@
 use crate::Span;
-use std::borrow::Cow;
+use std::{alloc::Allocator, borrow::Cow};
 
 /// Compare equality of two AST nodes without respecting their spans.
 ///
@@ -81,9 +81,10 @@ impl SpanIgnoredEq for char {
     }
 }
 
-impl<T> SpanIgnoredEq for Vec<T>
+impl<T, A> SpanIgnoredEq for Vec<T, A>
 where
     T: SpanIgnoredEq,
+    A: Allocator,
 {
     #[inline]
     fn span_ignored_eq(&self, other: &Self) -> bool {
@@ -109,9 +110,10 @@ where
     }
 }
 
-impl<T> SpanIgnoredEq for Box<T>
+impl<T, A> SpanIgnoredEq for Box<T, A>
 where
     T: SpanIgnoredEq,
+    A: Allocator,
 {
     #[inline]
     fn span_ignored_eq(&self, other: &Self) -> bool {
