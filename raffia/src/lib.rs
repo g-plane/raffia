@@ -142,6 +142,7 @@
 pub use config::{ParserOptions, Syntax};
 pub use parser::{Parse, Parser, ParserBuilder};
 pub use pos::{Span, Spanned};
+#[cfg(feature = "span_ignored_eq")]
 pub use span_ignored_eq::SpanIgnoredEq;
 pub use tokenizer::token;
 
@@ -152,6 +153,7 @@ mod parser;
 pub mod pos;
 #[cfg(feature = "serialize")]
 mod ser;
+#[cfg(feature = "span_ignored_eq")]
 mod span_ignored_eq;
 mod tokenizer;
 mod util;

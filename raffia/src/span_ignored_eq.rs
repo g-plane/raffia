@@ -1,4 +1,4 @@
-use crate::Span;
+use crate::{Span, token::TokenWithSpan};
 use std::{alloc::Allocator, borrow::Cow};
 
 /// Compare equality of two AST nodes without respecting their spans.
@@ -6,8 +6,8 @@ use std::{alloc::Allocator, borrow::Cow};
 /// This allows to compare AST nodes content
 /// while they're in different locations of syntax tree.
 pub trait SpanIgnoredEq {
-    /// Compare equality of two AST nodes without respecting their spans.
     #[must_use]
+    /// Compare equality of two AST nodes without respecting their spans.
     fn span_ignored_eq(&self, other: &Self) -> bool;
 }
 
@@ -118,5 +118,12 @@ where
     #[inline]
     fn span_ignored_eq(&self, other: &Self) -> bool {
         self.as_ref().span_ignored_eq(other.as_ref())
+    }
+}
+
+impl SpanIgnoredEq for TokenWithSpan<'_> {
+    #[inline]
+    fn span_ignored_eq(&self, other: &Self) -> bool {
+        self.token == other.token
     }
 }
