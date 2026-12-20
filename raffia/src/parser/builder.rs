@@ -33,9 +33,8 @@ where
     #[inline]
     /// Create a parser builder from given source code with specific allocator.
     pub fn new_in(source: &'s str, allocator: A) -> ParserBuilder<'s, A> {
-        let source = source.strip_prefix('\u{feff}').unwrap_or(source);
         ParserBuilder {
-            source,
+            source: source.trim_prefix('\u{feff}'),
             syntax: Syntax::default(),
             options: Default::default(),
             allocator,
