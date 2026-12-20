@@ -23,12 +23,6 @@ const PRECEDENCE_EQUALITY: u8 = 3;
 const PRECEDENCE_AND: u8 = 2;
 const PRECEDENCE_OR: u8 = 1;
 
-type SassParams<'s, A> = (
-    Vec<SassParameter<'s, A>, A>,
-    Option<SassArbitraryParameter<'s>>,
-    Vec<Span, A>, // comma spans
-    usize,        // end pos
-);
 struct SassArgs<'s, A>
 where
     A: Allocator,
@@ -672,95 +666,6 @@ where
             flags,
             span,
         })
-    }
-
-    /// This method will consume `)` token.
-    fn parse_sass_params(&mut self) -> PResult<SassParams<'s, A>> {
-        let mut parameters = Vec::new_in(self.allocator.clone());
-        let mut arbitrary_parameter = None;
-        let mut comma_spans = Vec::new_in(self.allocator.clone());
-        let end;
-        loop {
-            if let Some((_, span)) = eat!(self, RParen) {
-                end = span.end;
-                break;
-            }
-
-            let name = self.parse::<SassVariable>()?;
-            let token_with_span = bump!(self);
-            match token_with_span.token {
-                Token::Comma(..) => {
-                    let span = name.span.clone();
-                    parameters.push(SassParameter {
-                        name,
-                        default_value: None,
-                        span,
-                    });
-                    comma_spans.push(token_with_span.span);
-                    continue;
-                }
-                Token::Colon(..) => {
-                    let value = self.parse_maybe_sass_list(/* allow_comma */ false)?;
-                    let end = value.span().end;
-                    let default_value_span = Span {
-                        start: token_with_span.span.start,
-                        end,
-                    };
-                    let span = Span {
-                        start: name.span.start,
-                        end,
-                    };
-                    parameters.push(SassParameter {
-                        name,
-                        default_value: Some(SassParameterDefaultValue {
-                            colon_span: token_with_span.span,
-                            value,
-                            span: default_value_span,
-                        }),
-                        span,
-                    });
-                }
-                Token::DotDotDot(..) => {
-                    let span = Span {
-                        start: name.span().start,
-                        end: token_with_span.span.end,
-                    };
-                    arbitrary_parameter = Some(SassArbitraryParameter { name, span });
-                    if let Some((_, comma_span)) = eat!(self, Comma) {
-                        comma_spans.push(comma_span);
-                    }
-                    end = expect!(self, RParen).1.end;
-                    break;
-                }
-                Token::RParen(..) => {
-                    let span = name.span.clone();
-                    parameters.push(SassParameter {
-                        name,
-                        default_value: None,
-                        span,
-                    });
-                    end = token_with_span.span.end;
-                    break;
-                }
-                token => {
-                    return Err(Error {
-                        kind: ErrorKind::Unexpected(")", token.symbol()),
-                        span: token_with_span.span,
-                    });
-                }
-            }
-            if let Some((_, span)) = eat!(self, RParen) {
-                end = span.end;
-                break;
-            } else {
-                comma_spans.push(expect!(self, Comma).1);
-            }
-        }
-
-        debug_assert!(
-            parameters.len() + arbitrary_parameter.iter().count() - comma_spans.len() <= 1
-        );
-        Ok((parameters, arbitrary_parameter, comma_spans, end))
     }
 
     pub(super) fn parse_sass_qualified_name(
@@ -1589,7 +1494,89 @@ where
 {
     fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
         let (_, Span { start, .. }) = expect!(input, LParen);
-        let (params, arbitrary_param, comma_spans, end) = input.parse_sass_params()?;
+
+        let mut params = Vec::new_in(input.allocator.clone());
+        let mut arbitrary_param = None;
+        let mut comma_spans = Vec::new_in(input.allocator.clone());
+        let end;
+        loop {
+            if let Some((_, span)) = eat!(input, RParen) {
+                end = span.end;
+                break;
+            }
+
+            let name = input.parse::<SassVariable>()?;
+            let token_with_span = bump!(input);
+            match token_with_span.token {
+                Token::Comma(..) => {
+                    let span = name.span.clone();
+                    params.push(SassParameter {
+                        name,
+                        default_value: None,
+                        span,
+                    });
+                    comma_spans.push(token_with_span.span);
+                    continue;
+                }
+                Token::Colon(..) => {
+                    let value = input.parse_maybe_sass_list(/* allow_comma */ false)?;
+                    let end = value.span().end;
+                    let default_value_span = Span {
+                        start: token_with_span.span.start,
+                        end,
+                    };
+                    let span = Span {
+                        start: name.span.start,
+                        end,
+                    };
+                    params.push(SassParameter {
+                        name,
+                        default_value: Some(SassParameterDefaultValue {
+                            colon_span: token_with_span.span,
+                            value,
+                            span: default_value_span,
+                        }),
+                        span,
+                    });
+                }
+                Token::DotDotDot(..) => {
+                    let span = Span {
+                        start: name.span().start,
+                        end: token_with_span.span.end,
+                    };
+                    arbitrary_param = Some(SassArbitraryParameter { name, span });
+                    if let Some((_, comma_span)) = eat!(input, Comma) {
+                        comma_spans.push(comma_span);
+                    }
+                    end = expect!(input, RParen).1.end;
+                    break;
+                }
+                Token::RParen(..) => {
+                    let span = name.span.clone();
+                    params.push(SassParameter {
+                        name,
+                        default_value: None,
+                        span,
+                    });
+                    end = token_with_span.span.end;
+                    break;
+                }
+                token => {
+                    return Err(Error {
+                        kind: ErrorKind::Unexpected(")", token.symbol()),
+                        span: token_with_span.span,
+                    });
+                }
+            }
+            if let Some((_, span)) = eat!(input, RParen) {
+                end = span.end;
+                break;
+            } else {
+                comma_spans.push(expect!(input, Comma).1);
+            }
+        }
+
+        debug_assert!(params.len() + arbitrary_param.iter().count() - comma_spans.len() <= 1);
         Ok(SassParameters {
             params,
             arbitrary_param,
