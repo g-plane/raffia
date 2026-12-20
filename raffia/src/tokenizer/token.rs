@@ -1,8 +1,6 @@
 //! All supported tokens, and with comments.
 
 use crate::pos::Span;
-#[cfg(feature = "variant_helpers")]
-use raffia_macro::EnumAsIs;
 #[cfg(feature = "span_ignored_eq")]
 use raffia_macro::SpanIgnoredEq;
 use raffia_macro::Spanned;
@@ -22,7 +20,6 @@ pub struct Comment<'s> {
 #[derive(Clone, Debug, Spanned, PartialEq)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum CommentKind {
     Block,
     Line,
@@ -30,7 +27,6 @@ pub enum CommentKind {
 
 #[derive(Clone, Debug, PartialEq)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum Token<'s> {
     Eof(Eof),
     Ampersand(Ampersand),

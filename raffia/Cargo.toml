@@ -22,4 +22,3 @@ serde_json = "1.0"
 config_serde = ["serde"]
 serialize = ["serde"]
 span_ignored_eq = ["raffia_macro/span_ignored_eq"]
-variant_helpers = ["raffia_macro/variant_helpers"]

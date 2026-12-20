@@ -3,8 +3,6 @@
 #[cfg(feature = "serialize")]
 use crate::ser::{serialize_box, serialize_opt_vec, serialize_vec};
 use crate::{pos::Span, tokenizer::TokenWithSpan};
-#[cfg(feature = "variant_helpers")]
-use raffia_macro::EnumAsIs;
 #[cfg(feature = "span_ignored_eq")]
 use raffia_macro::SpanIgnoredEq;
 use raffia_macro::Spanned;
@@ -30,7 +28,6 @@ pub struct AnPlusB {
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum Apply<'s, A = Global>
 where
     A: Allocator,
@@ -59,7 +56,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum AtRulePrelude<'s, A = Global>
 where
     A: Allocator,
@@ -184,7 +180,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum AttributeSelectorValue<'s, A = Global>
 where
     A: Allocator,
@@ -261,7 +256,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum ColorProfilePrelude<'s, A = Global>
 where
     A: Allocator,
@@ -313,7 +307,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum ComplexSelectorChild<'s, A = Global>
 where
     A: Allocator,
@@ -327,7 +320,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum ComponentValue<'s, A = Global>
 where
     A: Allocator,
@@ -438,7 +430,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum ContainerConditionKind<'s, A = Global>
 where
     A: Allocator,
@@ -510,7 +501,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum CssType<'s, A = Global>
 where
     A: Allocator,
@@ -538,7 +528,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum CustomMediaValue<'s, A = Global>
 where
     A: Allocator,
@@ -683,7 +672,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum DocumentPreludeMatcher<'s, A = Global>
 where
     A: Allocator,
@@ -697,7 +685,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum FontFamilyName<'s, A = Global>
 where
     A: Allocator,
@@ -726,7 +713,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum FunctionName<'s, A = Global>
 where
     A: Allocator,
@@ -841,7 +827,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum ImportPreludeHref<'s, A = Global>
 where
     A: Allocator,
@@ -855,7 +840,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum ImportPreludeLayer<'s, A = Global>
 where
     A: Allocator,
@@ -882,7 +866,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum ImportPreludeSupportsKind<'s, A = Global>
 where
     A: Allocator,
@@ -896,7 +879,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum InterpolableIdent<'s, A = Global>
 where
     A: Allocator,
@@ -921,7 +903,6 @@ pub struct InterpolableIdentStaticPart<'s> {
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum InterpolableStr<'s, A = Global>
 where
     A: Allocator,
@@ -995,7 +976,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum KeyframeSelector<'s, A = Global>
 where
     A: Allocator,
@@ -1009,7 +989,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum KeyframesName<'s, A = Global>
 where
     A: Allocator,
@@ -1025,7 +1004,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum LanguageRange<'s, A = Global>
 where
     A: Allocator,
@@ -1138,7 +1116,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum LessCondition<'s, A = Global>
 where
     A: Allocator,
@@ -1301,7 +1278,6 @@ where
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum LessInterpolatedIdentElement<'s> {
     Variable(LessVariableInterpolation<'s>),
     Property(LessPropertyInterpolation<'s>),
@@ -1325,7 +1301,6 @@ where
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum LessInterpolatedStrElement<'s> {
     Variable(LessVariableInterpolation<'s>),
     Property(LessPropertyInterpolation<'s>),
@@ -1379,7 +1354,6 @@ pub struct LessLookup<'s> {
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum LessLookupName<'s> {
     LessVariable(LessVariable<'s>),
     LessVariableVariable(LessVariableVariable<'s>),
@@ -1405,7 +1379,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum LessMixinArgument<'s, A = Global>
 where
     A: Allocator,
@@ -1494,7 +1467,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum LessMixinName<'s, A = Global>
 where
     A: Allocator,
@@ -1551,7 +1523,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum LessMixinParameter<'s, A = Global>
 where
     A: Allocator,
@@ -1581,7 +1552,6 @@ where
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum LessMixinParameterName<'s> {
     Variable(LessVariable<'s>),
     PropertyVariable(LessPropertyVariable<'s>),
@@ -1637,7 +1607,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum LessNamespaceValueCallee<'s, A = Global>
 where
     A: Allocator,
@@ -1744,7 +1713,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum LessPluginPath<'s, A = Global>
 where
     A: Allocator,
@@ -1885,7 +1853,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum MediaConditionKind<'s, A = Global>
 where
     A: Allocator,
@@ -1901,7 +1868,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum MediaFeature<'s, A = Global>
 where
     A: Allocator,
@@ -1937,7 +1903,6 @@ pub enum MediaFeatureComparisonKind {
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum MediaFeatureName<'s, A = Global>
 where
     A: Allocator,
@@ -2024,7 +1989,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum MediaInParensKind<'s, A = Global>
 where
     A: Allocator,
@@ -2067,7 +2031,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum MediaQuery<'s, A = Global>
 where
     A: Allocator,
@@ -2114,7 +2077,6 @@ where
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum Mixin<'s, A = Global>
 where
     A: Allocator,
@@ -2143,7 +2105,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum NamespacePreludeUri<'s, A = Global>
 where
     A: Allocator,
@@ -2183,7 +2144,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum NsPrefixKind<'s, A = Global>
 where
     A: Allocator,
@@ -2218,7 +2178,6 @@ where
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum NthIndex<'s> {
     Odd(Ident<'s>),
     Even(Ident<'s>),
@@ -2322,7 +2281,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum PseudoClassSelectorArgKind<'s, A = Global>
 where
     A: Allocator,
@@ -2373,7 +2331,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum PseudoElementSelectorArgKind<'s, A = Global>
 where
     A: Allocator,
@@ -2428,7 +2385,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum QueryInParensKind<'s, A = Global>
 where
     A: Allocator,
@@ -2522,7 +2478,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum SassAtRootKind<'s, A = Global>
 where
     A: Allocator,
@@ -2569,7 +2524,6 @@ pub enum SassAtRootQueryModifierKind {
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum SassAtRootQueryRule<'s, A = Global>
 where
     A: Allocator,
@@ -2746,7 +2700,6 @@ where
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum SassForwardMember<'s> {
     Ident(Ident<'s>),
     Variable(SassVariable<'s>),
@@ -2904,7 +2857,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum SassInterpolatedIdentElement<'s, A = Global>
 where
     A: Allocator,
@@ -2931,7 +2883,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum SassInterpolatedStrElement<'s, A = Global>
 where
     A: Allocator,
@@ -2958,7 +2909,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum SassInterpolatedUrlElement<'s, A = Global>
 where
     A: Allocator,
@@ -3079,7 +3029,6 @@ where
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum SassModuleMemberName<'s> {
     Ident(Ident<'s>),
     Variable(SassVariable<'s>),
@@ -3247,7 +3196,6 @@ pub struct SassUseNamespace<'s> {
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum SassUseNamespaceKind<'s> {
     Named(Ident<'s>),
     Unnamed(SassUnnamedNamespace),
@@ -3300,7 +3248,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum ScopePrelude<'s, A = Global>
 where
     A: Allocator,
@@ -3370,7 +3317,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum SimpleSelector<'s, A = Global>
 where
     A: Allocator,
@@ -3390,7 +3336,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum Statement<'s, A = Global>
 where
     A: Allocator,
@@ -3440,7 +3385,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum StyleConditionKind<'s, A = Global>
 where
     A: Allocator,
@@ -3511,7 +3455,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum StyleInParensKind<'s, A = Global>
 where
     A: Allocator,
@@ -3525,7 +3468,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum StyleQuery<'s, A = Global>
 where
     A: Allocator,
@@ -3579,7 +3521,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum SupportsConditionKind<'s, A = Global>
 where
     A: Allocator,
@@ -3621,7 +3562,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum SupportsInParensKind<'s, A = Global>
 where
     A: Allocator,
@@ -3666,7 +3606,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum Syntax<'s, A = Global>
 where
     A: Allocator,
@@ -3680,7 +3619,6 @@ where
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum SyntaxComponent<'s> {
     Single(SyntaxMultiComponent<'s>),
     TransformList(SyntaxType<'s>),
@@ -3725,7 +3663,6 @@ pub enum SyntaxMultiplierKind {
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum SyntaxSingleComponent<'s> {
     Type(SyntaxType<'s>),
     Ident(Ident<'s>),
@@ -3771,7 +3708,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum TypeSelector<'s, A = Global>
 where
     A: Allocator,
@@ -3811,7 +3747,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum UnknownAtRulePrelude<'s, A = Global>
 where
     A: Allocator,
@@ -3869,7 +3804,6 @@ where
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum UrlModifier<'s, A = Global>
 where
     A: Allocator,
@@ -3894,7 +3828,6 @@ pub struct UrlRaw<'s> {
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-#[cfg_attr(feature = "variant_helpers", derive(EnumAsIs))]
 pub enum UrlValue<'s, A = Global>
 where
     A: Allocator,
