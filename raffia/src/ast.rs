@@ -15,7 +15,7 @@ use std::{
     borrow::Cow,
 };
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -25,7 +25,7 @@ pub struct AnPlusB {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -39,7 +39,7 @@ where
     Function(Function<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -54,7 +54,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -123,7 +123,7 @@ where
     Unknown(Box<UnknownAtRulePrelude<'s, A>, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -139,7 +139,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -148,7 +148,7 @@ pub struct AttributeSelectorMatcher {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub enum AttributeSelectorMatcherKind {
@@ -166,7 +166,7 @@ pub enum AttributeSelectorMatcherKind {
     Substring,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -179,7 +179,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -195,7 +195,7 @@ where
     LessEscapedStr(LessEscapedStr<'s>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -208,7 +208,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -224,7 +224,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -233,7 +233,7 @@ pub struct CalcOperator {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub enum CalcOperatorKind {
@@ -243,7 +243,7 @@ pub enum CalcOperatorKind {
     Division,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -256,7 +256,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -270,7 +270,7 @@ where
     DeviceCmyk(Ident<'s>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -279,7 +279,7 @@ pub struct Combinator {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub enum CombinatorKind {
@@ -295,7 +295,7 @@ pub enum CombinatorKind {
     Column,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -308,7 +308,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -322,7 +322,7 @@ where
     Combinator(Combinator),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -379,7 +379,7 @@ where
     Url(Url<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -392,7 +392,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -405,7 +405,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -420,7 +420,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -433,7 +433,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -449,7 +449,7 @@ where
     Not(ContainerConditionNot<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -463,7 +463,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -477,7 +477,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -491,7 +491,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -505,7 +505,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -519,7 +519,7 @@ where
     Type(Function<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -533,7 +533,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -548,7 +548,7 @@ where
     False(Ident<'s>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -563,7 +563,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -572,7 +572,7 @@ pub struct CustomSelectorArg<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -587,7 +587,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -601,7 +601,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -621,7 +621,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -630,7 +630,7 @@ pub struct Delimiter {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub enum DelimiterKind {
@@ -639,7 +639,7 @@ pub enum DelimiterKind {
     Semicolon,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -650,7 +650,7 @@ pub struct Dimension<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub enum DimensionKind {
@@ -663,7 +663,7 @@ pub enum DimensionKind {
     Unknown,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -678,7 +678,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -692,7 +692,7 @@ where
     Function(Function<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -706,7 +706,7 @@ where
     Unquoted(UnquotedFontFamilyName<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -721,7 +721,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -738,7 +738,7 @@ where
     LessFormatFunction(LessFormatFunction),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -753,7 +753,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -767,7 +767,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -780,7 +780,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -800,7 +800,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -810,7 +810,7 @@ pub struct HexColor<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -820,7 +820,7 @@ pub struct Ident<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -836,7 +836,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -850,7 +850,7 @@ where
     Url(Url<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -864,7 +864,7 @@ where
     WithName(Function<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -877,7 +877,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -891,7 +891,7 @@ where
     Declaration(Declaration<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -906,7 +906,7 @@ where
     LessInterpolated(LessInterpolatedIdent<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -916,7 +916,7 @@ pub struct InterpolableIdentStaticPart<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -931,7 +931,7 @@ where
     LessInterpolated(LessInterpolatedStr<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -941,7 +941,7 @@ pub struct InterpolableStrStaticPart<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -951,7 +951,7 @@ pub struct InterpolableUrlStaticPart<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -964,7 +964,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -973,7 +973,7 @@ pub struct ImportantAnnotation<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -990,7 +990,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1004,7 +1004,7 @@ where
     Percentage(Percentage<'s>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1020,7 +1020,7 @@ where
     LessEscapedStr(LessEscapedStr<'s>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1034,7 +1034,7 @@ where
     Ident(InterpolableIdent<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1049,7 +1049,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1062,7 +1062,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1077,7 +1077,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1093,7 +1093,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1102,7 +1102,7 @@ pub struct LessBinaryConditionOperator {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub enum LessBinaryConditionOperatorKind {
@@ -1117,7 +1117,7 @@ pub enum LessBinaryConditionOperatorKind {
     Or,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1133,7 +1133,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1149,7 +1149,7 @@ where
     Value(ComponentValue<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1164,7 +1164,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1180,7 +1180,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1193,7 +1193,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1202,7 +1202,7 @@ pub struct LessEscapedStr<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1216,7 +1216,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1231,7 +1231,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1246,7 +1246,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1254,7 +1254,7 @@ pub struct LessFormatFunction {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1269,7 +1269,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1284,7 +1284,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1297,7 +1297,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1308,7 +1308,7 @@ pub enum LessInterpolatedIdentElement<'s> {
     Static(InterpolableIdentStaticPart<'s>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1321,7 +1321,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1332,7 +1332,7 @@ pub enum LessInterpolatedStrElement<'s> {
     Static(InterpolableStrStaticPart<'s>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1343,7 +1343,7 @@ pub struct LessJavaScriptSnippet<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1358,7 +1358,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1366,7 +1366,7 @@ pub struct LessListFunction {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1375,7 +1375,7 @@ pub struct LessLookup<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1387,7 +1387,7 @@ pub enum LessLookupName<'s> {
     Ident(Ident<'s>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1400,7 +1400,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1415,7 +1415,7 @@ where
     Variadic(LessMixinVariadicArgument<'s>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1431,7 +1431,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1446,7 +1446,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1459,7 +1459,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1473,7 +1473,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1489,7 +1489,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1503,7 +1503,7 @@ where
     IdSelector(IdSelector<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1518,7 +1518,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1532,7 +1532,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1546,7 +1546,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1561,7 +1561,7 @@ where
     Variadic(LessMixinVariadicParameter<'s>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1577,7 +1577,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1587,7 +1587,7 @@ pub enum LessMixinParameterName<'s> {
     PropertyVariable(LessPropertyVariable<'s>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1600,7 +1600,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1609,7 +1609,7 @@ pub struct LessMixinVariadicArgument<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1618,7 +1618,7 @@ pub struct LessMixinVariadicParameter<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1632,7 +1632,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1646,7 +1646,7 @@ where
     LessVariable(LessVariable<'s>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1659,7 +1659,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1672,7 +1672,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1681,7 +1681,7 @@ pub struct LessOperationOperator {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub enum LessOperationOperatorKind {
@@ -1691,7 +1691,7 @@ pub enum LessOperationOperatorKind {
     Minus,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1704,7 +1704,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1717,7 +1717,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1725,7 +1725,7 @@ pub struct LessPercentKeyword {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1739,7 +1739,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1753,7 +1753,7 @@ where
     Url(Url<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1762,7 +1762,7 @@ pub struct LessPropertyInterpolation<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1771,7 +1771,7 @@ pub struct LessPropertyMerge {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub enum LessPropertyMergeKind {
@@ -1779,7 +1779,7 @@ pub enum LessPropertyMergeKind {
     Space,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1788,7 +1788,7 @@ pub struct LessPropertyVariable<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1797,7 +1797,7 @@ pub struct LessVariable<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1806,7 +1806,7 @@ pub struct LessVariableCall<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1821,7 +1821,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1830,7 +1830,7 @@ pub struct LessVariableInterpolation<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1839,7 +1839,7 @@ pub struct LessVariableVariable<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1853,7 +1853,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1866,7 +1866,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1880,7 +1880,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1896,7 +1896,7 @@ where
     Not(MediaNot<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1912,7 +1912,7 @@ where
     RangeInterval(MediaFeatureRangeInterval<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -1921,7 +1921,7 @@ pub struct MediaFeatureComparison {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub enum MediaFeatureComparisonKind {
@@ -1932,7 +1932,7 @@ pub enum MediaFeatureComparisonKind {
     Equal,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1946,7 +1946,7 @@ where
     SassVariable(SassVariable<'s>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1959,7 +1959,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1974,7 +1974,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -1989,7 +1989,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2006,7 +2006,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2019,7 +2019,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2034,7 +2034,7 @@ where
     MediaFeature(Box<MediaFeature<'s, A>, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2048,7 +2048,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2062,7 +2062,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2080,7 +2080,7 @@ where
     LessNamespaceValue(Box<LessNamespaceValue<'s, A>, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2095,7 +2095,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2110,7 +2110,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2124,7 +2124,7 @@ where
     Ident(Ident<'s>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2138,7 +2138,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2152,7 +2152,7 @@ where
     Url(Url<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2165,7 +2165,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2178,7 +2178,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2192,7 +2192,7 @@ where
     Universal(NsPrefixUniversal),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2200,7 +2200,7 @@ pub struct NsPrefixUniversal {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2214,7 +2214,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2226,7 +2226,7 @@ pub enum NthIndex<'s> {
     AnPlusB(AnPlusB),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2239,7 +2239,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2249,7 +2249,7 @@ pub struct Number<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2264,7 +2264,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2279,7 +2279,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2288,7 +2288,7 @@ pub struct Percentage<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2302,7 +2302,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2317,7 +2317,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2339,7 +2339,7 @@ where
     TokenSeq(TokenSeq<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2353,7 +2353,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2368,7 +2368,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2383,7 +2383,7 @@ where
     TokenSeq(TokenSeq<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2396,7 +2396,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2410,7 +2410,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2423,7 +2423,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2442,7 +2442,7 @@ where
     Anchored(StyleQuery<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2453,7 +2453,7 @@ pub struct Ratio<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2467,7 +2467,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2482,7 +2482,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2495,7 +2495,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2504,7 +2504,7 @@ pub struct SassArbitraryParameter<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2517,7 +2517,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2531,7 +2531,7 @@ where
     Query(SassAtRootQuery<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2547,7 +2547,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2556,7 +2556,7 @@ pub struct SassAtRootQueryModifier {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub enum SassAtRootQueryModifierKind {
@@ -2564,7 +2564,7 @@ pub enum SassAtRootQueryModifierKind {
     Without,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2578,7 +2578,7 @@ where
     Str(InterpolableStr<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2594,7 +2594,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2603,7 +2603,7 @@ pub struct SassBinaryOperator {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub enum SassBinaryOperatorKind {
@@ -2622,7 +2622,7 @@ pub enum SassBinaryOperatorKind {
     Or,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2636,7 +2636,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2651,7 +2651,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2669,7 +2669,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2683,7 +2683,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2692,7 +2692,7 @@ pub struct SassFlag<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2709,7 +2709,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2718,7 +2718,7 @@ pub struct SassForBoundary {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub enum SassForBoundaryKind {
@@ -2726,7 +2726,7 @@ pub enum SassForBoundaryKind {
     Exclusive,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2742,7 +2742,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2752,7 +2752,7 @@ pub enum SassForwardMember<'s> {
     Variable(SassVariable<'s>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2762,7 +2762,7 @@ pub struct SassForwardPrefix<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2778,7 +2778,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2787,7 +2787,7 @@ pub struct SassForwardVisibilityModifier {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub enum SassForwardVisibilityModifierKind {
@@ -2795,7 +2795,7 @@ pub enum SassForwardVisibilityModifierKind {
     Show,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2809,7 +2809,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2827,7 +2827,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2842,7 +2842,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2857,7 +2857,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2872,7 +2872,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2886,7 +2886,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2899,7 +2899,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2913,7 +2913,7 @@ where
     Static(InterpolableIdentStaticPart<'s>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2926,7 +2926,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2940,7 +2940,7 @@ where
     Static(InterpolableStrStaticPart<'s>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2953,7 +2953,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -2967,7 +2967,7 @@ where
     Static(InterpolableUrlStaticPart<'s>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2982,7 +2982,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -2997,7 +2997,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3012,7 +3012,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3027,7 +3027,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3041,7 +3041,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3058,7 +3058,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3075,7 +3075,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3085,7 +3085,7 @@ pub enum SassModuleMemberName<'s> {
     Variable(SassVariable<'s>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3098,7 +3098,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3112,7 +3112,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3126,7 +3126,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3142,7 +3142,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3155,7 +3155,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3168,7 +3168,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3178,7 +3178,7 @@ pub struct SassQualifiedName<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3192,7 +3192,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3201,7 +3201,7 @@ pub struct SassUnaryOperator {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub enum SassUnaryOperatorKind {
@@ -3210,7 +3210,7 @@ pub enum SassUnaryOperatorKind {
     Not,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3218,7 +3218,7 @@ pub struct SassUnnamedNamespace {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3233,7 +3233,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3243,7 +3243,7 @@ pub struct SassUseNamespace<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3253,7 +3253,7 @@ pub enum SassUseNamespaceKind<'s> {
     Unnamed(SassUnnamedNamespace),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3262,7 +3262,7 @@ pub struct SassVariable<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3280,7 +3280,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3295,7 +3295,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3310,7 +3310,7 @@ where
     Both(ScopeStartWithEnd<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3323,7 +3323,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3337,7 +3337,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3352,7 +3352,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3365,7 +3365,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3385,7 +3385,7 @@ where
     SassPlaceholder(SassPlaceholderSelector<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3412,7 +3412,7 @@ where
     UnknownSassAtRule(Box<UnknownSassAtRule<'s, A>, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3422,7 +3422,7 @@ pub struct Str<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3435,7 +3435,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3451,7 +3451,7 @@ where
     Not(StyleConditionNot<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3465,7 +3465,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3479,7 +3479,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3493,7 +3493,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3506,7 +3506,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3520,7 +3520,7 @@ where
     Feature(Declaration<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3534,7 +3534,7 @@ where
     Feature(Declaration<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3547,7 +3547,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3561,7 +3561,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3574,7 +3574,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3590,7 +3590,7 @@ where
     SupportsInParens(SupportsInParens<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3603,7 +3603,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3616,7 +3616,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3633,7 +3633,7 @@ where
     Function(Function<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3647,7 +3647,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3661,7 +3661,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3676,7 +3676,7 @@ where
     String(InterpolableStr<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3686,7 +3686,7 @@ pub enum SyntaxComponent<'s> {
     TransformList(SyntaxType<'s>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3701,7 +3701,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3711,7 +3711,7 @@ pub struct SyntaxMultiComponent<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
 pub enum SyntaxMultiplierKind {
@@ -3721,7 +3721,7 @@ pub enum SyntaxMultiplierKind {
     SpaceSeperated,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3731,7 +3731,7 @@ pub enum SyntaxSingleComponent<'s> {
     Ident(Ident<'s>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3740,7 +3740,7 @@ pub struct SyntaxType<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3753,7 +3753,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3766,7 +3766,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3780,7 +3780,7 @@ where
     Universal(UniversalSelector<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3793,7 +3793,7 @@ pub struct UnicodeRange<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3806,7 +3806,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3820,7 +3820,7 @@ where
     TokenSeq(TokenSeq<'s, A>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3835,7 +3835,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3848,7 +3848,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3864,7 +3864,7 @@ where
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3879,7 +3879,7 @@ where
 }
 
 /// `)` is excluded
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
@@ -3889,7 +3889,7 @@ pub struct UrlRaw<'s> {
     pub span: Span,
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(untagged))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]
@@ -3905,7 +3905,7 @@ where
     LessEscapedStr(LessEscapedStr<'s>),
 }
 
-#[derive(Clone, Debug, Spanned, PartialEq)]
+#[derive(Clone, Debug, Spanned)]
 #[cfg_attr(feature = "serialize", derive(Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
 #[cfg_attr(feature = "serialize", serde(bound = ""))]

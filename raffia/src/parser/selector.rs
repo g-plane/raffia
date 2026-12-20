@@ -736,7 +736,7 @@ where
                 children.push(ComplexSelectorChild::CompoundSelector(compound_selector));
             } else if let Some(combinator) = input.parse_combinator(end)? {
                 if is_less
-                    && combinator.kind == CombinatorKind::Descendant
+                    && matches!(combinator.kind, CombinatorKind::Descendant)
                     && let Token::Ident(ident) = &peek!(input).token
                     && ident.raw == "when"
                 {
