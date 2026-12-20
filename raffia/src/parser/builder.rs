@@ -19,6 +19,7 @@ where
 }
 
 impl<'s> ParserBuilder<'s> {
+    #[inline]
     /// Create a parser builder from given source code.
     pub fn new(source: &'s str) -> Self {
         ParserBuilder::new_in(source, Global)
@@ -29,6 +30,7 @@ impl<'s, A> ParserBuilder<'s, A>
 where
     A: Allocator + Clone,
 {
+    #[inline]
     /// Create a parser builder from given source code with specific allocator.
     pub fn new_in(source: &'s str, allocator: A) -> ParserBuilder<'s, A> {
         let source = source.strip_prefix('\u{feff}').unwrap_or(source);
@@ -40,18 +42,21 @@ where
         }
     }
 
+    #[inline]
     /// Specify the syntax for parsing.
     pub fn syntax(mut self, syntax: Syntax) -> Self {
         self.syntax = syntax;
         self
     }
 
+    #[inline]
     /// Customize parser options.
     pub fn options(mut self, options: ParserOptions) -> Self {
         self.options = options;
         self
     }
 
+    #[inline]
     /// Build a parser.
     pub fn build(self) -> Parser<'s, A> {
         Parser {

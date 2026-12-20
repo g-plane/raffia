@@ -46,6 +46,7 @@ where
 }
 
 impl<'s> Parser<'s> {
+    #[inline]
     /// Create a parser with the given source code and specified syntax.
     /// If you need to control more options, please use [`ParserBuilder`].
     pub fn new(source: &'s str, syntax: Syntax) -> Self {
@@ -57,6 +58,7 @@ impl<'s, A> Parser<'s, A>
 where
     A: Allocator + Clone,
 {
+    #[inline]
     /// Start to parse.
     pub fn parse<T>(&mut self) -> PResult<T>
     where
