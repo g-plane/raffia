@@ -607,18 +607,17 @@ where
     }
 }
 
+type UnknownAtRuleParts<'s, A> = (
+    Option<UnknownAtRulePrelude<'s, A>>,
+    Option<SimpleBlock<'s, A>>,
+    Option<usize>,
+);
+
 impl<'s, A> Parser<'s, A>
 where
     A: Allocator + Clone,
 {
-    #[expect(clippy::type_complexity)]
-    pub(super) fn parse_unknown_at_rule(
-        &mut self,
-    ) -> PResult<(
-        Option<UnknownAtRulePrelude<'s, A>>,
-        Option<SimpleBlock<'s, A>>,
-        Option<usize>,
-    )> {
+    pub(super) fn parse_unknown_at_rule(&mut self) -> PResult<UnknownAtRuleParts<'s, A>> {
         let prelude = self.parse_unknown_at_rule_prelude()?;
         let block = if matches!(peek!(self).token, Token::LBrace(..) | Token::Indent(..)) {
             Some(self.parse::<SimpleBlock<A>>()?)
