@@ -472,7 +472,7 @@ where
                 };
                 return Err(Error {
                     kind: ErrorKind::ExpectOneOf(
-                        vec![Ident::SYMBOL_TEXT, HashLBrace::SYMBOL_TEXT],
+                        &[Ident::SYMBOL_TEXT, HashLBrace::SYMBOL_TEXT],
                         token.symbol(),
                     ),
                     span: span.clone(),

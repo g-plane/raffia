@@ -261,7 +261,7 @@ where
                 };
                 return Err(Error {
                     kind: ErrorKind::ExpectOneOf(
-                        vec![Ident::SYMBOL_TEXT, AtLBraceVar::SYMBOL_TEXT],
+                        &[Ident::SYMBOL_TEXT, AtLBraceVar::SYMBOL_TEXT],
                         token.symbol(),
                     ),
                     span: span.clone(),
@@ -1721,7 +1721,7 @@ where
                 };
                 Err(Error {
                     kind: ErrorKind::ExpectOneOf(
-                        vec![Dot::SYMBOL_TEXT, Hash::SYMBOL_TEXT],
+                        &[Dot::SYMBOL_TEXT, Hash::SYMBOL_TEXT],
                         token.symbol(),
                     ),
                     span,
@@ -1812,7 +1812,7 @@ where
                 };
                 return Err(Error {
                     kind: ErrorKind::ExpectOneOf(
-                        vec![
+                        &[
                             AtKeyword::SYMBOL_TEXT,
                             DollarVar::SYMBOL_TEXT,
                             LParen::SYMBOL_TEXT,

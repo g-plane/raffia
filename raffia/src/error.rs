@@ -21,7 +21,7 @@ pub enum ErrorKind {
         /* actual */ &'static str,
     ),
     ExpectOneOf(
-        /* expected */ Vec<&'static str>,
+        /* expected */ &'static [&'static str],
         /* actual */ &'static str,
     ),
 
