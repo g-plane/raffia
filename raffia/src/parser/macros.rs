@@ -29,7 +29,7 @@ macro_rules! expect {
             TokenWithSpan { token, span } => {
                 return Err(Error {
                     kind: ErrorKind::Unexpected(
-                        $crate::tokenizer::token::$variant::symbol(),
+                        $crate::tokenizer::token::$variant::SYMBOL_TEXT,
                         token.symbol(),
                     ),
                     span,
@@ -55,7 +55,7 @@ macro_rules! expect_without_trivias {
             let token_with_span = tokenizer.bump_without_trivias()?;
             return Err(Error {
                 kind: ErrorKind::Unexpected(
-                    $crate::tokenizer::token::Ident::symbol(),
+                    $crate::tokenizer::token::Ident::SYMBOL_TEXT,
                     token_with_span.token.symbol(),
                 ),
                 span: token_with_span.span,
@@ -78,7 +78,7 @@ macro_rules! expect_without_trivias {
             TokenWithSpan { token, span } => {
                 return Err(Error {
                     kind: ErrorKind::Unexpected(
-                        $crate::tokenizer::token::$variant::symbol(),
+                        $crate::tokenizer::token::$variant::SYMBOL_TEXT,
                         token.symbol(),
                     ),
                     span,

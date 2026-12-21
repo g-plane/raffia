@@ -472,7 +472,7 @@ where
                 };
                 return Err(Error {
                     kind: ErrorKind::ExpectOneOf(
-                        vec![Ident::symbol(), HashLBrace::symbol()],
+                        vec![Ident::SYMBOL_TEXT, HashLBrace::SYMBOL_TEXT],
                         token.symbol(),
                     ),
                     span: span.clone(),
@@ -1393,7 +1393,7 @@ where
             use crate::{token::Comma, tokenizer::TokenSymbol};
             let TokenWithSpan { token, span } = bump!(input);
             Err(Error {
-                kind: ErrorKind::Unexpected(Comma::symbol(), token.symbol()),
+                kind: ErrorKind::Unexpected(Comma::SYMBOL_TEXT, token.symbol()),
                 span,
             })
         }

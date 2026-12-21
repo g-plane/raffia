@@ -78,7 +78,7 @@ where
                 use crate::{token::LParen, tokenizer::TokenSymbol};
                 let TokenWithSpan { token, span } = bump!(input);
                 Err(Error {
-                    kind: ErrorKind::Unexpected(LParen::symbol(), token.symbol()),
+                    kind: ErrorKind::Unexpected(LParen::SYMBOL_TEXT, token.symbol()),
                     span,
                 })
             }

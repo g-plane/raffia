@@ -858,7 +858,7 @@ where
             TokenWithSpan { token, span } => {
                 use crate::{token::LParen, tokenizer::TokenSymbol};
                 Err(Error {
-                    kind: ErrorKind::Unexpected(LParen::symbol(), token.symbol()),
+                    kind: ErrorKind::Unexpected(LParen::SYMBOL_TEXT, token.symbol()),
                     span: span.clone(),
                 })
             }
@@ -905,7 +905,7 @@ where
                 use crate::{token::Ident, tokenizer::TokenSymbol};
                 let TokenWithSpan { token, span } = bump!(input);
                 Err(Error {
-                    kind: ErrorKind::Unexpected(Ident::symbol(), token.symbol()),
+                    kind: ErrorKind::Unexpected(Ident::SYMBOL_TEXT, token.symbol()),
                     span,
                 })
             }

@@ -1,423 +1,247 @@
 use super::token::*;
 
 pub(crate) trait TokenSymbol {
-    fn symbol() -> &'static str;
+    const SYMBOL_TEXT: &'static str;
 }
 
 impl TokenSymbol for Eof {
-    #[inline]
-    fn symbol() -> &'static str {
-        "<eof>"
-    }
+    const SYMBOL_TEXT: &'static str = "<eof>";
 }
 
 impl TokenSymbol for Ampersand {
-    #[inline]
-    fn symbol() -> &'static str {
-        "&"
-    }
+    const SYMBOL_TEXT: &'static str = "&";
 }
 
 impl TokenSymbol for Asterisk {
-    #[inline]
-    fn symbol() -> &'static str {
-        "*"
-    }
+    const SYMBOL_TEXT: &'static str = "*";
 }
 
 impl TokenSymbol for AsteriskEqual {
-    #[inline]
-    fn symbol() -> &'static str {
-        "*="
-    }
+    const SYMBOL_TEXT: &'static str = "*=";
 }
 
 impl TokenSymbol for At {
-    #[inline]
-    fn symbol() -> &'static str {
-        "@"
-    }
+    const SYMBOL_TEXT: &'static str = "@";
 }
 
 impl TokenSymbol for AtKeyword<'_> {
-    #[inline]
-    fn symbol() -> &'static str {
-        "<at-keyword>"
-    }
+    const SYMBOL_TEXT: &'static str = "<at-keyword>";
 }
 
 impl TokenSymbol for AtLBraceVar<'_> {
-    #[inline]
-    fn symbol() -> &'static str {
-        "@{"
-    }
+    const SYMBOL_TEXT: &'static str = "@{";
 }
 
 impl TokenSymbol for BacktickCode<'_> {
-    #[inline]
-    fn symbol() -> &'static str {
-        "<backtick code>"
-    }
+    const SYMBOL_TEXT: &'static str = "<backtick code>";
 }
 
 impl TokenSymbol for Bar {
-    #[inline]
-    fn symbol() -> &'static str {
-        "|"
-    }
+    const SYMBOL_TEXT: &'static str = "|";
 }
 
 impl TokenSymbol for BarBar {
-    #[inline]
-    fn symbol() -> &'static str {
-        "||"
-    }
+    const SYMBOL_TEXT: &'static str = "||";
 }
 
 impl TokenSymbol for BarEqual {
-    #[inline]
-    fn symbol() -> &'static str {
-        "|="
-    }
+    const SYMBOL_TEXT: &'static str = "|=";
 }
 
 impl TokenSymbol for CaretEqual {
-    #[inline]
-    fn symbol() -> &'static str {
-        "^="
-    }
+    const SYMBOL_TEXT: &'static str = "^=";
 }
 
 impl TokenSymbol for Cdc {
-    #[inline]
-    fn symbol() -> &'static str {
-        "<CDC>"
-    }
+    const SYMBOL_TEXT: &'static str = "<CDC>";
 }
 
 impl TokenSymbol for Cdo {
-    #[inline]
-    fn symbol() -> &'static str {
-        "<CDO>"
-    }
+    const SYMBOL_TEXT: &'static str = "<CDO>";
 }
 
 impl TokenSymbol for Colon {
-    #[inline]
-    fn symbol() -> &'static str {
-        ":"
-    }
+    const SYMBOL_TEXT: &'static str = ":";
 }
 
 impl TokenSymbol for ColonColon {
-    #[inline]
-    fn symbol() -> &'static str {
-        "::"
-    }
+    const SYMBOL_TEXT: &'static str = "::";
 }
 
 impl TokenSymbol for Comma {
-    #[inline]
-    fn symbol() -> &'static str {
-        ","
-    }
+    const SYMBOL_TEXT: &'static str = ",";
 }
 
 impl TokenSymbol for Dedent {
-    #[inline]
-    fn symbol() -> &'static str {
-        "<dedent>"
-    }
+    const SYMBOL_TEXT: &'static str = "<dedent>";
 }
 
 impl TokenSymbol for Dimension<'_> {
-    #[inline]
-    fn symbol() -> &'static str {
-        "<dimension>"
-    }
+    const SYMBOL_TEXT: &'static str = "<dimension>";
 }
 
 impl TokenSymbol for DollarEqual {
-    #[inline]
-    fn symbol() -> &'static str {
-        "$="
-    }
+    const SYMBOL_TEXT: &'static str = "$=";
 }
 
 impl TokenSymbol for DollarLBraceVar<'_> {
-    #[inline]
-    fn symbol() -> &'static str {
-        "${"
-    }
+    const SYMBOL_TEXT: &'static str = "${";
 }
 
 impl TokenSymbol for DollarVar<'_> {
-    #[inline]
-    fn symbol() -> &'static str {
-        "$var"
-    }
+    const SYMBOL_TEXT: &'static str = "$var";
 }
 
 impl TokenSymbol for Dot {
-    #[inline]
-    fn symbol() -> &'static str {
-        "."
-    }
+    const SYMBOL_TEXT: &'static str = ".";
 }
 
 impl TokenSymbol for DotDotDot {
-    #[inline]
-    fn symbol() -> &'static str {
-        "..."
-    }
+    const SYMBOL_TEXT: &'static str = "...";
 }
 
 impl TokenSymbol for Equal {
-    #[inline]
-    fn symbol() -> &'static str {
-        "="
-    }
+    const SYMBOL_TEXT: &'static str = "=";
 }
 
 impl TokenSymbol for EqualEqual {
-    #[inline]
-    fn symbol() -> &'static str {
-        "=="
-    }
+    const SYMBOL_TEXT: &'static str = "==";
 }
 
 impl TokenSymbol for Exclamation {
-    #[inline]
-    fn symbol() -> &'static str {
-        "!"
-    }
+    const SYMBOL_TEXT: &'static str = "!";
 }
 
 impl TokenSymbol for ExclamationEqual {
-    #[inline]
-    fn symbol() -> &'static str {
-        "!="
-    }
+    const SYMBOL_TEXT: &'static str = "!=";
 }
 
 impl TokenSymbol for GreaterThan {
-    #[inline]
-    fn symbol() -> &'static str {
-        ">"
-    }
+    const SYMBOL_TEXT: &'static str = ">";
 }
 
 impl TokenSymbol for GreaterThanEqual {
-    #[inline]
-    fn symbol() -> &'static str {
-        ">="
-    }
+    const SYMBOL_TEXT: &'static str = ">=";
 }
 
 impl TokenSymbol for Hash<'_> {
-    #[inline]
-    fn symbol() -> &'static str {
-        "<hash>"
-    }
+    const SYMBOL_TEXT: &'static str = "<hash>";
 }
 
 impl TokenSymbol for HashLBrace {
-    #[inline]
-    fn symbol() -> &'static str {
-        "#{"
-    }
+    const SYMBOL_TEXT: &'static str = "#{";
 }
 
 impl TokenSymbol for Ident<'_> {
-    #[inline]
-    fn symbol() -> &'static str {
-        "<ident>"
-    }
+    const SYMBOL_TEXT: &'static str = "<ident>";
 }
 
 impl TokenSymbol for Indent {
-    #[inline]
-    fn symbol() -> &'static str {
-        "<indent>"
-    }
+    const SYMBOL_TEXT: &'static str = "<indent>";
 }
 
 impl TokenSymbol for LBrace {
-    #[inline]
-    fn symbol() -> &'static str {
-        "{"
-    }
+    const SYMBOL_TEXT: &'static str = "{";
 }
 
 impl TokenSymbol for LBracket {
-    #[inline]
-    fn symbol() -> &'static str {
-        "["
-    }
+    const SYMBOL_TEXT: &'static str = "[";
 }
 
 impl TokenSymbol for LessThan {
-    #[inline]
-    fn symbol() -> &'static str {
-        "<"
-    }
+    const SYMBOL_TEXT: &'static str = "<";
 }
 
 impl TokenSymbol for LessThanEqual {
-    #[inline]
-    fn symbol() -> &'static str {
-        "<="
-    }
+    const SYMBOL_TEXT: &'static str = "<=";
 }
 
 impl TokenSymbol for Linebreak {
-    #[inline]
-    fn symbol() -> &'static str {
-        "<linebreak>"
-    }
+    const SYMBOL_TEXT: &'static str = "<linebreak>";
 }
 
 impl TokenSymbol for LParen {
-    #[inline]
-    fn symbol() -> &'static str {
-        "("
-    }
+    const SYMBOL_TEXT: &'static str = "(";
 }
 
 impl TokenSymbol for Minus {
-    #[inline]
-    fn symbol() -> &'static str {
-        "-"
-    }
+    const SYMBOL_TEXT: &'static str = "-";
 }
 
 impl TokenSymbol for Number<'_> {
-    #[inline]
-    fn symbol() -> &'static str {
-        "<number>"
-    }
+    const SYMBOL_TEXT: &'static str = "<number>";
 }
 
 impl TokenSymbol for NumberSign {
-    #[inline]
-    fn symbol() -> &'static str {
-        "#"
-    }
+    const SYMBOL_TEXT: &'static str = "#";
 }
 
 impl TokenSymbol for Percent {
-    #[inline]
-    fn symbol() -> &'static str {
-        "%"
-    }
+    const SYMBOL_TEXT: &'static str = "%";
 }
 
 impl TokenSymbol for Percentage<'_> {
-    #[inline]
-    fn symbol() -> &'static str {
-        "<percentage>"
-    }
+    const SYMBOL_TEXT: &'static str = "<percentage>";
 }
 
 impl TokenSymbol for Plus {
-    #[inline]
-    fn symbol() -> &'static str {
-        "+"
-    }
+    const SYMBOL_TEXT: &'static str = "+";
 }
 
 impl TokenSymbol for PlusUnderscore {
-    #[inline]
-    fn symbol() -> &'static str {
-        "+_"
-    }
+    const SYMBOL_TEXT: &'static str = "+_";
 }
 
 impl TokenSymbol for Question {
-    #[inline]
-    fn symbol() -> &'static str {
-        "?"
-    }
+    const SYMBOL_TEXT: &'static str = "?";
 }
 
 impl TokenSymbol for RBrace {
-    #[inline]
-    fn symbol() -> &'static str {
-        "}"
-    }
+    const SYMBOL_TEXT: &'static str = "}";
 }
 
 impl TokenSymbol for RBracket {
-    #[inline]
-    fn symbol() -> &'static str {
-        "]"
-    }
+    const SYMBOL_TEXT: &'static str = "]";
 }
 
 impl TokenSymbol for RParen {
-    #[inline]
-    fn symbol() -> &'static str {
-        ")"
-    }
+    const SYMBOL_TEXT: &'static str = ")";
 }
 
 impl TokenSymbol for Semicolon {
-    #[inline]
-    fn symbol() -> &'static str {
-        ";"
-    }
+    const SYMBOL_TEXT: &'static str = ";";
 }
 
 impl TokenSymbol for Solidus {
-    #[inline]
-    fn symbol() -> &'static str {
-        "/"
-    }
+    const SYMBOL_TEXT: &'static str = "/";
 }
 
 impl TokenSymbol for Str<'_> {
-    #[inline]
-    fn symbol() -> &'static str {
-        "<string>"
-    }
+    const SYMBOL_TEXT: &'static str = "<string>";
 }
 
 impl TokenSymbol for StrTemplate<'_> {
-    #[inline]
-    fn symbol() -> &'static str {
-        "<string template>"
-    }
+    const SYMBOL_TEXT: &'static str = "<string template>";
 }
 
 impl TokenSymbol for Tilde {
-    #[inline]
-    fn symbol() -> &'static str {
-        "~"
-    }
+    const SYMBOL_TEXT: &'static str = "~";
 }
 
 impl TokenSymbol for TildeEqual {
-    #[inline]
-    fn symbol() -> &'static str {
-        "~="
-    }
+    const SYMBOL_TEXT: &'static str = "~=";
 }
 
 impl TokenSymbol for UrlRaw<'_> {
-    #[inline]
-    fn symbol() -> &'static str {
-        "<url>"
-    }
+    const SYMBOL_TEXT: &'static str = "<url>";
 }
 
 impl TokenSymbol for UrlTemplate<'_> {
-    #[inline]
-    fn symbol() -> &'static str {
-        "<url template>"
-    }
+    const SYMBOL_TEXT: &'static str = "<url template>";
 }
 
 impl Token<'_> {
+    #[inline]
     pub(crate) fn symbol(&self) -> &'static str {
         use Token::*;
         match self {

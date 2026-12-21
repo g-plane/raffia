@@ -173,7 +173,7 @@ where
                         use crate::{token::LParen, tokenizer::TokenSymbol};
                         let TokenWithSpan { token, span } = bump!(self);
                         return Err(Error {
-                            kind: ErrorKind::Unexpected(LParen::symbol(), token.symbol()),
+                            kind: ErrorKind::Unexpected(LParen::SYMBOL_TEXT, token.symbol()),
                             span,
                         });
                     } else {
@@ -261,7 +261,7 @@ where
                 };
                 return Err(Error {
                     kind: ErrorKind::ExpectOneOf(
-                        vec![Ident::symbol(), AtLBraceVar::symbol()],
+                        vec![Ident::SYMBOL_TEXT, AtLBraceVar::SYMBOL_TEXT],
                         token.symbol(),
                     ),
                     span: span.clone(),
@@ -1341,7 +1341,7 @@ where
                         let TokenWithSpan { token, span } = bump!(input);
                         use crate::{token::RParen, tokenizer::TokenSymbol};
                         return Err(Error {
-                            kind: ErrorKind::Unexpected(RParen::symbol(), token.symbol()),
+                            kind: ErrorKind::Unexpected(RParen::SYMBOL_TEXT, token.symbol()),
                             span,
                         });
                     }
@@ -1607,7 +1607,7 @@ where
                 TokenWithSpan { token, span } => {
                     use crate::{token::RParen, tokenizer::TokenSymbol};
                     return Err(Error {
-                        kind: ErrorKind::Unexpected(RParen::symbol(), token.symbol()),
+                        kind: ErrorKind::Unexpected(RParen::SYMBOL_TEXT, token.symbol()),
                         span,
                     });
                 }
@@ -1721,7 +1721,7 @@ where
                 };
                 Err(Error {
                     kind: ErrorKind::ExpectOneOf(
-                        vec![Dot::symbol(), Hash::symbol()],
+                        vec![Dot::SYMBOL_TEXT, Hash::SYMBOL_TEXT],
                         token.symbol(),
                     ),
                     span,
@@ -1812,7 +1812,11 @@ where
                 };
                 return Err(Error {
                     kind: ErrorKind::ExpectOneOf(
-                        vec![AtKeyword::symbol(), DollarVar::symbol(), LParen::symbol()],
+                        vec![
+                            AtKeyword::SYMBOL_TEXT,
+                            DollarVar::SYMBOL_TEXT,
+                            LParen::SYMBOL_TEXT,
+                        ],
                         token.symbol(),
                     ),
                     span: span.clone(),
