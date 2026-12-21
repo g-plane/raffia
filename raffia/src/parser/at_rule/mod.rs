@@ -633,10 +633,10 @@ where
     }
 
     fn parse_unknown_at_rule_prelude(&mut self) -> PResult<Option<UnknownAtRulePrelude<'s, A>>> {
-        if let Ok(prelude) = self.try_parse(|parser| {
+        self.try_parse(|parser| {
             let mut tokens = Vec::new_in(parser.allocator.clone());
             loop {
-                match &peek!(parser).token {
+                match peek!(parser).token {
                     Token::LBrace(..)
                     | Token::RBrace(..)
                     | Token::Semicolon(..)
@@ -665,18 +665,16 @@ where
             } else {
                 Ok(None)
             }
-        }) {
-            return Ok(prelude);
-        }
-
-        Ok(Some(UnknownAtRulePrelude::ComponentValue(
+        })
+        .or_else(|_| {
             match self.syntax {
-                Syntax::Css => self.parse()?,
+                Syntax::Css => self.parse(),
                 Syntax::Scss | Syntax::Sass => {
-                    self.parse_maybe_sass_list(/* allow_comma */ true)?
+                    self.parse_maybe_sass_list(/* allow_comma */ true)
                 }
-                Syntax::Less => self.parse_maybe_less_list(/* allow_comma */ true)?,
-            },
-        )))
+                Syntax::Less => self.parse_maybe_less_list(/* allow_comma */ true),
+            }
+            .map(|value| Some(UnknownAtRulePrelude::ComponentValue(value)))
+        })
     }
 }
