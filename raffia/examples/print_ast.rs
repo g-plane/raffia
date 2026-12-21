@@ -25,7 +25,7 @@ fn main() {
     let result = parser.parse::<Stylesheet>();
     match result {
         Ok(ast) => {
-            println!("{:#?}", ast);
+            println!("{ast:#?}");
             let recoverable_errors = parser.recoverable_errors();
             if !recoverable_errors.is_empty() {
                 println!("========");

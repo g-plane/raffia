@@ -16,7 +16,6 @@ serde = { version = "1.0", features = ["derive"], optional = true }
 [dev-dependencies]
 codespan-reporting = "0.13"
 insta = { version = "1.49", features = ["glob", "ron"] }
-serde_json = "1.0"
 
 [features]
 config_serde = ["serde"]
