@@ -1,5 +1,13 @@
 _This changelog only relates to the `raffia` crate._
 
+## v0.15.0
+
+- **Breaking**: Removed `variant_helpers` feature. Please just use Rust pattern matching or `matches!` macro.
+- **Breaking**: Removed `PartialEq` impls of AST types. Please use `.span_ignored_eq()` instead.
+- **Breaking**: `comments` and `ignore_comments` methods are removed from `ParserBuilder`. No need to pass a `Vec` for collecting comments. Instead, just call `.comments()` methods on `Parser` after parsing.
+- **Breaking**: MSRV is 1.100.
+- Added support of Rust 1.100 stabilized `Allocator` trait. Custom allocator can be specified with `ParserBuilder::new_in()`.
+
 ## v0.14.2
 
 - Fixed TailwindCSS `@apply` at-rule.
