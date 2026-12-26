@@ -690,7 +690,7 @@ where
     A: Allocator,
 {
     Str(InterpolableStr<'s, A>),
-    Unquoted(UnquotedFontFamilyName<'s, A>),
+    Unquoted(InterpolableIdents<'s, A>),
 }
 
 #[derive(Clone, Debug, Spanned)]
@@ -886,6 +886,19 @@ where
     Literal(Ident<'s>),
     SassInterpolated(SassInterpolatedIdent<'s, A>),
     LessInterpolated(LessInterpolatedIdent<'s, A>),
+}
+
+#[derive(Clone, Debug, Spanned)]
+#[cfg_attr(feature = "serialize", derive(Serialize))]
+#[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
+#[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
+pub struct InterpolableIdents<'s, A = Global>
+where
+    A: Allocator,
+{
+    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
+    pub idents: Vec<InterpolableIdent<'s, A>, A>,
+    pub span: Span,
 }
 
 #[derive(Clone, Debug, Spanned)]
@@ -2336,7 +2349,7 @@ where
     A: Allocator,
 {
     CompoundSelector(CompoundSelector<'s, A>),
-    Ident(InterpolableIdent<'s, A>),
+    Idents(InterpolableIdents<'s, A>),
     TokenSeq(TokenSeq<'s, A>),
 }
 
@@ -3767,19 +3780,6 @@ where
     pub name: InterpolableIdent<'s, A>,
     pub prelude: Option<UnknownAtRulePrelude<'s, A>>,
     pub block: Option<SimpleBlock<'s, A>>,
-    pub span: Span,
-}
-
-#[derive(Clone, Debug, Spanned)]
-#[cfg_attr(feature = "serialize", derive(Serialize))]
-#[cfg_attr(feature = "serialize", serde(tag = "type", rename_all = "camelCase"))]
-#[cfg_attr(feature = "span_ignored_eq", derive(SpanIgnoredEq))]
-pub struct UnquotedFontFamilyName<'s, A = Global>
-where
-    A: Allocator,
-{
-    #[cfg_attr(feature = "serialize", serde(serialize_with = "serialize_vec"))]
-    pub idents: Vec<InterpolableIdent<'s, A>, A>,
     pub span: Span,
 }
 

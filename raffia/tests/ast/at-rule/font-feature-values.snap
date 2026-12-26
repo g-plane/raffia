@@ -15,8 +15,8 @@ Stylesheet(
           end: 20,
         ),
       ),
-      prelude: Some(UnquotedFontFamilyName(
-        type: "UnquotedFontFamilyName",
+      prelude: Some(InterpolableIdents(
+        type: "InterpolableIdents",
         idents: [
           Ident(
             type: "Ident",

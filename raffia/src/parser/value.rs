@@ -961,6 +961,29 @@ where
     }
 }
 
+impl<'s, A> Parse<'s, A> for InterpolableIdents<'s, A>
+where
+    A: Allocator + Clone,
+{
+    fn parse(input: &mut Parser<'s, A>) -> PResult<Self> {
+        let first = input.parse::<InterpolableIdent<A>>()?;
+        let mut span = first.span().clone();
+
+        let mut idents = Vec::with_capacity_in(1, input.allocator.clone());
+        idents.push(first);
+        while matches!(
+            peek!(input).token,
+            Token::Ident(..) | Token::HashLBrace(..) | Token::AtLBraceVar(..)
+        ) {
+            idents.push(input.parse()?);
+        }
+        if let Some(last) = idents.last() {
+            span.end = last.span().end;
+        }
+        Ok(InterpolableIdents { idents, span })
+    }
+}
+
 impl<'s, A> Parse<'s, A> for InterpolableStr<'s, A>
 where
     A: Allocator + Clone,

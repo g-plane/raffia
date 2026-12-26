@@ -1267,7 +1267,7 @@ where
                 InterpolableIdent::Literal(Ident { name, .. })
                     if name.eq_ignore_ascii_case("part") =>
                 {
-                    input.parse().map(PseudoElementSelectorArgKind::Ident)?
+                    input.parse().map(PseudoElementSelectorArgKind::Idents)?
                 }
                 InterpolableIdent::Literal(Ident { name, .. })
                     if name.eq_ignore_ascii_case("cue")
